@@ -102,6 +102,7 @@
   .review-a .rev-rank{display:inline-block;margin-right:6px;font-size:11px;
                       font-weight:800;opacity:.6;}
   .review-a .skip-tag{opacity:.5;font-weight:600;font-style:italic;}
+  .review-a .needs-tag{color:#fca5a5;font-weight:700;font-style:italic;}
 
   .code-box{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;resize:vertical;
             font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.45;
@@ -176,7 +177,7 @@
         <button class="btn btn-ghost" id="backBtn" onclick="goBack()">&larr; Back</button>
         <button class="btn btn-gold" id="nextBtn" onclick="goNext()">Next &rarr;</button>
       </div>
-      <button class="skip" onclick="skipQuestion()">Skip this one</button>
+      <button class="skip" onclick="skipQuestion()">Come back to this one</button>
     </div>
   </div>
 
@@ -511,7 +512,15 @@ function loadDraft() {
 }
 
 function el(id) { return document.getElementById(id); }
-function answeredCount() { return picks.filter(p => p.some(Boolean)).length; }
+/* "Answered" means the 1st pick is in. The 2nd and 3rd stay optional, so a
+   ballot can be light on those, but every question needs a top name. */
+function answeredCount() { return picks.filter(p => p[0]).length; }
+
+function missingFirstPicks() {
+  const out = [];
+  picks.forEach((p, i) => { if (!p[0]) out.push(i); });
+  return out;
+}
 
 function renderSlots() {
   el("slots").innerHTML = picks[current].map((name, i) =>
@@ -551,7 +560,7 @@ function render() {
   saveDraft();
 
   el("backBtn").disabled = current === 0;
-  el("nextBtn").disabled = !picks[current].some(Boolean);
+  el("nextBtn").disabled = !picks[current][0];
   el("nextBtn").textContent = current === QUESTIONS.length - 1 ? "Review \u2192" : "Next \u2192";
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -600,12 +609,14 @@ function showReview() {
     const given = picks[i]
       .map((name, rank) => ({ name: name, rank: rank }))
       .filter(x => x.name);
-    const answer = given.length
-      ? given.map(x =>
-          `<span class="rev-n rev-n${x.rank + 1}">` +
-          `<span class="rev-rank">${x.rank + 1}:</span>${escapeHtml(x.name)}</span>`
-        ).join("<br>")
-      : `<span class="skip-tag">skipped</span>`;
+    const shown = given.map(x =>
+      `<span class="rev-n rev-n${x.rank + 1}">` +
+      `<span class="rev-rank">${x.rank + 1}:</span>${escapeHtml(x.name)}</span>`
+    ).join("<br>");
+    // No 1st pick is a blocker now, not a quiet "skipped".
+    const answer = picks[i][0]
+      ? shown
+      : `<span class="needs-tag">needs a 1st pick</span>` + (shown ? "<br>" + shown : "");
     html += `<div class="review-row"><span class="review-q">${escapeHtml(q.text)}</span><span class="review-a">${answer}</span></div>`;
   });
   el("reviewList").innerHTML = html;
@@ -661,7 +672,19 @@ async function submitBallot() {
     return;
   }
   if (!voter) { showMsg("Pick your name first so we know who has voted.", false); changeVoter(); return; }
-  if (!answeredCount()) { showMsg("You haven't picked anyone yet.", false); return; }
+  const missing = missingFirstPicks();
+  if (missing.length) {
+    const nums = missing.map(i => i + 1);
+    const list = nums.slice(0, 8).join(", ") + (nums.length > 8 ? "\u2026" : "");
+    showMsg(
+      nums.length === 1
+        ? `Question ${list} still needs a 1st pick. Press Edit to go there.`
+        : `${nums.length} questions still need a 1st pick (${list}). Press Edit to go to the first.`,
+      false
+    );
+    current = missing[0];              // so "Edit" lands on the first gap
+    return;
+  }
   if (alreadyVoted() && !allowRevote()) { showLocked(); return; }
 
   const btn = el("submitBtn");
