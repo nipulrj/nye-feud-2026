@@ -18,14 +18,15 @@ so GitHub Pages is enough to host the whole thing.
 
 ## The game
 
-**24 questions in four tiers.** A shuffled game draws 10 of them:
+**39 questions in four tiers.** A shuffled game draws 10 of them, so most of
+the bank sits out any given night:
 
-| Tier | Drawn |
+| Tier | Drawn from pool |
 |---|---|
-| Warm-up | 2 |
-| Heating Up | 3 |
-| Spicy | 3 |
-| No Mercy | 2 |
+| Warm-up | 2 of 10 |
+| Heating Up | 3 of 11 |
+| Spicy | 3 of 9 |
+| No Mercy | 2 of 9 |
 
 Every round scores at face value. The tiers set the running order, so the
 game escalates from mild to savage, but a No Mercy answer is worth exactly
@@ -207,6 +208,14 @@ node tools/gen-form-titles.js
 
 Changing `PICKS_PER_QUESTION` or `PICK_WEIGHTS` needs **no** Apps Script
 re-deploy — the script stores names only, and the board applies the weights.
+
+> **If you add, remove or reword a question after anyone has voted, clear the
+> `Form Responses 1` tab — header row included.** The script writes the header
+> once from the question text and never rewrites it, so an old header has no
+> column for a new question. It now refuses a ballot that doesn't fit rather
+> than dropping the extra answers, but that means voting is broken until you
+> clear the tab. Clearing it also throws away the ballots already in, which is
+> why it's worth settling the question list before you send the link.
 
 ---
 
