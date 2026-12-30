@@ -12,7 +12,7 @@
 /* Your Google Sheet ID: the long string in the sheet URL between /d/ and /edit.
    Used by index.html (the board) and results.html (the evidence page).
    The sheet must be shared "Anyone with the link can view". */
-var SHEET_ID = "";
+var SHEET_ID = "1-F6ZCE3s1nHt5xIJKI19TmY1rRYvDl-TPh5ZXmMB4GU";
 
 /* The Apps Script Web App URL that receives ballots, ending in /exec.
    Used by vote.html. Leave blank if you are collecting votes with a Google Form. */
