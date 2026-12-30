@@ -340,6 +340,21 @@ A name already revealed still counts as a hit; it is on the board, which is
 the only question a steal asks. Clear X's backs the whole thing out if the
 steal was triggered by mistake.
 
+## Icon
+
+The tab icon is the Family Feud logo, supplied as a stock PNG whose
+transparency was faked with a painted-on checkerboard. It was cut out by
+flooding from the borders rather than keying out light pixels, so the white
+ring inside the oval survived, then padded square and resized.
+
+`favicon.ico` (16/32/48), `favicon-32.png`, `apple-touch-icon.png` (180) and
+`icon-512.png`, linked from all three pages. The logo is nearly 2:1, so a
+square icon letterboxes it; it reads well at 32 and above and is a blue
+smudge at 16, which is the best a wide logo does in a cramped tab strip.
+
+The logo is Fremantle's trademark. Fine for a private party page; not
+something to put on anything public or commercial.
+
 ## Tiles
 
 Tiles turn over rather than appearing. The flip was always in the stylesheet
