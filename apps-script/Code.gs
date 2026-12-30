@@ -38,6 +38,8 @@ var LOG_TAB  = 'Ballot Log';
 function doGet(e) {
   var action = (e && e.parameter && e.parameter.action) || 'health';
 
+  if (action === 'scrub') return scrubBallots_(e.parameter.key);
+
   if (action === 'check') {
     // Two questions, same endpoint: "has this person voted?" (survives a new
     // phone or a cleared browser) and "is my token still logged?" (so clearing
@@ -138,7 +140,10 @@ function recordBallot_(body) {
     // Map this ballot's answers onto the header by column title, so a ballot
     // still lands correctly if prompts were reordered since the header was written.
     var row = new Array(header.length).fill('');
-    row[0] = new Date();
+    // The date, not the moment. A full timestamp here matches the one in the
+    // Ballot Log to the second, which would pair every ballot with the name
+    // that submitted it.
+    row[0] = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
 
     for (var i = 0; i < prompts.length; i++) {
       var names = Array.isArray(picks[i]) ? picks[i] : [];
@@ -149,7 +154,7 @@ function recordBallot_(body) {
       }
     }
 
-    sheet.appendRow(row);
+    insertAtRandom_(sheet, row);
     appendLog_(body.token, voter);
     return json({ ok: true, recorded: prompts.length, ballots: logRows_().length });
 
@@ -216,6 +221,50 @@ function logSheet_() {
   sheet.getRange(1, 1, 1, LOG_HEADER.length).setValues([LOG_HEADER]).setFontWeight('bold');
   sheet.setFrozenRows(1);
   return sheet;
+}
+
+/* Both tabs are append-only, so ballot N used to line up with log entry N and
+   anyone with the sheet could read who voted for whom. Ballots now land in a
+   random row, which leaves the order carrying nothing. */
+function insertAtRandom_(sheet, row) {
+  var last = sheet.getLastRow();
+  var at = last <= 1 ? 2 : 2 + Math.floor(Math.random() * last);
+  if (at > last) {
+    sheet.appendRow(row);
+    return;
+  }
+  sheet.insertRowBefore(at);
+  sheet.getRange(at, 1, 1, row.length).setValues([row]);
+}
+
+/* One-off repair for ballots written before the above: coarsens their
+   timestamps to the date and shuffles the rows. Needs the admin key. */
+function scrubBallots_(key) {
+  var want = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
+  if (!want) return json({ ok: false, error: 'No ADMIN_KEY is set on this script.' });
+  if (String(key || '') !== want) return json({ ok: false, error: 'Wrong admin key.' });
+
+  var sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(TAB_NAME);
+  if (!sheet) return json({ ok: false, error: 'No "' + TAB_NAME + '" tab.' });
+
+  var last = sheet.getLastRow(), wide = sheet.getLastColumn();
+  if (last < 2) return json({ ok: true, scrubbed: 0, note: 'No ballots to scrub.' });
+
+  var range = sheet.getRange(2, 1, last - 1, wide);
+  var rows = range.getValues();
+  var tz = Session.getScriptTimeZone();
+
+  rows.forEach(function (r) {
+    r[0] = (r[0] instanceof Date)
+      ? Utilities.formatDate(r[0], tz, 'yyyy-MM-dd')
+      : String(r[0] || '').slice(0, 10);
+  });
+  for (var i = rows.length - 1; i > 0; i--) {         // Fisher-Yates
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = rows[i]; rows[i] = rows[j]; rows[j] = t;
+  }
+  range.setValues(rows);
+  return json({ ok: true, scrubbed: rows.length });
 }
 
 function appendLog_(token, voter) {

@@ -296,7 +296,22 @@ dropped rather than putting answers on the wrong questions, and every name in
 it is checked against the roster on the way back in. Choosing a different name
 on a shared phone wipes it, so nobody inherits the last person's picks.
 
-## Anonymity — what holds and what doesn't
+## Anonymity -- what holds and what doesn't
+
+Both tabs are written once per submission, so for a while ballot N lined up
+with log entry N and anyone with the sheet link could read who voted for whom.
+Two things close that: ballots are inserted at a **random row** rather than
+appended, and the ballot's timestamp is the **date only**, so it cannot be
+paired with the log's to-the-second one. Nothing is left to match on.
+
+A ballot written before that fix still carries a full timestamp. Run the
+scrub once to coarsen it and shuffle the rows:
+
+    <script url>?action=scrub&key=<your ADMIN_KEY>
+
+With only one ballot in the sheet there is nothing to hide -- one row and one
+name means it is theirs. It becomes anonymous once others have voted.
+
 
 **Holds.** No row of picks carries a name, email or account. Voters do choose
 their name from a dropdown, but it is written only to the `Ballot Log` tab,
