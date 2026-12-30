@@ -99,8 +99,8 @@
   .review-a .rev-n{display:inline-block;}
   .review-a .rev-n2{opacity:.78;font-weight:600;}
   .review-a .rev-n3{opacity:.58;font-weight:600;}
-  .review-a .rev-pts{display:inline-block;min-width:16px;margin-left:7px;font-size:10px;
-                     font-weight:800;opacity:.65;}
+  .review-a .rev-rank{display:inline-block;margin-right:6px;font-size:11px;
+                      font-weight:800;opacity:.6;}
   .review-a .skip-tag{opacity:.5;font-weight:600;font-style:italic;}
 
   .msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:13.5px;line-height:1.5;}
@@ -456,8 +456,8 @@ function showReview() {
       .filter(x => x.name);
     const answer = given.length
       ? given.map(x =>
-          `<span class="rev-n rev-n${x.rank + 1}">${escapeHtml(x.name)}` +
-          `<span class="rev-pts">${PICK_WEIGHTS[x.rank]}</span></span>`
+          `<span class="rev-n rev-n${x.rank + 1}">` +
+          `<span class="rev-rank">${x.rank + 1}:</span>${escapeHtml(x.name)}</span>`
         ).join("<br>")
       : `<span class="skip-tag">skipped</span>`;
     html += `<div class="review-row"><span class="review-q">${escapeHtml(q.text)}</span><span class="review-a">${answer}</span></div>`;
