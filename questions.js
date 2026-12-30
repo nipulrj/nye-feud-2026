@@ -44,7 +44,7 @@ var MAX_STRIKES = 2;
 /* ---------------------------------------------------------------------------
    THE MAIN GAME -- 24 questions in 4 tiers.
    "play" is how many of that tier a shuffled game draws.
-   "multiplier" is what each answer is worth in that tier.
+   Every round scores at face value; tiers set the order, not the points.
    2 + 3 + 3 + 2 = 10 rounds.
    --------------------------------------------------------------------------- */
 var TIERS = [
@@ -52,8 +52,6 @@ var TIERS = [
     id: "warmup",
     label: "Warm-up",
     play: 2,
-    multiplier: 1,
-    multiplierLabel: "Regular",
     questions: [
       "Who takes the longest to get ready?",
       "Who says they're not hungry, then eats everyone's fries?",
@@ -67,8 +65,6 @@ var TIERS = [
     id: "heating",
     label: "Heating Up",
     play: 3,
-    multiplier: 1,
-    multiplierLabel: "Regular",
     questions: [
       "Who says \"I'm on my way\" while still in the shower?",
       "Who dies first in a horror movie because they went to \"check out that noise\"?",
@@ -82,8 +78,6 @@ var TIERS = [
     id: "spicy",
     label: "Spicy",
     play: 3,
-    multiplier: 2,
-    multiplierLabel: "Double",
     questions: [
       "Who would start a pyramid scheme and call it \"a community\"?",
       "Who would join the pyramid scheme, then try to recruit the rest of us by dinner?",
@@ -97,8 +91,6 @@ var TIERS = [
     id: "nomercy",
     label: "No Mercy",
     play: 2,
-    multiplier: 3,
-    multiplierLabel: "Triple",
     questions: [
       "Who would accidentally text the screenshot to the person it's about?",
       "Who is most likely to get suspended from XYZ and still say \"I'd do it again\"?",
@@ -111,7 +103,7 @@ var TIERS = [
 ];
 
 /* ---------------------------------------------------------------------------
-   FAST MONEY -- played by both teams at the end, at face value (no multiplier).
+   FAST MONEY -- played by both teams at the end.
    --------------------------------------------------------------------------- */
 var FAST_MONEY = [
   "Who would survive the longest in a zombie apocalypse?",
@@ -150,8 +142,6 @@ function allMainQuestions() {
         text: text,
         tierId: tier.id,
         tierLabel: tier.label,
-        multiplier: tier.multiplier,
-        multiplierLabel: tier.multiplierLabel
       });
     });
   });
@@ -166,8 +156,6 @@ function allSurveyQuestions() {
       text: text,
       tierId: "fastmoney",
       tierLabel: "Fast Money",
-      multiplier: 1,
-      multiplierLabel: "Face value"
     });
   });
   return out;
@@ -197,8 +185,6 @@ function drawRandomGame(isPlayable) {
         text: text,
         tierId: tier.id,
         tierLabel: tier.label,
-        multiplier: tier.multiplier,
-        multiplierLabel: tier.multiplierLabel
       });
     });
   });

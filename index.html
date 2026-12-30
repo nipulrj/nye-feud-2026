@@ -291,6 +291,45 @@
       gap: 5px;
     }
 
+    .score-adjust {
+      display: flex;
+      align-items: stretch;
+      gap: 4px;
+    }
+
+    .btn-step {
+      min-width: 34px;
+      padding-left: 0;
+      padding-right: 0;
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .adjust-input {
+      width: 58px;
+      text-align: center;
+      border-radius: 8px;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      background: rgba(0, 0, 0, 0.45);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 4px 2px;
+      -moz-appearance: textfield;
+    }
+
+    .adjust-input::-webkit-outer-spin-button,
+    .adjust-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .adjust-input:focus {
+      outline: none;
+      border-color: var(--gold, #fc0);
+    }
+
     .pot-card {
       background: linear-gradient(180deg, #0b2373 0%, #040e34 100%);
       border: 2px solid rgba(255, 204, 0, 0.8);
@@ -334,26 +373,6 @@
       line-height: 1.02;
       color: var(--gold);
       text-shadow: 0 2px 0 #7c4f00, 0 4px 12px rgba(0, 0, 0, 0.65);
-    }
-
-    .pot-mult {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 4px;
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .select-compact {
-      background: #030b2b;
-      border: 1px solid rgba(96, 165, 250, 0.55);
-      color: #fde047;
-      border-radius: 6px;
-      padding: 2px 6px;
-      font-size: 12px;
-      font-weight: 700;
-      outline: none;
     }
 
     /* STEAL BANNER */
@@ -1026,8 +1045,15 @@
           <div id="teamScore0" class="team-score">0</div>
           <div class="team-btns" onclick="event.stopPropagation()">
             <button class="btn btn-green" onclick="awardRoundToTeam(0)">+ Award Pot</button>
-            <button class="btn btn-blue" onclick="adjustTeamScore(0, 5)">+5</button>
-            <button class="btn btn-dark" onclick="adjustTeamScore(0, -5)">-5</button>
+            <div class="score-adjust">
+              <button class="btn btn-dark btn-step" title="Subtract this amount"
+                onclick="adjustTeamScore(0, -1)">&minus;</button>
+              <input id="adjustAmount0" class="adjust-input" type="number" min="0" step="1" value="5"
+                aria-label="Points to add or subtract" onclick="this.select()"
+                onkeydown="if (event.key === 'Enter') adjustTeamScore(0, 1)" />
+              <button class="btn btn-blue btn-step" title="Add this amount"
+                onclick="adjustTeamScore(0, 1)">+</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1037,15 +1063,6 @@
         <div class="bulb-strip bulb-bottom"></div>
         <p id="potModeLabel" class="pot-label">Round Pot</p>
         <div id="roundPotDisplay" class="pot-value">0</div>
-        <div class="pot-mult">
-          <label for="multiplierSelect">Multiplier:</label>
-          <select id="multiplierSelect" class="select-compact"
-            onchange="state.multiplier = Number(this.value) || 1; updatePotDisplay();">
-            <option value="1">1&times; Single</option>
-            <option value="2">2&times; Double</option>
-            <option value="3">3&times; Triple</option>
-          </select>
-        </div>
       </div>
 
       <div id="teamCard1" class="team-card" onclick="setActiveTeam(1)">
@@ -1059,8 +1076,15 @@
           <div id="teamScore1" class="team-score">0</div>
           <div class="team-btns" onclick="event.stopPropagation()">
             <button class="btn btn-green" onclick="awardRoundToTeam(1)">+ Award Pot</button>
-            <button class="btn btn-blue" onclick="adjustTeamScore(1, 5)">+5</button>
-            <button class="btn btn-dark" onclick="adjustTeamScore(1, -5)">-5</button>
+            <div class="score-adjust">
+              <button class="btn btn-dark btn-step" title="Subtract this amount"
+                onclick="adjustTeamScore(1, -1)">&minus;</button>
+              <input id="adjustAmount1" class="adjust-input" type="number" min="0" step="1" value="5"
+                aria-label="Points to add or subtract" onclick="this.select()"
+                onkeydown="if (event.key === 'Enter') adjustTeamScore(1, 1)" />
+              <button class="btn btn-blue btn-step" title="Add this amount"
+                onclick="adjustTeamScore(1, 1)">+</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1220,7 +1244,7 @@
       <div class="modal-head">
         <div>
           <h2 class="modal-title">&#9889; Fast Money</h2>
-          <p class="brand-sub">Two players a team, same five questions, face value &mdash; no multiplier.</p>
+          <p class="brand-sub">Two players a team, same five questions.</p>
         </div>
         <button class="close-btn" onclick="closeFastMoney()">&times;</button>
       </div>
@@ -1263,7 +1287,6 @@ const state = {
   bank: {},                  // normalized question text -> { text, entries:[{name,rawPts}] }
   rounds: [],                // the game being played
   currentRound: 0,
-  multiplier: 1,
   activeTeam: 0,
   stealMode: false,
   strikes: 0,
@@ -1345,7 +1368,6 @@ function shuffleGame() {
   state.revealed = {};
   state.strikes = 0;
   state.stealMode = false;
-  syncMultiplierToRound();
   renderAll();
 }
 
@@ -1356,8 +1378,6 @@ function loadSetupTest() {
     text: TEST_QUESTION.text,
     tierId: "test",
     tierLabel: "Setup Test",
-    multiplier: 1,
-    multiplierLabel: "Regular",
     answers: withScaled(selectBoardAnswers(TEST_QUESTION.answers))
   }];
   state.roster = TEST_QUESTION.answers.map(a => a.name);
@@ -1365,7 +1385,6 @@ function loadSetupTest() {
   state.revealed = {};
   state.strikes = 0;
   state.stealMode = false;
-  state.multiplier = 1;
   renderAll();
   showToastTop("Setup test loaded. Reveal all four tiles, take a strike, try the steal \u2014 if that all works, the board is fine.");
 }
@@ -1388,7 +1407,7 @@ function renderPicker() {
     html += `<div class="picker-tier">
       <div class="picker-head">
         <span class="tier-badge tier-${tier.id}">${escapeHtml(tier.label)}</span>
-        <span class="picker-meta">${chosen} chosen &middot; plan is ${tier.play} &middot; ${escapeHtml(tier.multiplierLabel)}</span>
+        <span class="picker-meta">${chosen} chosen &middot; plan is ${tier.play}</span>
       </div>`;
     tier.questions.forEach(q => {
       const live = state.source === "demo" || hasVotes(q);
@@ -1423,14 +1442,13 @@ function applyPicker() {
     showPickerStatus("Pick at least one question first.", true);
     return;
   }
-  // Keep tier order, and carry each question's tier multiplier with it.
+  // Keep tier order so the game still escalates from Warm-up to No Mercy.
   const chosen = [];
   TIERS.forEach(tier => {
     tier.questions.forEach(q => {
       if (state.picker.selected.some(t => norm(t) === norm(q))) {
         chosen.push({
           text: q, tierId: tier.id, tierLabel: tier.label,
-          multiplier: tier.multiplier, multiplierLabel: tier.multiplierLabel
         });
       }
     });
@@ -1439,7 +1457,6 @@ function applyPicker() {
   state.currentRound = 0;
   state.revealed = {};
   state.strikes = 0;
-  syncMultiplierToRound();
   renderAll();
   closePickerModal();
 }
@@ -1532,13 +1549,6 @@ function currentRound() { return state.rounds[state.currentRound] || null; }
 function displayPts(a) { return state.showVotes ? a.rawPts : a.scaledPts; }
 function ptsUnit() { return state.showVotes ? "PTS" : "%"; }
 
-function syncMultiplierToRound() {
-  const r = currentRound();
-  state.multiplier = r ? r.multiplier : 1;
-  const sel = document.getElementById("multiplierSelect");
-  if (sel) sel.value = String(state.multiplier);
-}
-
 function renderAll() {
   populateRoundDropdown();
   populateGuessDropdown();
@@ -1584,7 +1594,7 @@ function renderBoard() {
   }
 
   document.getElementById("promptLabel").innerHTML =
-    `<span class="tier-badge tier-${r.tierId}">${escapeHtml(r.tierLabel)} &middot; ${escapeHtml(r.multiplierLabel)}</span>` +
+    `<span class="tier-badge tier-${r.tierId}">${escapeHtml(r.tierLabel)}</span>` +
     `Round ${state.currentRound + 1} of ${state.rounds.length}`;
   document.getElementById("promptText").textContent = r.text;
 
@@ -1640,7 +1650,7 @@ function submitGuess() {
     state.revealed[key] = true;
     sfxDing();
     renderBoard();
-    const pts = displayPts(r.answers[idx]) * state.multiplier;
+    const pts = displayPts(r.answers[idx]);
     showGuessToast(`${r.answers[idx].name} is #${idx + 1}! (+${pts})`, "correct");
   } else {
     showGuessToast(state.stealMode ? "Steal missed! Not on the board." : "Not on the board!", "wrong");
@@ -1686,12 +1696,10 @@ function computeCurrentPot() {
   const r = currentRound(); if (!r) return 0;
   let sum = 0;
   r.answers.forEach((a, i) => { if (state.revealed[`${state.currentRound}|${i}`]) sum += displayPts(a); });
-  return sum * state.multiplier;
+  return sum;
 }
 function updatePotDisplay() {
   document.getElementById("roundPotDisplay").textContent = computeCurrentPot();
-  document.getElementById("potModeLabel").textContent =
-    state.multiplier > 1 ? `Round Pot (${state.multiplier}\u00d7)` : "Round Pot";
 }
 function togglePointDisplay() { state.showVotes = !state.showVotes; renderBoard(); updateSubtitle(); }
 
@@ -1712,8 +1720,12 @@ function awardRoundToTeam(i) {
   state.stealMode = false;
   sfxFanfare(); updateTeamUI(); updateStealUI();
 }
-function adjustTeamScore(i, d) {
-  state.teams[i].score = Math.max(0, state.teams[i].score + d);
+/* sign is +1 or -1; the amount comes from that team's input box. */
+function adjustTeamScore(i, sign) {
+  const box = document.getElementById("adjustAmount" + i);
+  const amount = Math.max(0, Math.round(Number(box && box.value) || 0));
+  if (!amount) return;
+  state.teams[i].score = Math.max(0, state.teams[i].score + sign * amount);
   updateTeamUI();
 }
 
@@ -1764,7 +1776,6 @@ function selectRound(i) {
   state.strikes = 0;
   state.stealMode = false;
   hideGuessToast();
-  syncMultiplierToRound();
   renderBoard();
 }
 function changeRound(d) {
@@ -1949,7 +1960,7 @@ const SAVE_VERSION = 1;
 let saveTimer = null;
 
 const SAVED_FIELDS = ["source", "sourceLabel", "bank", "rounds", "currentRound",
-  "multiplier", "activeTeam", "stealMode", "strikes", "revealed", "teams",
+  "activeTeam", "stealMode", "strikes", "revealed", "teams",
   "roster", "showVotes", "soundEnabled", "fm"];
 
 function scheduleSave() {
@@ -1986,8 +1997,6 @@ function syncChromeToState() {
   document.getElementById("teamName0").value = state.teams[0].name;
   document.getElementById("teamName1").value = state.teams[1].name;
   document.getElementById("soundIcon").innerHTML = state.soundEnabled ? "&#128266;" : "&#128263;";
-  const sel = document.getElementById("multiplierSelect");
-  if (sel) sel.value = String(state.multiplier);
 }
 
 function resetGame() {
