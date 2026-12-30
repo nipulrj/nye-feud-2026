@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>NYE Superlative Feud &mdash; Poll Results</title>
+<style>
+  :root{
+    --navy-900:#070d2b; --navy-800:#0c164a; --navy-700:#132270; --navy-600:#1b2f93;
+    --gold:#fbbf24; --gold-soft:#fde047; --ink:#e8ecff; --muted:#9aa6d8;
+    --font-display:'Trebuchet MS','Franklin Gothic Medium',Impact,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{min-height:100vh;background:radial-gradient(circle at 50% 0%,var(--navy-700) 0%,var(--navy-900) 70%);
+       color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;}
+  .wrap{max-width:900px;margin:0 auto;padding:22px 18px 60px;}
+
+  header{text-align:center;margin-bottom:18px;}
+  h1{font-family:var(--font-display);font-size:clamp(22px,5vw,30px);letter-spacing:.06em;
+     text-transform:uppercase;color:var(--gold);margin:0 0 6px;}
+  .sub{color:var(--muted);font-size:13.5px;margin:0;line-height:1.55;}
+
+  .card{background:linear-gradient(180deg,var(--navy-800),var(--navy-700));border:2px solid var(--gold);
+        border-radius:16px;padding:18px;margin-top:16px;box-shadow:0 12px 36px rgba(0,0,0,.4);}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  .field{flex:1;min-width:220px;padding:11px 13px;border-radius:10px;background:rgba(0,0,0,.42);
+         color:var(--ink);border:1px solid rgba(255,255,255,.22);font-size:14px;font-family:inherit;}
+  .btn{padding:11px 18px;border-radius:10px;border:2px solid transparent;cursor:pointer;
+       font-family:var(--font-display);font-size:13px;letter-spacing:.09em;text-transform:uppercase;
+       font-weight:700;}
+  .btn-gold{background:linear-gradient(180deg,var(--gold-soft),var(--gold));color:#2a1a00;}
+  .btn-ghost{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:var(--ink);}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+
+  .status{margin-top:12px;padding:11px 14px;border-radius:10px;font-size:13.5px;line-height:1.5;}
+  .status-ok{background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.45);color:#86efac;}
+  .status-err{background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.5);color:#fca5a5;}
+  .hidden{display:none !important;}
+
+  .gate{text-align:center;padding:30px 20px;}
+  .gate .warn{font-size:46px;line-height:1;margin-bottom:10px;}
+  .gate h2{font-family:var(--font-display);color:#fca5a5;letter-spacing:.07em;text-transform:uppercase;
+           margin:0 0 10px;font-size:21px;}
+
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;}
+  .stat{flex:1;min-width:120px;padding:12px;border-radius:12px;text-align:center;
+        background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.13);}
+  .stat-val{font-family:var(--font-display);font-size:26px;color:var(--gold-soft);line-height:1.1;}
+  .stat-lbl{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+            font-weight:700;margin-top:3px;}
+
+  .tier-head{font-family:var(--font-display);font-size:13px;letter-spacing:.15em;text-transform:uppercase;
+             color:var(--gold);margin:26px 0 6px;padding-bottom:6px;border-bottom:2px solid rgba(251,191,36,.4);}
+  .q-block{background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.1);border-radius:12px;
+           padding:13px 15px;margin-top:10px;}
+  .q-title{font-weight:700;font-size:14.5px;line-height:1.4;margin-bottom:3px;}
+  .q-meta{font-size:11px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;
+          font-weight:700;margin-bottom:9px;}
+  .tally{display:flex;flex-direction:column;gap:4px;}
+  .tline{display:flex;align-items:center;gap:9px;font-size:13.5px;padding:3px 0;}
+  .trank{width:20px;text-align:right;color:var(--muted);font-weight:700;font-size:12px;flex:0 0 20px;}
+  .tname{width:108px;flex:0 0 108px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tbar{flex:1;height:16px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden;min-width:40px;}
+  .tbar>span{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#1b2f93,#3b5bdb);}
+  .tline.onboard .tbar>span{background:linear-gradient(90deg,var(--gold),var(--gold-soft));}
+  .tpts{width:62px;flex:0 0 62px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;color:var(--muted);}
+  .tline.onboard .tpts{color:var(--gold-soft);}
+  .tline.onboard .tname{color:var(--gold-soft);}
+  .cutline{border-top:1px dashed rgba(251,191,36,.45);margin:5px 0 1px;padding-top:4px;
+           font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(251,191,36,.7);font-weight:700;}
+  .novotes{font-size:13px;color:var(--muted);font-style:italic;}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:30px;line-height:1.7;}
+  code{background:rgba(0,0,0,.4);padding:1px 5px;border-radius:4px;font-size:12px;}
+
+  @media print{
+    body{background:#fff;color:#111;}
+    .card{background:#fff;border-color:#999;box-shadow:none;}
+    .noprint{display:none !important;}
+    .tbar{background:#eee;} .tbar>span{background:#999 !important;}
+    .tline.onboard .tbar>span{background:#333 !important;}
+    h1,.tier-head,.stat-val,.tline.onboard .tname,.tline.onboard .tpts{color:#111;}
+    .sub,.q-meta,.stat-lbl,.trank,.tpts{color:#555;}
+    .q-block{border-color:#ccc;background:#fff;break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>&#128202; Poll Results</h1>
+    <p class="sub">The full tally behind the board, straight from the sheet &mdash;
+       every name and every point, not just the ones that made it up.</p>
+  </header>
+
+  <!-- SPOILER GATE -->
+  <div id="gate" class="card gate">
+    <div class="warn">&#9888;&#65039;</div>
+    <h2>Spoilers Ahead</h2>
+    <p class="sub">This page shows every answer to every question. Opening it before the
+       game ruins it for you and, if you are hosting, for everyone else.</p>
+    <p class="sub" style="margin-top:12px;"><strong>Keep it shut until the Feud is over.</strong></p>
+    <div class="row" style="justify-content:center; margin-top:18px;">
+      <button class="btn btn-gold" onclick="openGate()">I'm sure &mdash; show the results</button>
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div id="controls" class="card hidden noprint">
+    <p class="sub" style="margin-bottom:10px;">
+      Reads the same sheet and uses the same tallying code as the game board, so these
+      numbers are exactly what the board was built from. Works for ballots from
+      <code>vote.html</code>, from a Google Form, or both mixed together.
+    </p>
+    <div class="row">
+      <input id="sheetInput" class="field" type="text" placeholder="Google Sheet URL or Sheet ID..." />
+      <select id="tabSelect" class="field" style="max-width:200px; flex:0 0 200px; color:#fde047; font-weight:700;">
+        <option value="Form Responses 1">Form Responses 1</option>
+        <option value="BOARD TALLY">BOARD TALLY</option>
+      </select>
+      <button id="loadBtn" class="btn btn-gold" onclick="loadResults()">Load Results</button>
+    </div>
+    <div id="status" class="status hidden"></div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div id="summary" class="card hidden"></div>
+
+  <!-- RESULTS -->
+  <div id="results"></div>
+
+  <footer class="noprint">
+    <span id="pulledAt"></span>
+  </footer>
+</div>
+
+<script src="questions.js"></script>
+<script src="feud-data.js"></script>
+<script>
+let lastParsed = null;
+let lastTab = "";
+
+function el(id) { return document.getElementById(id); }
+
+function openGate() {
+  el("gate").classList.add("hidden");
+  el("controls").classList.remove("hidden");
+  if (SHEET_ID) { el("sheetInput").value = SHEET_ID; loadResults(); }
+}
+
+function setStatus(msg, isErr) {
+  const box = el("status");
+  box.className = "status " + (isErr ? "status-err" : "status-ok");
+  box.textContent = msg;
+  box.classList.remove("hidden");
+}
+
+async function loadResults() {
+  const id = extractSheetId(el("sheetInput").value);
+  const tab = el("tabSelect").value;
+  if (!id) { setStatus("Paste a valid Sheet URL (not a /d/e/ publish link) or Sheet ID.", true); return; }
+
+  const btn = el("loadBtn");
+  btn.disabled = true; btn.textContent = "Loading...";
+  setStatus(`Reading "${tab}"...`, false);
+
+  try {
+    const parsed = parseSheetRows(await fetchSheetRows(id, tab), tab);
+    lastParsed = parsed; lastTab = tab;
+    render(parsed, tab);
+    const n = countAnswered(parsed.bank);
+    setStatus(`Loaded ${parsed.responseCount} ballot${parsed.responseCount === 1 ? "" : "s"} across ${n} answered question${n === 1 ? "" : "s"}.`, false);
+  } catch (err) {
+    setStatus(err && err.message ? err.message : "Could not read the sheet.", true);
+    el("summary").classList.add("hidden");
+    el("results").innerHTML = "";
+  } finally {
+    btn.disabled = false; btn.textContent = "Load Results";
+  }
+}
+
+function render(parsed, tab) {
+  const bank = parsed.bank;
+  const answered = countAnswered(bank);
+  const maxPossible = parsed.responseCount * POINTS_PER_BALLOT;
+
+  // Anyone who appears anywhere in the tally.
+  const named = new Set();
+  Object.values(bank).forEach(q => q.entries.forEach(e => { if (e.rawPts > 0) named.add(e.name); }));
+
+  el("summary").classList.remove("hidden");
+  el("summary").innerHTML = `
+    <div class="stats">
+      <div class="stat"><div class="stat-val">${parsed.responseCount}</div><div class="stat-lbl">Ballots</div></div>
+      <div class="stat"><div class="stat-val">${answered}</div><div class="stat-lbl">Questions answered</div></div>
+      <div class="stat"><div class="stat-val">${named.size}</div><div class="stat-lbl">People named</div></div>
+      <div class="stat"><div class="stat-val">${maxPossible}</div><div class="stat-lbl">Max pts / question</div></div>
+    </div>
+    <p class="sub" style="margin-top:12px;">
+      Source tab <code>${escapeHtml(tab)}</code>.
+      Each ballot gives ${PICK_WEIGHTS.map((w, i) => `${w} point${w === 1 ? "" : "s"} to pick ${i + 1}`).join(" and ")}.
+      Gold rows are the names that made the board (top ${BOARD_SIZE}); grey rows got votes but missed the cut.
+    </p>
+    <div class="row noprint" style="margin-top:12px;">
+      <button class="btn btn-ghost" onclick="window.print()">Print / Save PDF</button>
+      <button class="btn btn-ghost" onclick="downloadCsv()">Download CSV</button>
+    </div>`;
+
+  // Group by the tiers in questions.js, then anything the sheet had that the bank doesn't know about.
+  const groups = [];
+  TIERS.forEach(t => groups.push({ label: t.label, questions: t.questions.slice() }));
+  groups.push({ label: "Fast Money", questions: FAST_MONEY.slice() });
+
+  const known = new Set();
+  groups.forEach(g => g.questions.forEach(q => known.add(norm(q))));
+  const extras = Object.values(bank).filter(q => !known.has(norm(q.text))).map(q => q.text);
+  if (extras.length) groups.push({ label: "Other questions in the sheet", questions: extras });
+
+  let html = "";
+  groups.forEach(g => {
+    html += `<div class="tier-head">${escapeHtml(g.label)}</div>`;
+    g.questions.forEach(text => {
+      const hit = bank[norm(text)];
+      const entries = hit
+        ? hit.entries.filter(e => e.rawPts > 0)
+                     .sort((a, b) => b.rawPts - a.rawPts || a.name.localeCompare(b.name))
+        : [];
+      const board = selectBoardAnswers(entries);
+      const onBoard = new Set(board.map(b => b.name));
+      const top = entries.length ? entries[0].rawPts : 0;
+      const total = entries.reduce((s, e) => s + e.rawPts, 0);
+
+      html += `<div class="q-block">
+        <div class="q-title">${escapeHtml(text)}</div>
+        <div class="q-meta">${entries.length} name${entries.length === 1 ? "" : "s"} named
+          &middot; ${total} point${total === 1 ? "" : "s"} cast
+          &middot; ${board.length} on the board</div>`;
+
+      if (!entries.length) {
+        html += `<div class="novotes">No votes recorded.</div></div>`;
+        return;
+      }
+
+      html += `<div class="tally">`;
+      let cutDrawn = false;
+      entries.forEach((e, i) => {
+        if (!cutDrawn && !onBoard.has(e.name)) {
+          html += `<div class="cutline">Below the board</div>`;
+          cutDrawn = true;
+        }
+        const pct = top ? Math.round((e.rawPts / top) * 100) : 0;
+        html += `<div class="tline${onBoard.has(e.name) ? " onboard" : ""}">
+          <span class="trank">${i + 1}</span>
+          <span class="tname">${escapeHtml(e.name)}</span>
+          <span class="tbar"><span style="width:${pct}%"></span></span>
+          <span class="tpts">${e.rawPts} pt${e.rawPts === 1 ? "" : "s"}</span>
+        </div>`;
+      });
+      html += `</div></div>`;
+    });
+  });
+
+  el("results").innerHTML = html;
+  el("pulledAt").textContent = "Pulled from the sheet on " + new Date().toLocaleString();
+}
+
+function downloadCsv() {
+  if (!lastParsed) return;
+  const rows = [["Tier", "Question", "Rank", "Name", "Points", "On board"]];
+  const groups = TIERS.map(t => ({ label: t.label, questions: t.questions }))
+    .concat([{ label: "Fast Money", questions: FAST_MONEY }]);
+
+  groups.forEach(g => g.questions.forEach(text => {
+    const hit = lastParsed.bank[norm(text)];
+    const entries = hit
+      ? hit.entries.filter(e => e.rawPts > 0)
+                   .sort((a, b) => b.rawPts - a.rawPts || a.name.localeCompare(b.name))
+      : [];
+    const onBoard = new Set(selectBoardAnswers(entries).map(b => b.name));
+    if (!entries.length) { rows.push([g.label, text, "", "(no votes)", "0", ""]); return; }
+    entries.forEach((e, i) =>
+      rows.push([g.label, text, String(i + 1), e.name, String(e.rawPts), onBoard.has(e.name) ? "yes" : "no"]));
+  }));
+
+  const csv = rows.map(r => r.map(c =>
+    /[",\n]/.test(c) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(",")).join("\n");
+
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `nye-feud-results-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+</script>
+</body>
+</html>
