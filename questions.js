@@ -73,15 +73,15 @@ var TIERS = [
     questions: [
       "Who says \"I'm on my way\" while still in the shower?",
       "Who dies first in a horror movie because they went to \"check out that noise\"?",
-      "Who has committed a kitchen crime so bad that Gordon Ramsay would just leave quietly?",
+      "Who is the worst cook?",
       "Who do you want around in an emergency?",
-      "Who would you want to be stranded on a deserted island with?",
+      "Who would you want on a deserted island?",
       "Who would write a tell-all book, and we'd all need lawyers?",
       "Who gives the worst advice?",
       "Who is most likely to have a midlife crisis?",
       "Who is the most emotionally intelligent?",
       "Who would drop everything to help a friend?",
-      "Who would be the best person to negotiate a hostage situation?"
+      "Who would be the best hostage negotiator?"
     ]
   },
   {
@@ -90,11 +90,11 @@ var TIERS = [
     play: 3,
     questions: [
       "Who would start a pyramid scheme and call it \"a community\"?",
-      "Who would join the pyramid scheme, then try to recruit the rest of us by dinner?",
-      "Who wins Survivor by betraying everyone here and still gets invited to brunch?",
+      "Who would fall for a pyramid scheme?",
+      "Who do you think would win at Survivor?",
       "Who would win a seat in Congress and have a scandal by lunch?",
       "Who goes viral for something they'd have to explain to their parents?",
-      "Whose life is a Reddit post where the comments all say \"there's no way this is real\"?",
+      "Whose life sounds made up?",
       "Who would be the worst person to share a hotel room with?",
       "Who has the biggest ego?",
       "Who is most likely to get exposed by their search history?"
@@ -113,7 +113,7 @@ var TIERS = [
       "Who would you call first with good news?",
       "Who would be the first to sell out the group for $1 million?",
       "Who would you least trust with a secret?",
-      "Who has the biggest gap between how attractive they think they are and how attractive they actually are?"
+      "Who overestimates their looks the most?"
     ]
   }
 ];

@@ -68,14 +68,14 @@ Then: Responses -> Link to Sheets. The tab must end up named: Form Responses 1
 12. Who dies first in a horror movie because they went to "check out that noise"? [Pick 1]
 12. Who dies first in a horror movie because they went to "check out that noise"? [Pick 2]
 
-13. Who has committed a kitchen crime so bad that Gordon Ramsay would just leave quietly? [Pick 1]
-13. Who has committed a kitchen crime so bad that Gordon Ramsay would just leave quietly? [Pick 2]
+13. Who is the worst cook? [Pick 1]
+13. Who is the worst cook? [Pick 2]
 
 14. Who do you want around in an emergency? [Pick 1]
 14. Who do you want around in an emergency? [Pick 2]
 
-15. Who would you want to be stranded on a deserted island with? [Pick 1]
-15. Who would you want to be stranded on a deserted island with? [Pick 2]
+15. Who would you want on a deserted island? [Pick 1]
+15. Who would you want on a deserted island? [Pick 2]
 
 16. Who would write a tell-all book, and we'd all need lawyers? [Pick 1]
 16. Who would write a tell-all book, and we'd all need lawyers? [Pick 2]
@@ -92,19 +92,19 @@ Then: Responses -> Link to Sheets. The tab must end up named: Form Responses 1
 20. Who would drop everything to help a friend? [Pick 1]
 20. Who would drop everything to help a friend? [Pick 2]
 
-21. Who would be the best person to negotiate a hostage situation? [Pick 1]
-21. Who would be the best person to negotiate a hostage situation? [Pick 2]
+21. Who would be the best hostage negotiator? [Pick 1]
+21. Who would be the best hostage negotiator? [Pick 2]
 
 ### SPICY ###
 
 22. Who would start a pyramid scheme and call it "a community"? [Pick 1]
 22. Who would start a pyramid scheme and call it "a community"? [Pick 2]
 
-23. Who would join the pyramid scheme, then try to recruit the rest of us by dinner? [Pick 1]
-23. Who would join the pyramid scheme, then try to recruit the rest of us by dinner? [Pick 2]
+23. Who would fall for a pyramid scheme? [Pick 1]
+23. Who would fall for a pyramid scheme? [Pick 2]
 
-24. Who wins Survivor by betraying everyone here and still gets invited to brunch? [Pick 1]
-24. Who wins Survivor by betraying everyone here and still gets invited to brunch? [Pick 2]
+24. Who do you think would win at Survivor? [Pick 1]
+24. Who do you think would win at Survivor? [Pick 2]
 
 25. Who would win a seat in Congress and have a scandal by lunch? [Pick 1]
 25. Who would win a seat in Congress and have a scandal by lunch? [Pick 2]
@@ -112,8 +112,8 @@ Then: Responses -> Link to Sheets. The tab must end up named: Form Responses 1
 26. Who goes viral for something they'd have to explain to their parents? [Pick 1]
 26. Who goes viral for something they'd have to explain to their parents? [Pick 2]
 
-27. Whose life is a Reddit post where the comments all say "there's no way this is real"? [Pick 1]
-27. Whose life is a Reddit post where the comments all say "there's no way this is real"? [Pick 2]
+27. Whose life sounds made up? [Pick 1]
+27. Whose life sounds made up? [Pick 2]
 
 28. Who would be the worst person to share a hotel room with? [Pick 1]
 28. Who would be the worst person to share a hotel room with? [Pick 2]
@@ -150,8 +150,8 @@ Then: Responses -> Link to Sheets. The tab must end up named: Form Responses 1
 38. Who would you least trust with a secret? [Pick 1]
 38. Who would you least trust with a secret? [Pick 2]
 
-39. Who has the biggest gap between how attractive they think they are and how attractive they actually are? [Pick 1]
-39. Who has the biggest gap between how attractive they think they are and how attractive they actually are? [Pick 2]
+39. Who overestimates their looks the most? [Pick 1]
+39. Who overestimates their looks the most? [Pick 2]
 
 ### FAST MONEY ###
 
