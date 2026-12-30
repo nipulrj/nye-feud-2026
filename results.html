@@ -132,15 +132,16 @@
       <div style="flex:1; min-width:240px;">
         <div class="tier-head" style="margin:0 0 6px; border:none; padding:0;">Voting Audit</div>
         <p class="sub">
-          One row per submission: when it arrived and the random token of the browser
-          that sent it. A token marks <em>a browser that has voted</em> &mdash; not a person
-          and not a phone, since no page can see a device ID. Incognito, another
-          browser or cleared site data all make a new one.
+          One row per submission: who voted, when, and the random token of the browser
+          they used. Names come from the dropdown each voter picks, and live only
+          here &mdash; never on the row holding their picks, so you can see
+          <em>who</em> voted without seeing <em>what</em> they voted.
         </p>
       </div>
     </div>
 
     <div id="auditStats" class="stats" style="margin-top:12px;"></div>
+    <div id="auditOutstanding"></div>
 
     <div class="row" style="margin-top:12px;">
       <button class="btn btn-ghost" onclick="loadLog()">Refresh</button>
@@ -219,24 +220,31 @@ async function loadLog() {
 }
 
 function renderLog(count) {
-  const first = logEntries.length ? new Date(logEntries[0].at) : null;
   const last = logEntries.length ? new Date(logEntries[logEntries.length - 1].at) : null;
   const fmt = d => d && !isNaN(d) ? d.toLocaleString(undefined,
     { weekday: "short", hour: "numeric", minute: "2-digit" }) : "\u2014";
 
+  const voted = new Set(logEntries.map(e => (e.voter || "").trim().toLowerCase()).filter(Boolean));
+  const outstanding = ROSTER.filter(n => !voted.has(n.toLowerCase()));
+
   el("auditStats").innerHTML = `
-    <div class="stat"><div class="stat-val">${count}</div><div class="stat-lbl">Ballots logged</div></div>
-    <div class="stat"><div class="stat-val">${new Set(logEntries.map(e => e.token)).size}</div><div class="stat-lbl">Distinct browsers</div></div>
-    <div class="stat"><div class="stat-val" style="font-size:15px; padding-top:6px;">${fmt(first)}</div><div class="stat-lbl">First ballot</div></div>
+    <div class="stat"><div class="stat-val">${count}</div><div class="stat-lbl">Ballots in</div></div>
+    <div class="stat"><div class="stat-val">${voted.size} / ${ROSTER.length}</div><div class="stat-lbl">Roster voted</div></div>
+    <div class="stat"><div class="stat-val">${outstanding.length}</div><div class="stat-lbl">Still to vote</div></div>
     <div class="stat"><div class="stat-val" style="font-size:15px; padding-top:6px;">${fmt(last)}</div><div class="stat-lbl">Latest ballot</div></div>`;
+
+  el("auditOutstanding").innerHTML = outstanding.length
+    ? `<p class="sub" style="margin-top:12px;"><strong>Still to vote:</strong> ${outstanding.map(escapeHtml).join(", ")}</p>`
+    : (count ? `<p class="sub" style="margin-top:12px; color:#86efac;"><strong>Everyone on the roster has voted.</strong></p>` : "");
 
   el("auditList").innerHTML = logEntries.length
     ? `<div class="tally">` + logEntries.map((e, i) => {
         const d = new Date(e.at);
         return `<div class="tline">
           <span class="trank">${i + 1}</span>
-          <span class="tname" style="width:170px; flex:0 0 170px;">${escapeHtml(fmt(d))}</span>
-          <span style="flex:1; font-family:ui-monospace,Consolas,monospace; font-size:11.5px; opacity:.72;">${escapeHtml(e.token)}</span>
+          <span class="tname" style="width:120px; flex:0 0 120px;">${escapeHtml(e.voter || "(not given)")}</span>
+          <span class="tname" style="width:150px; flex:0 0 150px; font-weight:400; opacity:.8;">${escapeHtml(fmt(d))}</span>
+          <span style="flex:1; font-family:ui-monospace,Consolas,monospace; font-size:11px; opacity:.55;">${escapeHtml(e.token)}</span>
         </div>`;
       }).join("") + `</div>`
     : `<div class="novotes">No ballots logged yet.</div>`;

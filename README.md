@@ -44,10 +44,11 @@ never lands on one.
 
 ### Survey and scoring
 
-Everyone ranks **three different people** per question. Voting for yourself is
-fine. First choice is worth **3 points**, second **2**, third **1** — so each
-ballot spends 6 points a question, and with 10 voters a single question tops
-out at 60.
+Everyone ranks **three different people** per question, and not themselves —
+the ballot asks who you are up front and dims your own name everywhere.
+First choice is worth **3 points**, second **2**, third **1**, so each ballot
+spends 6 points a question and with 10 voters one question tops out at 54
+(nine voters, since you can't pick yourself).
 
 Three ranked picks spread the votes further than two did, which is what makes
 a six-tile board worth having: with only two picks most questions named four
@@ -111,8 +112,9 @@ outlives the sheet.
 
 Same page, above the tally, and safe to look at before the game — it shows who
 *voted*, never what they voted for. Each submission writes a row to a
-`Ballot Log` tab: a timestamp and a random token for the browser that sent it.
-You get a live head count, so you know who's still to vote without asking.
+`Ballot Log` tab: the voter's name, a timestamp, and a random token for the
+browser they used. The panel shows how many of the roster are in and names
+whoever is still missing, so you know who to chase without asking the room.
 
 A token means **a browser that has voted**. It isn't a phone ID, a person or an
 IP — a web page can't see any of those. Incognito, a different browser or
@@ -229,26 +231,28 @@ re-deploy — the script stores names only, and the board applies the weights.
 
 ## Anonymity — what holds and what doesn't
 
-**Holds.** No ballot carries a name, email or account. An Apps Script web app
-deployed to *Anyone* receives no caller identity, so `Code.gs` has nothing to
-log even by accident; it stores a timestamp and the picks. A Google Form with
-email collection off behaves the same.
+**Holds.** No row of picks carries a name, email or account. Voters do choose
+their name from a dropdown, but it is written only to the `Ballot Log` tab,
+never to the `Form Responses 1` row holding their answers, and the two tabs
+share no key that would join them — the browser token is random and the
+timestamps are seconds apart at most. So the sheet shows *who voted* and
+*what the group said*, never *who said what*. An Apps Script web app deployed
+to *Anyone* receives no caller identity, so there is nothing else to leak.
 
 **Doesn't.**
 
 - A link-viewable sheet means the **raw ballot rows are publicly readable** by
   anyone with the ID, which is in `questions.js`. The rows are anonymous, so this
   is a spoiler risk rather than a privacy one.
-- **One ballot per device is a courtesy, not a control.** After submitting,
-  `vote.html` replaces itself with a "Thanks for voting" screen and won't hand
-  the ballot back. That stops the honest double-submit and the accidental
-  resubmit, which is the case that actually happens — but it's a
-  `localStorage` marker, so a different phone, another browser, incognito or
-  clearing site data all get straight past it. Because the ballot is anonymous
-  there is nothing server-side to check a repeat against; that's the trade, not
-  an oversight. Two ways past it on purpose: add `?again=1` to the URL, or
-  clear the ballot log from the results page, which reopens the ballot on
-  every phone at once.
+- **Double voting is blocked by name, not by identity.** The ballot asks who
+  you are and `Code.gs` rejects a second ballot from a name already in the log,
+  checked inside a lock so two phones can't race. That survives a new phone, a
+  cleared browser and incognito, which the old `localStorage` marker did not.
+  What it can't do is stop someone **picking a name that isn't theirs** —
+  nothing here proves identity, and nothing anonymous could. It stops the
+  honest double-submit and the accidental resubmit, which are the cases that
+  actually happen. Two ways past it on purpose: add `?again=1` to the URL, or
+  clear the ballot log from the results page, which frees every name at once.
 
   If you ever need this enforced, hand each person a one-time code and have
   `Code.gs` reject a code it has already seen — still anonymous (the code says
@@ -258,7 +262,8 @@ email collection off behaves the same.
   carry no link to a name or a ballot row. It does record *when* each ballot
   arrived, which is the same weak timing signal as the Timestamp column below.
 
-- Voting for yourself is allowed, and couldn't be prevented anyway.
+- Voting for yourself is blocked in the UI: your own name is dimmed once you
+  pick it from the dropdown. That is a nudge, not a guarantee.
 - Timestamps are stored. If you know who picked up their phone when, that is a
   weak de-anonymising signal. Delete the Timestamp column after voting closes
   if it matters.
