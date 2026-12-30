@@ -9,55 +9,54 @@
   :root{
     --navy-900:#070d2b; --navy-800:#0c164a; --navy-700:#132270; --navy-600:#1b2f93;
     --gold:#fbbf24; --gold-soft:#fde047; --ink:#e8ecff; --muted:#9aa6d8;
-    --good:#22c55e; --bad:#ef4444;
     --font-display:'Trebuchet MS','Franklin Gothic Medium',Impact,sans-serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;}
-  body{
-    min-height:100vh; background:radial-gradient(circle at 50% 0%,var(--navy-700) 0%,var(--navy-900) 60%);
-    color:var(--ink); font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
-    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
-  }
+  body{min-height:100vh;background:radial-gradient(circle at 50% 0%,var(--navy-700) 0%,var(--navy-900) 60%);
+       color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+       padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);}
   .wrap{max-width:560px;margin:0 auto;padding:18px 16px 40px;}
 
-  header{text-align:center;margin-bottom:18px;}
+  header{text-align:center;margin-bottom:16px;}
   h1{font-family:var(--font-display);font-size:clamp(20px,5.4vw,28px);letter-spacing:.06em;
      text-transform:uppercase;color:var(--gold);margin:0 0 6px;text-shadow:0 2px 0 rgba(0,0,0,.5);}
   .sub{color:var(--muted);font-size:13px;margin:0;line-height:1.5;}
-  .anon{display:inline-block;margin-top:9px;padding:4px 11px;border-radius:999px;
-        background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.45);
-        color:#86efac;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;}
+  .pills{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:9px;}
+  .pill{padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:700;
+        letter-spacing:.05em;text-transform:uppercase;}
+  .pill-anon{background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.45);color:#86efac;}
+  .pill-rule{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.4);color:var(--gold-soft);}
 
-  .bar{height:7px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin:18px 0 6px;}
+  .bar{height:7px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin:16px 0 6px;}
   .bar>span{display:block;height:100%;width:0;border-radius:999px;
             background:linear-gradient(90deg,var(--gold),var(--gold-soft));transition:width .3s ease;}
   .bar-label{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);
              letter-spacing:.09em;text-transform:uppercase;font-weight:700;}
 
-  .card{background:linear-gradient(180deg,var(--navy-800),var(--navy-700));
-        border:2px solid var(--gold);border-radius:18px;padding:18px 16px;margin-top:16px;
-        box-shadow:0 14px 40px rgba(0,0,0,.45);}
-  .round{font-family:var(--font-display);font-size:12px;letter-spacing:.16em;text-transform:uppercase;
-         color:var(--gold);text-align:center;margin:0 0 8px;}
-  .q{font-family:var(--font-display);font-size:clamp(18px,4.8vw,23px);line-height:1.3;text-align:center;
+  .card{background:linear-gradient(180deg,var(--navy-800),var(--navy-700));border:2px solid var(--gold);
+        border-radius:18px;padding:18px 16px;margin-top:16px;box-shadow:0 14px 40px rgba(0,0,0,.45);}
+  .tier{font-family:var(--font-display);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+        color:var(--gold);text-align:center;margin:0 0 8px;}
+  .tier .fm{color:#f9a8d4;}
+  .q{font-family:var(--font-display);font-size:clamp(17px,4.6vw,22px);line-height:1.32;text-align:center;
      margin:0 0 16px;text-transform:uppercase;letter-spacing:.015em;}
 
-  .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+  .slots{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:15px;}
   .slot{background:rgba(0,0,0,.3);border:2px dashed rgba(251,191,36,.45);border-radius:12px;
-        padding:9px 5px;text-align:center;min-height:64px;display:flex;flex-direction:column;
+        padding:10px 6px;text-align:center;min-height:68px;display:flex;flex-direction:column;
         justify-content:center;gap:3px;transition:all .18s ease;}
   .slot.filled{border-style:solid;border-color:var(--gold);background:rgba(251,191,36,.13);}
   .slot .rank{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800;}
   .slot.filled .rank{color:var(--gold);}
-  .slot .who{font-size:13.5px;font-weight:700;line-height:1.2;word-break:break-word;}
+  .slot .who{font-size:14px;font-weight:700;line-height:1.2;word-break:break-word;}
   .slot .pts{font-size:9.5px;color:var(--muted);}
 
   .names{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
   .name{flex:1 1 calc(50% - 8px);min-width:130px;padding:13px 10px;border-radius:12px;cursor:pointer;
         background:linear-gradient(180deg,var(--navy-600),var(--navy-700));
         border:2px solid rgba(255,255,255,.14);color:var(--ink);font-size:15px;font-weight:700;
-        font-family:inherit;transition:transform .12s ease,border-color .18s ease,opacity .18s ease;}
+        font-family:inherit;transition:transform .12s ease,border-color .18s ease;}
   .name:active{transform:scale(.96);}
   .name.picked{border-color:var(--gold);background:rgba(251,191,36,.2);color:var(--gold-soft);}
   .name.picked::after{content:" \2713";}
@@ -73,12 +72,15 @@
   .skip{display:block;width:100%;margin-top:11px;background:none;border:none;color:var(--muted);
         font-size:12.5px;text-decoration:underline;cursor:pointer;font-family:inherit;padding:6px;}
 
-  .review-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;
-              border-bottom:1px solid rgba(255,255,255,.09);font-size:13.5px;}
-  .review-row:last-child{border-bottom:none;}
+  .rev-tier{font-family:var(--font-display);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+            color:var(--gold);margin:14px 0 2px;padding-top:10px;border-top:1px solid rgba(251,191,36,.25);}
+  .rev-tier:first-child{border-top:none;padding-top:0;margin-top:0;}
+  .review-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;
+              border-bottom:1px solid rgba(255,255,255,.08);font-size:13.5px;}
   .review-q{color:var(--muted);flex:1;line-height:1.35;}
   .review-a{text-align:right;font-weight:700;color:var(--gold-soft);white-space:nowrap;line-height:1.35;}
-  .review-a .n2{opacity:.75;font-weight:600;} .review-a .n3{opacity:.55;font-weight:600;}
+  .review-a .n2{opacity:.7;font-weight:600;}
+  .review-a .skip-tag{opacity:.5;font-weight:600;font-style:italic;}
 
   .msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:13.5px;line-height:1.5;}
   .msg-err{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.5);color:#fca5a5;}
@@ -100,16 +102,20 @@
 
   <header>
     <h1>&#127942; Superlative Ballot</h1>
-    <p class="sub">Pick your top three for each one. 1st choice is worth 3 points, 2nd is 2, 3rd is 1.</p>
-    <span class="anon">&#128274; Anonymous &mdash; no name, no login</span>
+    <p class="sub">Name <strong>two different people</strong> for each question (yourself counts).
+       Your first name is worth <strong>2 points</strong>, your second is worth <strong>1</strong>.</p>
+    <div class="pills">
+      <span class="pill pill-anon">&#128274; Anonymous</span>
+      <span class="pill pill-rule">You can pick yourself</span>
+    </div>
   </header>
 
   <div id="voteStage">
     <div class="bar"><span id="barFill"></span></div>
-    <div class="bar-label"><span id="barText">Round 1 of 12</span><span id="barPct">0%</span></div>
+    <div class="bar-label"><span id="barText"></span><span id="barPct">0%</span></div>
 
     <div class="card">
-      <p class="round" id="roundLabel">Round 1</p>
+      <p class="tier" id="tierLabel">&nbsp;</p>
       <h2 class="q" id="questionText">&nbsp;</h2>
       <div class="slots" id="slots"></div>
       <div class="names" id="names"></div>
@@ -117,13 +123,13 @@
         <button class="btn btn-ghost" id="backBtn" onclick="goBack()">&larr; Back</button>
         <button class="btn btn-gold" id="nextBtn" onclick="goNext()">Next &rarr;</button>
       </div>
-      <button class="skip" onclick="skipPrompt()">Skip this one</button>
+      <button class="skip" onclick="skipQuestion()">Skip this one</button>
     </div>
   </div>
 
   <div id="reviewStage" class="hidden">
     <div class="card">
-      <p class="round">Final Check</p>
+      <p class="tier">Final Check</p>
       <h2 class="q">Your Ballot</h2>
       <div id="reviewList"></div>
       <div id="submitMsg" class="msg hidden"></div>
@@ -138,7 +144,8 @@
     <div class="card done">
       <div class="tick">&#127881;</div>
       <h2>Ballot Submitted</h2>
-      <p class="sub">Thanks! Your picks are in and completely anonymous. See you at the board on New Year's Eve.</p>
+      <p class="sub">Thanks! Your picks are in and completely anonymous.
+         See you at the board on New Year's Eve.</p>
     </div>
   </div>
 
@@ -160,53 +167,31 @@
   <footer>One ballot per person, please. Nothing here records who you are.</footer>
 </div>
 
+<script src="questions.js"></script>
 <script>
 // ===========================================================================
-// CONFIG  --  edit these three things, nothing else
+// CONFIG -- paste the Apps Script Web App URL here (ends in /exec).
+// Everything else (questions, roster, weights) lives in questions.js.
 // ===========================================================================
-
-// 1. Paste the Apps Script Web App URL from apps-script/Code.gs deployment.
-//    It looks like: https://script.google.com/macros/s/AKfy...../exec
 const SCRIPT_URL = "";
-
-// 2. The superlatives, in board order.
-const PROMPTS = [
-  "Most likely to sleep through midnight",
-  "Most likely to turn a chill dinner into a debate",
-  "Best dressed at the cabin",
-  "Most likely to survive a zombie apocalypse",
-  "Most likely to go for a 6am workout or run on New Year's Day",
-  "Most likely to leave someone on read for 3 days",
-  "Most likely to impulse-buy something absurd at 2am",
-  "Most likely to bring the best food or snacks",
-  "Biggest main-character energy",
-  "Most likely to get lost even with Google Maps",
-  "Most likely to accidentally go viral",
-  "Most likely to make a spreadsheet itinerary down to the minute"
-];
-
-// 3. Everyone who can be voted for.
-const ROSTER = [
-  "Austin C", "Austin D", "Benson", "Grace", "Hank",
-  "Jeanette", "Kellie", "Lydia", "Mike", "Nipul"
-];
-
 // ===========================================================================
 
-const RANKS = ["1st \u00b7 3 pts", "2nd \u00b7 2 pts", "3rd \u00b7 1 pt"];
+const QUESTIONS = allSurveyQuestions();
+const SLOT_LABELS = ["1st name", "2nd name"];
 const STORAGE_KEY = "nye-feud-ballot-sent";
 
 let current = 0;
-const picks = PROMPTS.map(() => [null, null, null]);
+const picks = QUESTIONS.map(() => new Array(PICKS_PER_QUESTION).fill(null));
 
 function el(id) { return document.getElementById(id); }
+function answeredCount() { return picks.filter(p => p.some(Boolean)).length; }
 
 function renderSlots() {
   el("slots").innerHTML = picks[current].map((name, i) =>
     `<div class="slot${name ? " filled" : ""}" onclick="clearSlot(${i})">
-       <span class="rank">${RANKS[i].split(" \u00b7 ")[0]}</span>
+       <span class="rank">${SLOT_LABELS[i]}</span>
        <span class="who">${name ? escapeHtml(name) : "&mdash;"}</span>
-       <span class="pts">${RANKS[i].split(" \u00b7 ")[1]}</span>
+       <span class="pts">${PICK_WEIGHTS[i]} ${PICK_WEIGHTS[i] === 1 ? "pt" : "pts"}</span>
      </div>`
   ).join("");
 }
@@ -218,33 +203,34 @@ function renderNames() {
   }).join("");
 }
 
-function renderProgress() {
-  const done = picks.filter(p => p.some(Boolean)).length;
-  const pct = Math.round((done / PROMPTS.length) * 100);
-  el("barFill").style.width = pct + "%";
-  el("barPct").textContent = pct + "%";
-  el("barText").textContent = `Round ${current + 1} of ${PROMPTS.length}`;
-}
-
 function render() {
-  el("roundLabel").textContent = `Round ${current + 1}`;
-  el("questionText").textContent = PROMPTS[current];
+  const q = QUESTIONS[current];
+  const isFM = q.tierId === "fastmoney";
+  el("tierLabel").innerHTML = isFM
+    ? `<span class="fm">&#9889; Fast Money</span>`
+    : escapeHtml(q.tierLabel);
+  el("questionText").textContent = q.text;
   renderSlots();
   renderNames();
-  renderProgress();
+
+  const pct = Math.round((answeredCount() / QUESTIONS.length) * 100);
+  el("barFill").style.width = pct + "%";
+  el("barPct").textContent = pct + "%";
+  el("barText").textContent = `Question ${current + 1} of ${QUESTIONS.length}`;
+
   el("backBtn").disabled = current === 0;
   el("nextBtn").disabled = !picks[current].some(Boolean);
-  el("nextBtn").textContent = current === PROMPTS.length - 1 ? "Review \u2192" : "Next \u2192";
+  el("nextBtn").textContent = current === QUESTIONS.length - 1 ? "Review \u2192" : "Next \u2192";
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function tapName(name) {
   const row = picks[current];
   const at = row.indexOf(name);
-  if (at >= 0) { row[at] = null; }
+  if (at >= 0) row[at] = null;                      // tap again to remove
   else {
     const free = row.indexOf(null);
-    if (free === -1) return;          // all three taken
+    if (free === -1) return;                        // both slots taken
     row[free] = name;
   }
   render();
@@ -259,24 +245,30 @@ function clearSlot(i) {
 function goBack() { if (current > 0) { current--; render(); } }
 
 function goNext() {
-  if (current < PROMPTS.length - 1) { current++; render(); }
-  else { showReview(); }
+  if (current < QUESTIONS.length - 1) { current++; render(); }
+  else showReview();
 }
 
-function skipPrompt() {
-  picks[current] = [null, null, null];
-  if (current < PROMPTS.length - 1) { current++; render(); }
-  else { showReview(); }
+function skipQuestion() {
+  picks[current] = new Array(PICKS_PER_QUESTION).fill(null);
+  if (current < QUESTIONS.length - 1) { current++; render(); }
+  else showReview();
 }
 
 function showReview() {
-  el("reviewList").innerHTML = PROMPTS.map((q, i) => {
-    const [a, b, c] = picks[i];
+  let html = "", lastTier = null;
+  QUESTIONS.forEach((q, i) => {
+    if (q.tierLabel !== lastTier) {
+      html += `<p class="rev-tier">${escapeHtml(q.tierLabel)}</p>`;
+      lastTier = q.tierLabel;
+    }
+    const [a, b] = picks[i];
     const answer = a
-      ? `${escapeHtml(a)}${b ? `<br><span class="n2">${escapeHtml(b)}</span>` : ""}${c ? `<br><span class="n3">${escapeHtml(c)}</span>` : ""}`
-      : `<span class="n3">skipped</span>`;
-    return `<div class="review-row"><span class="review-q">${i + 1}. ${escapeHtml(q)}</span><span class="review-a">${answer}</span></div>`;
-  }).join("");
+      ? `${escapeHtml(a)}${b ? `<br><span class="n2">${escapeHtml(b)}</span>` : ""}`
+      : `<span class="skip-tag">skipped</span>`;
+    html += `<div class="review-row"><span class="review-q">${escapeHtml(q.text)}</span><span class="review-a">${answer}</span></div>`;
+  });
+  el("reviewList").innerHTML = html;
   el("voteStage").classList.add("hidden");
   el("reviewStage").classList.remove("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -289,7 +281,11 @@ function backToVoting() {
 }
 
 function buildPayload() {
-  return { prompts: PROMPTS, picks: picks.map(p => p.map(n => n || "")) };
+  return {
+    prompts: QUESTIONS.map(q => q.text),
+    picks: picks.map(row => row.map(n => n || "")),
+    weights: PICK_WEIGHTS
+  };
 }
 
 function showMsg(text, ok) {
@@ -304,17 +300,12 @@ async function submitBallot() {
     showMsg("This ballot isn't connected yet \u2014 SCRIPT_URL is blank in vote.html. Tell the host.", false);
     return;
   }
-  if (!picks.some(p => p.some(Boolean))) {
-    showMsg("You haven't picked anyone yet.", false);
-    return;
-  }
-  if (localStorage.getItem(STORAGE_KEY)) {
-    if (!confirm("This device already submitted a ballot. Send another one anyway?")) return;
-  }
+  if (!answeredCount()) { showMsg("You haven't picked anyone yet.", false); return; }
+  if (localStorage.getItem(STORAGE_KEY) &&
+      !confirm("This device already submitted a ballot. Send another one anyway?")) return;
 
   const btn = el("submitBtn");
-  btn.disabled = true;
-  btn.textContent = "Sending...";
+  btn.disabled = true; btn.textContent = "Sending...";
   showMsg("Sending your ballot...", true);
 
   try {
@@ -337,8 +328,7 @@ async function submitBallot() {
     el("reviewStage").classList.add("hidden");
     el("failStage").classList.remove("hidden");
   } finally {
-    btn.disabled = false;
-    btn.textContent = "Submit Ballot";
+    btn.disabled = false; btn.textContent = "Submit Ballot";
   }
 }
 
