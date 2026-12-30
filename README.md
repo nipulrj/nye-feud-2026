@@ -280,7 +280,17 @@ Five `localStorage` keys in all, none of which leaves the device.
 | `nye-feud-unlocked` | board + results | that the password was entered on this device |
 
 The draft is what lets someone close the tab, lock the phone or refresh
-without losing 35 questions of work. It is stamped with the question list it
+without losing 35 questions of work. It is written on every tap, with no
+delay, so even a phone dying mid-ballot loses nothing.
+
+What it cannot survive is a change of browser: storage is per browser, per
+site, so starting in a messaging app's in-app browser and finishing in Safari
+begins again from nothing. For that there is a **resume code** at the bottom
+of the ballot -- the same picks as a 117-character string to send yourself
+and paste in anywhere. It carries the name, the picks and the question you
+were on, and it is stamped with the question list, so a code written against
+different questions is refused rather than misfiled. The code holds roster
+positions, not names, so it gives nothing away if someone else sees it. It is stamped with the question list it
 was written against, so if the host edits the questions an old draft is
 dropped rather than putting answers on the wrong questions, and every name in
 it is checked against the roster on the way back in. Choosing a different name

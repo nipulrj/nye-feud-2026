@@ -103,6 +103,16 @@
                       font-weight:800;opacity:.6;}
   .review-a .skip-tag{opacity:.5;font-weight:600;font-style:italic;}
 
+  .code-box{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;resize:vertical;
+            font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.45;
+            word-break:break-all;color:var(--gold-soft);background:rgba(0,0,0,.45);
+            border:2px solid rgba(255,255,255,.18);}
+  .code-box:focus{outline:none;border-color:var(--gold);}
+  .code-box::placeholder{color:var(--muted);}
+  .code-link{text-align:center;margin:10px 0 0;}
+  .code-link button{background:none;border:none;padding:0;cursor:pointer;font-family:inherit;
+                    font-size:12px;color:var(--gold-soft);text-decoration:underline;}
+
   .msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:13.5px;line-height:1.5;}
   .msg-err{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.5);color:#fca5a5;}
   .msg-ok{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.5);color:#86efac;}
@@ -221,6 +231,25 @@
   <footer>Your name is recorded as having voted, so the host knows who's still
     to go. It is never stored next to your answers &mdash; nobody can see how
     you voted, including the host.</footer>
+
+  <p class="code-link"><button type="button" onclick="toggleCodePanel()">&#128279; Save or move this ballot to another phone</button></p>
+
+  <div id="codePanel" class="card hidden" style="margin-top:12px;margin-bottom:26px;">
+    <p class="tier">Move This Ballot</p>
+    <p class="sub" style="margin:0 0 12px;">
+      Your picks are saved in <strong>this browser</strong> only. To carry them to
+      another phone or browser, copy this code and send it to yourself.
+    </p>
+    <textarea id="codeOut" class="code-box" rows="3" readonly onclick="this.select()"></textarea>
+    <button type="button" class="btn btn-gold" style="width:100%;margin-top:9px;"
+      onclick="copyCode()">Copy my code</button>
+
+    <p class="sub" style="margin:18px 0 8px;"><strong>Have a code?</strong> Paste it to carry on from it.</p>
+    <textarea id="codeIn" class="code-box" rows="3" placeholder="Paste a resume code"></textarea>
+    <button type="button" class="btn btn-ghost" style="width:100%;margin-top:9px;"
+      onclick="resumeFromCode()">Restore from code</button>
+    <div id="codeMsg" class="msg hidden"></div>
+  </div>
 </div>
 
 <script src="questions.js"></script>
@@ -336,6 +365,123 @@ function saveDraft() {
 }
 
 function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+
+/* ---------------------------------------------------------------------------
+   RESUME CODE
+   The draft lives in one browser's storage. Switch browsers, open the link
+   from a different app, or use private mode, and it is gone. The resume code
+   is the same picks written as text you can send yourself and paste in
+   anywhere, so a half-finished ballot is never trapped on one device.
+
+   Layout, all base36, uppercase for legibility:
+     NF1 | voter(1) | question(2) | question-list print(4) | picks(3 per
+     question, "." for an empty slot) | checksum(2)
+   --------------------------------------------------------------------------- */
+var CODE_PREFIX = "NF1";
+
+function b36(n, width) {
+  var t = Math.max(0, n).toString(36);
+  while (t.length < width) t = "0" + t;
+  return t.slice(-width);
+}
+
+/* Four characters of the question-list fingerprint, so a code written against
+   a different set of questions is refused rather than misfiled. */
+function codePrint() {
+  var f = bankFingerprint(), h = 0;
+  for (var i = 0; i < f.length; i++) h = (h * 31 + f.charCodeAt(i)) | 0;
+  return b36(Math.abs(h) % 1679616, 4);
+}
+
+function codeSum(text) {
+  var h = 0;
+  for (var i = 0; i < text.length; i++) h = (h * 33 + text.charCodeAt(i)) % 1296;
+  return b36(h, 2);
+}
+
+function buildCode() {
+  var vi = ROSTER.indexOf(voter);
+  var body = picks.map(function (row) {
+    var out = "";
+    for (var j = 0; j < PICKS_PER_QUESTION; j++) {
+      var at = ROSTER.indexOf(row[j]);
+      out += (row[j] && at >= 0) ? b36(at, 1) : ".";
+    }
+    return out;
+  }).join("");
+  var head = CODE_PREFIX + (vi < 0 ? "." : b36(vi, 1)) + b36(current, 2) + codePrint();
+  return (head + body + codeSum(head + body)).toUpperCase();
+}
+
+/* Returns a plain-English problem, or "" when the code was applied. */
+function applyCode(raw) {
+  var code = String(raw || "").replace(/\s+/g, "").toLowerCase();
+  if (!code) return "Paste a resume code first.";
+
+  var want = CODE_PREFIX.length + 1 + 2 + 4 + QUESTIONS.length * PICKS_PER_QUESTION + 2;
+  if (code.slice(0, 3) !== CODE_PREFIX.toLowerCase()) return "That does not look like a resume code.";
+  if (code.length !== want) return "That code is the wrong length \u2014 it may have been cut off when copied.";
+  if (codeSum(code.slice(0, -2)) !== code.slice(-2)) return "That code looks mistyped. Copy it again.";
+  if (code.slice(6, 10) !== codePrint()) return "That code is for a different set of questions, so it cannot be used.";
+
+  var vi = code[3], at = parseInt(code.slice(4, 6), 36);
+  var body = code.slice(10, -2);
+
+  var newVoter = vi === "." ? "" : (ROSTER[parseInt(vi, 36)] || "");
+  if (!newVoter) return "That code does not name anyone on the roster.";
+
+  voter = newVoter;
+  try { localStorage.setItem(VOTER_KEY, voter); } catch (e) {}
+
+  for (var i = 0; i < QUESTIONS.length; i++) {
+    for (var j = 0; j < PICKS_PER_QUESTION; j++) {
+      var c = body[i * PICKS_PER_QUESTION + j];
+      var name = c === "." ? null : ROSTER[parseInt(c, 36)];
+      // Never restore a name off the roster, and never your own.
+      picks[i][j] = (name && name !== voter) ? name : null;
+    }
+  }
+  current = Math.min(Math.max(0, at || 0), QUESTIONS.length - 1);
+  saveDraft();
+  return "";
+}
+
+function toggleCodePanel() {
+  var panel = el("codePanel");
+  var opening = panel.classList.contains("hidden");
+  panel.classList.toggle("hidden");
+  if (opening) { el("codeOut").value = buildCode(); el("codeMsg").classList.add("hidden"); }
+}
+
+function copyCode() {
+  var box = el("codeOut");
+  box.value = buildCode();
+  box.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  if (navigator.clipboard) navigator.clipboard.writeText(box.value).catch(function () {});
+  codeMsg("Copied. Send it to yourself \u2014 pasting it anywhere restores these picks.", true);
+}
+
+function codeMsg(text, ok) {
+  var box = el("codeMsg");
+  box.textContent = text;
+  box.className = "msg " + (ok ? "msg-ok" : "msg-err");
+  box.classList.remove("hidden");
+}
+
+function resumeFromCode() {
+  var problem = applyCode(el("codeIn").value);
+  if (problem) { codeMsg(problem, false); return; }
+  el("codeIn").value = "";
+  el("codePanel").classList.add("hidden");
+  if (el("voterStage").classList.contains("hidden")) { render(); }
+  else { startBallot(); }
+  codeMsg("", true);
+  var box = el("resumeMsg");
+  box.textContent = "Restored from a code \u2014 " + answeredCount() + " of " + QUESTIONS.length + " answered.";
+  box.classList.remove("hidden");
+  setTimeout(function () { box.classList.add("hidden"); }, 6000);
+}
 
 /* Returns how many questions were restored, or 0. Every name is checked
    against the roster, so a stale or hand-edited draft cannot inject one. */
