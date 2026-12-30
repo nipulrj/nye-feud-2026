@@ -1,150 +1,183 @@
 # NYE Superlative Feud
 
-A Family Feud–style party game where the board is built from your own group's
-anonymous votes. Two pages, no server:
+A Family Feud–style party game built from your own group's anonymous votes.
+Three files, no server:
 
-| Page | Who opens it | What it does |
+| File | Who opens it | What it does |
 |---|---|---|
-| `vote.html` | everyone, beforehand | Anonymous ballot. Pick a top three per superlative. |
-| `index.html` | the host, on the night | The game board. Pulls the tallied votes and plays. |
+| `vote.html` | everyone, beforehand | Anonymous ballot. Two names per question. |
+| `index.html` | the host, on the night | The game board. Shuffles rounds, runs Fast Money. |
+| `questions.js` | you, once | Roster, questions, weights, board rules. **Edit this and nothing else.** |
 
-Votes live in a Google Sheet. The board reads that sheet directly from the
-browser, so there is nothing to host beyond static files — GitHub Pages is enough.
+Votes live in a Google Sheet that the board reads straight from the browser,
+so GitHub Pages is enough to host the whole thing.
 
 ---
 
-## How the pieces fit
+## The game
 
-```
-          vote.html                 Google Form
-        (custom ballot)            (the no-code option)
-               |                           |
-               |  POST                     |  built in
-               v                           v
-        Apps Script Web App  ------>  Google Sheet
-          (apps-script/Code.gs)      "Form Responses 1"
-                                           |
-                                           |  public CSV read
-                                           v
-                                      index.html
-                                     (game board)
-```
+**24 questions in four tiers.** A shuffled game draws 10 of them:
 
-Both routes write the **same 37-column shape** into the same tab, so you can use
-one, the other, or both at once. The board does not care which produced a row.
+| Tier | Drawn | Worth |
+|---|---|---|
+| Warm-up | 2 | Regular |
+| Heating Up | 3 | Regular |
+| Spicy | 3 | **Double** |
+| No Mercy | 2 | **Triple** |
+
+Then **Fast Money**: five more questions, both teams, at face value — no
+multiplier, so it sharpens the ending instead of drowning out the triples.
+
+**Press Shuffle Game** for a fresh draw, or **Choose Questions** to pick them
+by hand. The picker greys out anything nobody has voted on yet, and a shuffle
+never lands on one.
+
+### Survey and scoring
+
+Everyone names **two different people** per question. Voting for yourself is fine.
+First name is worth **2 points**, second is worth **1**, so with 10 voters a
+single question tops out at 30.
+
+The board shows **everyone who got at least one vote, up to 6**, so it sizes
+itself to the survey: six tiles when six people were named, two tiles when only
+two were. Ties at the cut-off break alphabetically, so the same votes always
+draw the same board.
+
+### At the table (5 v 5)
+
+- **Face-off** — one player a side; higher answer takes control.
+- **Guessing** — down the line, 5 seconds each, no conferring.
+- **Strikes** — **two**, not three. Three makes a 4-answer board far too easy.
+  The second strike arms the steal automatically.
+- **Steal** — the other team huddles 10 seconds and gives one answer. On the
+  board, they take the whole pot.
+
+Roughly 2–3 minutes a round, so about 30 minutes plus Fast Money.
+
+> If the host is one of the 10 they have seen the results, so they shouldn't
+> play. That makes it 5 v 4, with someone on the short team going twice in
+> the face-offs.
+
+### Setup Test
+
+**Setup Test** loads one fixed question with four known answers and no survey
+data behind it. Reveal all four tiles, take a strike, trigger the steal, award
+the pot — if that all works, the board is fine and anything still wrong is in
+the sheet connection, not the game.
+
+### Saving
+
+The whole game is written to `localStorage` as you play, so a refresh, a closed
+tab or a sleeping laptop costs nothing — reopen the page and you're back on the
+same round with the same scores, tiles and strikes. **Reset Game** clears all of
+it and starts over on demo votes; it asks first.
 
 ---
 
 ## Setup
 
-### Step 1 — Make the sheet
+### Step 1 — the sheet
 
-Create a Google Sheet. Grab its ID from the URL:
+Create a Google Sheet and take its ID from the URL:
 
 ```
 https://docs.google.com/spreadsheets/d/  THIS_LONG_STRING_IS_THE_ID  /edit
 ```
 
-Then **share it so the board can read it**:
+Share it so the board can read it:
 
 > Share → General access → **Anyone with the link** → **Viewer**
 
-This step is not optional. Without it the board's fetch returns `401` and the
-import fails with "Failed to fetch". It is the single most common thing to get
-wrong.
+Not optional. Without it the board's fetch returns `401` and the import fails
+with "Failed to fetch" — easily the most common thing to get wrong.
 
-Finally, put the ID into `index.html`:
+Put the ID in `index.html`:
 
 ```js
 const SHEET_ID = "your_sheet_id_here";
 ```
 
-### Step 2 — Pick a voting route
+### Step 2 — pick a voting route
 
-You only need one. Route A is nicer to use; Route B takes about twenty minutes
-and no code.
+Both write the same columns to the same tab. Use either, or both at once.
 
----
+#### Route A — `vote.html` + Apps Script *(recommended)*
 
-### Route A — `vote.html` + Apps Script *(recommended)*
+A styled, mobile-first ballot: one question a screen, tap two names, review,
+submit.
 
-A styled, mobile-first ballot that matches the game board: one superlative per
-screen, tap three names, review, submit.
-
-1. Open your sheet → **Extensions → Apps Script**.
-2. Replace the contents of `Code.gs` with [`apps-script/Code.gs`](apps-script/Code.gs). Save.
-3. **Deploy → New deployment → Web app**, with:
+1. Sheet → **Extensions → Apps Script**.
+2. Replace `Code.gs` with [`apps-script/Code.gs`](apps-script/Code.gs). Save.
+3. **Deploy → New deployment → Web app**:
    - **Execute as:** Me
    - **Who has access:** **Anyone** ← must be *Anyone*, not *Anyone with a Google account*
-4. Authorise it when prompted. Copy the `/exec` URL.
-5. Paste that URL into the top of `vote.html`:
+4. Authorise, then copy the `/exec` URL into `vote.html`:
 
 ```js
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfy.../exec";
 ```
 
-6. Edit `PROMPTS` and `ROSTER` in the same config block to match your group.
-7. Send everyone `https://<you>.github.io/<repo>/vote.html`.
+5. Send everyone `https://<you>.github.io/<repo>/vote.html`.
 
-The script writes the header row automatically on the first ballot.
+The script writes the header row itself on the first ballot.
 
-> **Re-deploy after every edit.** Apps Script keeps serving the old version
-> otherwise: *Manage deployments → edit (pencil) → Version: New version → Deploy.*
+> **Re-deploy after every edit** or the old version keeps serving:
+> *Manage deployments → pencil → Version: New version → Deploy.*
 
-### Route B — Google Form
+#### Route B — Google Form
 
-1. Open [`google-form/question-titles.txt`](google-form/question-titles.txt). It
-   lists the 36 question titles and the answer options, generated from the same
-   `PROMPTS` and `ROSTER` as `vote.html`.
-2. Build a Google Form with those questions as dropdowns. **Copy the titles
-   exactly** — the board keys off the trailing `[Pick 1]` / `[Pick 2]` / `[Pick 3]`.
-3. In **Settings → Responses**, turn **off**:
-   - Collect email addresses
-   - Limit to 1 response *(it forces a Google sign-in, which ends anonymity)*
-   - Allow response editing
-4. **Responses → Link to Sheets**, pointing at your sheet. Make sure the tab
-   ends up named `Form Responses 1`.
+[`google-form/question-titles.txt`](google-form/question-titles.txt) lists the
+58 question titles and the answer options, generated from `questions.js`.
 
-If you change `PROMPTS` or `ROSTER`, regenerate the titles rather than editing
-them by hand, so the two stay in step.
+1. Build a Form with those as dropdowns, titles copied **exactly** — the board
+   keys off the trailing `[Pick 1]` / `[Pick 2]`.
+2. **Settings → Responses**, turn **off**: Collect email addresses, Limit to 1
+   response *(it forces a sign-in and ends anonymity)*, Allow response editing.
+3. **Responses → Link to Sheets**, tab named `Form Responses 1`.
 
----
+### Step 3 — run it
 
-## Step 3 — Run the game
+Open `index.html`, **Import Votes**, leave the tab on `Form Responses 1`,
+**Fetch Votes**. It shuffles a fresh 10-round game on import.
 
-Open `index.html`, hit **Import Form Votes**, leave the tab on
-`Form Responses 1`, and press **Fetch Votes**. The badge flips from
-*Demo Survey* to a live ballot count.
-
-Controls: `1`–`5` reveal answers, `X` adds a strike, `S` toggles steal mode,
-`←` / `→` change rounds.
-
-The board ships with a demo survey so you can rehearse before any real votes
-exist. **Demo: ON** in the header means you are not looking at live data.
+Keys: `1`–`5` reveal, `X` strike, `S` steal, `←`/`→` change round.
 
 ---
 
-## Anonymity — what is and isn't guaranteed
+## Changing the questions or roster
 
-**What holds up.** No ballot carries a name, an email, or an account. An Apps
-Script web app deployed to *Anyone* receives no caller identity, so there is
-nothing to log even by mistake — `Code.gs` stores only a timestamp and the
-picks. A Google Form with email collection off behaves the same way.
+Everything lives in `questions.js` — roster, the four tiers, Fast Money, how
+many rounds each tier contributes, pick weights, board size, strike count.
+After editing it, regenerate the Form titles so the two can't drift:
 
-**What to know.**
+```powershell
+node tools/gen-form-titles.js
+```
 
-- Making the sheet link-viewable means the **raw ballot rows are publicly
-  readable** by anyone with the sheet ID, which is visible in `index.html`.
-  Those rows are anonymous, so this is a *spoiler* risk, not a privacy one. If
-  it bothers you, keep ballots in a separate sheet from anything else.
-- **Nothing prevents ballot stuffing.** Anything that enforces one-vote-per-person
-  needs to know who people are, which is exactly what we gave up. `vote.html`
-  sets a `localStorage` flag that stops honest double-submits on the same
-  device and nothing more. For a party among friends that is the right trade;
-  don't use this to elect anyone.
-- Timestamps are recorded. If two people vote minutes apart and you know the
-  order they picked up their phones, that is a weak de-anonymising signal.
-  Delete the Timestamp column after voting closes if you care.
+Changing `PICKS_PER_QUESTION` or `PICK_WEIGHTS` needs **no** Apps Script
+re-deploy — the script stores names only, and the board applies the weights.
+
+---
+
+## Anonymity — what holds and what doesn't
+
+**Holds.** No ballot carries a name, email or account. An Apps Script web app
+deployed to *Anyone* receives no caller identity, so `Code.gs` has nothing to
+log even by accident; it stores a timestamp and the picks. A Google Form with
+email collection off behaves the same.
+
+**Doesn't.**
+
+- A link-viewable sheet means the **raw ballot rows are publicly readable** by
+  anyone with the ID, which is in `index.html`. The rows are anonymous, so this
+  is a spoiler risk rather than a privacy one.
+- **Nothing stops ballot stuffing,** and nothing can enforce "don't vote for
+  yourself" — both need to know who people are, which is what we gave up.
+  `vote.html` sets a `localStorage` flag that stops honest double-submits on
+  one device and no more. Fine among friends; don't elect anyone with it.
+- Timestamps are stored. If you know who picked up their phone when, that is a
+  weak de-anonymising signal. Delete the Timestamp column after voting closes
+  if it matters.
 
 ---
 
@@ -152,23 +185,25 @@ picks. A Google Form with email collection off behaves the same way.
 
 | Symptom | Cause |
 |---|---|
-| `Failed to fetch` on import | Sheet isn't shared as *Anyone with the link → Viewer*. |
-| `Google returned an auth/HTML page` | Same as above — Google served a login page instead of CSV. |
-| `0 votes have been submitted yet` | Tab parsed fine but is empty, or titles are missing `[Pick n]`. |
-| Ballot says "isn't connected yet" | `SCRIPT_URL` is still blank in `vote.html`. |
-| Ballot fails to send | Deployment isn't set to **Anyone**, or you edited `Code.gs` without re-deploying. |
-| `fell back to START HERE` | The tab name doesn't match; check for a trailing space. |
-| Prompts appear out of order | The board orders by first appearance in the header row, not by the leading number. |
+| `Failed to fetch` on import | Sheet isn't *Anyone with the link → Viewer*. |
+| `Google returned a login page` | Same thing — Google served HTML, not CSV. |
+| `nobody has voted yet` | Tab parsed fine but is empty, or titles lack `[Pick n]`. |
+| Questions greyed out in the picker | No votes for them yet. |
+| Fewer than 10 rounds shuffled | A tier doesn't have enough voted-on questions. |
+| Ballot says "isn't connected yet" | `SCRIPT_URL` still blank in `vote.html`. |
+| Ballot won't send | Deployment isn't **Anyone**, or you edited `Code.gs` without re-deploying. |
+| Board is blank after an edit | A saved game from the old `questions.js`. Press **Reset Game**. |
 
-A quick way to confirm the backend is alive: open the `/exec` URL in a browser.
-It should return `{"ok":true,"service":"nye-feud-ballot", ...}`.
+Open the `/exec` URL in a browser to check the backend is alive — it should
+return `{"ok":true,"service":"nye-feud-ballot", ...}`.
 
 ---
 
 ## Credits
 
-The game board in `index.html` is adapted from
-[AustinEel/nye-ffeud-2026](https://github.com/AustinEel/nye-ffeud-2026). The
-ballot page, the Apps Script backend and the Google Form generator are additions
-to it; the board's own vote parsing and gameplay are unchanged apart from a
-configurable sheet ID.
+The board in `index.html` began as
+[AustinEel/nye-ffeud-2026](https://github.com/AustinEel/nye-ffeud-2026) and has
+been substantially reworked since: tiered question bank, shuffle and manual
+picker, two-pick weighted survey, top-4 board with tie handling, two strikes,
+Fast Money, setup test and save/restore. The ballot page, Apps Script backend
+and Form generator are new.
