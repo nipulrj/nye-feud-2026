@@ -18,15 +18,15 @@ so GitHub Pages is enough to host the whole thing.
 
 ## The game
 
-**39 questions in four tiers.** A shuffled game draws 10 of them, so most of
+**32 questions in four tiers.** A shuffled game draws 10 of them, so most of
 the bank sits out any given night:
 
 | Tier | Drawn from pool |
 |---|---|
-| Warm-up | 2 of 10 |
-| Heating Up | 3 of 11 |
-| Spicy | 3 of 9 |
-| No Mercy | 2 of 9 |
+| Warm-up | 2 of 9 |
+| Heating Up | 3 of 8 |
+| Spicy | 3 of 7 |
+| No Mercy | 2 of 8 |
 
 Every round scores at face value. The tiers set the running order, so the
 game escalates from mild to savage, but a No Mercy answer is worth exactly

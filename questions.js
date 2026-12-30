@@ -42,7 +42,7 @@ var BOARD_SIZE = 6;
 var MAX_STRIKES = 2;
 
 /* ---------------------------------------------------------------------------
-   THE MAIN GAME -- 39 questions in 4 tiers.
+   THE MAIN GAME -- 32 questions in 4 tiers.
    "play" is how many of that tier a shuffled game draws.
    Every round scores at face value; tiers set the order, not the points.
    2 + 3 + 3 + 2 = 10 rounds, so most of the bank sits out any given game.
@@ -58,7 +58,6 @@ var TIERS = [
       "Who says they're not hungry, then eats everyone's fries?",
       "Who sends voice memos long enough to be a podcast?",
       "Who is the parent of the group?",
-      "Who would get us lost even with GPS on?",
       "Who laughs at their own joke before finishing it?",
       "Who is the most dramatic?",
       "Who is the smartest person in the group?",
@@ -71,12 +70,9 @@ var TIERS = [
     label: "Heating Up",
     play: 3,
     questions: [
-      "Who says \"I'm on my way\" while still in the shower?",
       "Who dies first in a horror movie because they went to \"check out that noise\"?",
       "Who is the worst cook?",
       "Who do you want around in an emergency?",
-      "Who would you want on a deserted island?",
-      "Who would write a tell-all book, and we'd all need lawyers?",
       "Who gives the worst advice?",
       "Who is most likely to have a midlife crisis?",
       "Who is the most emotionally intelligent?",
@@ -90,11 +86,9 @@ var TIERS = [
     play: 3,
     questions: [
       "Who would start a pyramid scheme and call it \"a community\"?",
-      "Who would fall for a pyramid scheme?",
       "Who do you think would win at Survivor?",
       "Who would win a seat in Congress and have a scandal by lunch?",
       "Who goes viral for something they'd have to explain to their parents?",
-      "Whose life sounds made up?",
       "Who would be the worst person to share a hotel room with?",
       "Who has the biggest ego?",
       "Who is most likely to get exposed by their search history?"
@@ -110,7 +104,6 @@ var TIERS = [
       "Who would accidentally join a cult because the snacks were good?",
       "Who would fall in love on day one of a dating show?",
       "Who says \"one drink\" and is later found making best friends in a bathroom line?",
-      "Who would you call first with good news?",
       "Who would be the first to sell out the group for $1 million?",
       "Who would you least trust with a secret?",
       "Who overestimates their looks the most?"
