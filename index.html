@@ -1122,11 +1122,11 @@
           Connected Google Sheet
         </div>
         <p class="brand-sub" style="margin-bottom:8px;">
-          Pre-filled with your NYE Cabin sheet ID for convenience. Set sharing to <em>Anyone with the link can view</em>.
+          Set sharing to <em>Anyone with the link can view</em>. Ballots arrive from <a href="vote.html" style="color:var(--gold); font-weight:700;">vote.html</a> or your Google Form.
         </p>
         <div class="import-row">
           <input id="sheetUrlInput" class="field-input" type="text"
-            value="1jH7IVDCMZGPttkNe8u69uvHl6HGXgxW3qmimfF0CAiM"
+            value=""
             placeholder="Paste Google Sheet URL or Sheet ID..." />
           <select id="sourceTabSelect" class="field-input" style="max-width:190px; color:#fde047; font-weight:700;">
             <option value="Form Responses 1">Form Responses 1</option>
@@ -1154,6 +1154,11 @@
     // =========================================================================
     // DEMO PREVIEW DATA (strictly fallback before importing a Google Sheet)
     // =========================================================================
+    // ==== CONFIG =============================================================
+    // Your Google Sheet ID: the long string in the sheet URL between /d/ and /edit.
+    // Leave blank to paste it into the import box by hand each time.
+    const SHEET_ID = "";
+
     const DEMO_PROMPTS = [
       "Most likely to sleep through midnight",
       "Most likely to turn a chill dinner into a debate",
@@ -2018,6 +2023,7 @@
     }
 
     function init() {
+      if (SHEET_ID) document.getElementById("sheetUrlInput").value = SHEET_ID;
       state.prompts = buildDemoPrompts();
       state.roster = buildDemoRoster();
       populatePromptDropdown();
