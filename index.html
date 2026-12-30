@@ -2173,8 +2173,15 @@ function init() {
       showToastTop(`${stale.orphanRounds} drawn round${stale.orphanRounds === 1 ? " is" : "s are"} ` +
         `no longer in the question list. Shuffle, or Reset Game, to redraw.`);
     } else if (stale.missing) {
-      showToastTop(`${stale.missing} question${stale.missing === 1 ? " has" : "s have"} no votes in ` +
-        `the imported data. Import again if the question list changed since.`);
+      // One or two unanswered questions is normal. A large gap is not: a real
+      // ballot makes everyone answer every question, so it almost always means
+      // these votes were imported against an older question list.
+      const total = allSurveyQuestions().length;
+      showToastTop(stale.missing > total / 4
+        ? `These votes were imported for a different question list \u2014 ${stale.missing} of ` +
+          `${total} questions aren't in them. Import Votes again to refresh.`
+        : `${stale.missing} question${stale.missing === 1 ? "" : "s"} got no votes. ` +
+          `That's fine if nobody picked anyone for ${stale.missing === 1 ? "it" : "them"}.`);
     } else {
       showToastTop(`Picked up where you left off \u2014 round ${state.currentRound + 1} of ${state.rounds.length}. Reset Game starts over.`);
     }
