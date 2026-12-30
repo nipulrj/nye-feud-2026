@@ -242,6 +242,24 @@ re-deploy — the script stores names only, and the board applies the weights.
 
 ---
 
+## What each page keeps on your device
+
+Four `localStorage` keys in all, none of which leaves the phone.
+
+| Key | Page | What it holds |
+|---|---|---|
+| `nye-feud-voter-name` | ballot | the name picked from the dropdown |
+| `nye-feud-ballot-draft` | ballot | picks so far, ~700 bytes, deleted once the ballot sends |
+| `nye-feud-voter-token` | ballot | a random id marking this browser as having voted |
+| `nye-feud-state` | board | the whole game: scores, rounds, tiles, Fast Money, questions used |
+
+The draft is what lets someone close the tab, lock the phone or refresh
+without losing 35 questions of work. It is stamped with the question list it
+was written against, so if the host edits the questions an old draft is
+dropped rather than putting answers on the wrong questions, and every name in
+it is checked against the roster on the way back in. Choosing a different name
+on a shared phone wipes it, so nobody inherits the last person's picks.
+
 ## Anonymity — what holds and what doesn't
 
 **Holds.** No row of picks carries a name, email or account. Voters do choose

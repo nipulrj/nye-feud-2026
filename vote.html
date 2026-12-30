@@ -151,6 +151,7 @@
       <span>Voting as <strong id="voterName"></strong></span>
       <button type="button" onclick="changeVoter()">not you?</button>
     </div>
+    <div id="resumeMsg" class="msg msg-ok hidden" style="margin-top:10px;"></div>
 
     <div class="card">
       <p class="tier" id="tierLabel">&nbsp;</p>
@@ -226,6 +227,8 @@ const STORAGE_KEY = "nye-feud-ballot-sent";
 const TOKEN_KEY   = "nye-feud-voter-token";
 
 const VOTER_KEY = "nye-feud-voter-name";
+const DRAFT_KEY = "nye-feud-ballot-draft";
+const DRAFT_VERSION = 1;
 
 let current = 0;
 let voter = "";
@@ -269,18 +272,28 @@ async function chooseVoter(name) {
     } catch (e) { /* offline: let them vote, the server still checks on submit */ }
   }
   el("voterMsg").classList.add("hidden");
-  startBallot();
+  startBallot(true);
 }
 
-function startBallot() {
+function startBallot(announce) {
   el("voterStage").classList.add("hidden");
   el("voteStage").classList.remove("hidden");
+  const restored = loadDraft();
   render();
+  if (announce && restored) {
+    const box = el("resumeMsg");
+    box.textContent = `Picked up where you left off \u2014 ${restored} of ${QUESTIONS.length} already answered.`;
+    box.classList.remove("hidden");
+    setTimeout(() => box.classList.add("hidden"), 6000);
+  }
 }
 
 function changeVoter() {
   voter = "";
   try { localStorage.removeItem(VOTER_KEY); } catch (e) {}
+  clearDraft();                       // the next person does not inherit these picks
+  picks.forEach(row => row.fill(null));
+  current = 0;
   el("voteStage").classList.add("hidden");
   el("reviewStage").classList.add("hidden");
   el("voterStage").classList.remove("hidden");
@@ -290,6 +303,61 @@ function changeVoter() {
 
 function scriptUrl(params) {
   return SCRIPT_URL + (SCRIPT_URL.includes("?") ? "&" : "?") + params;
+}
+
+/* ---------------------------------------------------------------------------
+   DRAFT
+   Picks are kept on the phone as they are made, so closing the tab, locking
+   the screen or a stray refresh does not cost anybody 35 questions of work.
+   The draft never leaves the device and is thrown away once the ballot sends.
+   --------------------------------------------------------------------------- */
+
+/* Which question list the draft was written against. If the host edits the
+   questions, old picks would land on the wrong ones, so the draft is dropped
+   rather than silently misfiled. */
+function bankFingerprint() {
+  const joined = QUESTIONS.map(q => q.text).join("|");
+  let h = 0;
+  for (let i = 0; i < joined.length; i++) h = (h * 31 + joined.charCodeAt(i)) | 0;
+  return QUESTIONS.length + ":" + PICKS_PER_QUESTION + ":" + h;
+}
+
+function saveDraft() {
+  if (!voter) return;
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({
+      v: DRAFT_VERSION, bank: bankFingerprint(), voter: voter, current: current, picks: picks
+    }));
+  } catch (e) { /* private mode or storage full: carry on without a draft */ }
+}
+
+function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+
+/* Returns how many questions were restored, or 0. Every name is checked
+   against the roster, so a stale or hand-edited draft cannot inject one. */
+function loadDraft() {
+  let d;
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return 0;
+    d = JSON.parse(raw);
+  } catch (e) { clearDraft(); return 0; }
+
+  if (!d || d.v !== DRAFT_VERSION || d.bank !== bankFingerprint() ||
+      d.voter !== voter || !Array.isArray(d.picks) || d.picks.length !== QUESTIONS.length) {
+    clearDraft();
+    return 0;
+  }
+
+  d.picks.forEach((row, i) => {
+    if (!Array.isArray(row)) return;
+    for (let j = 0; j < PICKS_PER_QUESTION; j++) {
+      const n = row[j];
+      picks[i][j] = (typeof n === "string" && n !== voter && ROSTER.indexOf(n) >= 0) ? n : null;
+    }
+  });
+  current = Math.min(Math.max(0, parseInt(d.current, 10) || 0), QUESTIONS.length - 1);
+  return answeredCount();
 }
 
 function el(id) { return document.getElementById(id); }
@@ -330,6 +398,7 @@ function render() {
   el("barPct").textContent = pct + "%";
   el("barText").textContent = `Question ${current + 1} of ${QUESTIONS.length}`;
   el("voterName").textContent = voter || "\u2014";
+  saveDraft();
 
   el("backBtn").disabled = current === 0;
   el("nextBtn").disabled = !picks[current].some(Boolean);
@@ -454,6 +523,7 @@ async function submitBallot() {
     if (!res.ok || !out.ok) throw new Error(out.error || `HTTP ${res.status}`);
 
     localStorage.setItem(STORAGE_KEY, new Date().toISOString());
+    clearDraft();
     el("reviewStage").classList.add("hidden");
     el("doneStage").classList.remove("hidden");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -516,7 +586,7 @@ function showBallot() {
   ["reviewStage", "doneStage", "failStage", "lockedStage", "voteStage"]
     .forEach(id => el(id).classList.add("hidden"));
   buildVoterSelect();
-  if (voter) { startBallot(); } else { el("voterStage").classList.remove("hidden"); }
+  if (voter) { startBallot(true); } else { el("voterStage").classList.remove("hidden"); }
 }
 
 function clearLocalVote() {
