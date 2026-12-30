@@ -1597,7 +1597,8 @@ function loadDemoVotes() {
   state.sourceLabel = "Demo Votes";
   state.roster = ROSTER.slice();
   shuffleGame();
-  showImportStatus("Loaded demo votes for all 29 questions. Shuffle away \u2014 none of this is real.", false);
+  showImportStatus(`Loaded demo votes for all ${allSurveyQuestions().length} questions. ` +
+    `Shuffle away \u2014 none of this is real.`, false);
 }
 
 // ===========================================================================
@@ -2058,6 +2059,26 @@ function loadState() {
   return true;
 }
 
+/* A saved game is keyed by question text, so editing questions.js leaves the
+   old save pointing at questions that no longer exist and a vote bank that has
+   never heard of the new ones. The board then shows blank tiles and the picker
+   says NO VOTES YET for questions that are perfectly fine. */
+function staleSave() {
+  const known = {};
+  allSurveyQuestions().forEach(q => { known[norm(q.text)] = true; });
+
+  // A drawn round whose question is gone can never fill its board.
+  const orphanRounds = (state.rounds || []).filter(r => !known[norm(r.text)]).length;
+
+  // Demo votes always cover every question, so a gap means the bank is old.
+  // Real votes legitimately miss a question nobody answered, so they don't.
+  const missing = allSurveyQuestions().filter(q => !hasVotes(q.text)).length;
+  const demoGap = state.source === "demo" ? missing : 0;
+
+  return { orphanRounds: orphanRounds, missing: missing, demoGap: demoGap,
+           stale: orphanRounds > 0 || demoGap > 0 };
+}
+
 function syncChromeToState() {
   document.getElementById("teamName0").value = state.teams[0].name;
   document.getElementById("teamName1").value = state.teams[1].name;
@@ -2091,10 +2112,30 @@ function init() {
   if (SHEET_ID) document.getElementById("sheetUrlInput").value = SHEET_ID;
 
   if (loadState()) {
+    const stale = staleSave();
+
+    if (stale.stale && state.source === "demo") {
+      // Nothing real to lose: rebuild the fake votes against today's questions.
+      loadDemoVotes();
+      syncChromeToState();
+      updateTeamUI();
+      showToastTop("The question list changed, so the demo votes were rebuilt to match.");
+      return;
+    }
+
     syncChromeToState();
     renderAll();
     updateTeamUI();
-    showToastTop(`Picked up where you left off \u2014 round ${state.currentRound + 1} of ${state.rounds.length}. Reset Game starts over.`);
+
+    if (stale.orphanRounds) {
+      showToastTop(`${stale.orphanRounds} drawn round${stale.orphanRounds === 1 ? " is" : "s are"} ` +
+        `no longer in the question list. Shuffle, or Reset Game, to redraw.`);
+    } else if (stale.missing) {
+      showToastTop(`${stale.missing} question${stale.missing === 1 ? " has" : "s have"} no votes in ` +
+        `the imported data. Import again if the question list changed since.`);
+    } else {
+      showToastTop(`Picked up where you left off \u2014 round ${state.currentRound + 1} of ${state.rounds.length}. Reset Game starts over.`);
+    }
   } else {
     loadDemoVotes();
     updateTeamUI();
