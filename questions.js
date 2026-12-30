@@ -16,7 +16,7 @@ var SHEET_ID = "1-F6ZCE3s1nHt5xIJKI19TmY1rRYvDl-TPh5ZXmMB4GU";
 
 /* The Apps Script Web App URL that receives ballots, ending in /exec.
    Used by vote.html. Leave blank if you are collecting votes with a Google Form. */
-var SCRIPT_URL = "";
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwjF8er6_zvUl_GkLkFxL7bpLlCb_41Wyd4WguTPFBB27Sk75_phF76DYoDgHHpU18/exec";
 
 /* Everyone who can be voted for. */
 var ROSTER = [
