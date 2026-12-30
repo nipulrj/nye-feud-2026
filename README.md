@@ -20,15 +20,19 @@ so GitHub Pages is enough to host the whole thing.
 
 **24 questions in four tiers.** A shuffled game draws 10 of them:
 
-| Tier | Drawn | Worth |
-|---|---|---|
-| Warm-up | 2 | Regular |
-| Heating Up | 3 | Regular |
-| Spicy | 3 | **Double** |
-| No Mercy | 2 | **Triple** |
+| Tier | Drawn |
+|---|---|
+| Warm-up | 2 |
+| Heating Up | 3 |
+| Spicy | 3 |
+| No Mercy | 2 |
 
-Then **Fast Money**: five more questions, both teams, at face value — no
-multiplier, so it sharpens the ending instead of drowning out the triples.
+Every round scores at face value. The tiers set the running order, so the
+game escalates from mild to savage, but a No Mercy answer is worth exactly
+what a Warm-up one is — the board stays readable and a late round can't
+swallow the whole game.
+
+Then **Fast Money**: five more questions, both teams.
 
 **Press Shuffle Game** for a fresh draw, or **Choose Questions** to pick them
 by hand. The picker greys out anything nobody has voted on yet, and a shuffle
@@ -53,6 +57,11 @@ draw the same board.
   The second strike arms the steal automatically.
 - **Steal** — the other team huddles 10 seconds and gives one answer. On the
   board, they take the whole pot.
+
+**Award Pot** gives the round's revealed points to a team. Next to it, each
+team has a **− [amount] +** box for everything else — type any number and add
+or subtract it. There are no fixed ±5 buttons, because points come from real
+vote counts and no one amount is the right one. Scores never go below zero.
 
 Roughly 2–3 minutes a round, so about 30 minutes plus Fast Money.
 
