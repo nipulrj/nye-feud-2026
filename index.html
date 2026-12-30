@@ -1151,7 +1151,7 @@
     <section class="scoreboard">
       <div id="teamCard0" class="team-card active" onclick="setActiveTeam(0)">
         <div class="team-header">
-          <input id="teamName0" class="team-name-input" type="text" value="Team Midnight"
+          <input id="teamName0" class="team-name-input" type="text" value="TEAM MIDNIGHT"
             onclick="event.stopPropagation()"
             oninput="renameTeam(0, this.value)" />
           <span id="teamTurnBadge0" class="active-badge">Active</span>
@@ -1182,7 +1182,7 @@
 
       <div id="teamCard1" class="team-card" onclick="setActiveTeam(1)">
         <div class="team-header">
-          <input id="teamName1" class="team-name-input" type="text" value="Team Champagne"
+          <input id="teamName1" class="team-name-input" type="text" value="TEAM CHAMPAGNE"
             onclick="event.stopPropagation()"
             oninput="renameTeam(1, this.value)" />
           <span id="teamTurnBadge1" class="active-badge hidden">Active</span>
@@ -1431,7 +1431,7 @@ const state = {
   strikes: 0,
   revealed: {},
   roster: ROSTER.slice(),
-  teams: [{ name: "Team Midnight", score: 0 }, { name: "Team Champagne", score: 0 }],
+  teams: [{ name: "TEAM MIDNIGHT", score: 0 }, { name: "TEAM CHAMPAGNE", score: 0 }],
   picker: { selected: [] },
   fm: { team: 0, hideP1: false, questions: [], answers: [[], []] },  // answers[team][q] = {p1,p2}
   usedQuestions: []        // everything played tonight, so Play Again can skip it
@@ -1956,7 +1956,12 @@ let shownFlips = new Set();
    banner. Typing in the card used to update only the card, and only on blur,
    so the other two kept the old name until something else redrew them. */
 function renameTeam(i, value) {
-  state.teams[i].name = String(value).trim() || `Team ${i + 1}`;
+  /* Uppercased here, not in CSS. The card styled itself uppercase while the
+     stored string kept whatever was typed, so the face-off panel, the steal
+     banner, the toasts and the Fast Money tabs all showed a different name
+     from the card. Normalising at the single point of storage keeps every
+     one of them in step, including any added later. */
+  state.teams[i].name = String(value).trim().toUpperCase() || `TEAM ${i + 1}`;
   updateTeamUI();
   renderFaceOff();
   updateStealUI();
@@ -2514,6 +2519,7 @@ function loadState() {
 
   // Guard against a save written before a questions.js edit.
   if (!state.rounds.length || !state.teams || state.teams.length !== 2) return false;
+  state.teams.forEach(t => { t.name = String(t.name || "").toUpperCase(); });
   if (state.currentRound >= state.rounds.length) state.currentRound = 0;
   return true;
 }
@@ -2552,7 +2558,7 @@ function resetGame() {
   if (!confirm(msg)) return;
 
   try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-  state.teams = [{ name: "Team Midnight", score: 0 }, { name: "Team Champagne", score: 0 }];
+  state.teams = [{ name: "TEAM MIDNIGHT", score: 0 }, { name: "TEAM CHAMPAGNE", score: 0 }];
   state.fm = { team: 0, hideP1: false, questions: [], answers: [[], []] };
   state.usedQuestions = [];
   state.activeTeam = 0;

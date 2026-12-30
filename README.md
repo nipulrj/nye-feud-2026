@@ -305,6 +305,14 @@ showing, so a message coming and going never shifts the tiles under the
 host's cursor. Its height is the steal banner's, and while that banner is up
 it has the band to itself; a toast would otherwise stack beneath it.
 
+## Team names
+
+Names are stored uppercase, not merely styled that way. The team card used
+`text-transform` in CSS while the stored string kept whatever was typed, so
+the card showed HELLOWORDL and the face-off panel, steal banner, toasts and
+Fast Money tabs all showed HellOwordl. Normalising at the one point where a
+name is stored keeps every reader in step, including ones added later.
+
 ## The face-off (pass or play)
 
 Every round opens with a duel, the way the televised game does. One player
