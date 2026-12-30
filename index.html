@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NYE Cabin Superlative Feud</title>
   <style>
-    :root {
+:root {
       --navy-deep: #030921;
       --navy-card: #061547;
       --navy-active: #0a2166;
@@ -927,6 +927,57 @@
       justify-content: center;
       flex-shrink: 0;
     }
+
+    /* ===================== ADDITIONS ===================== */
+    .tier-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;
+      font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-right:8px;}
+    .tier-warmup{background:rgba(96,165,250,.18);border:1px solid rgba(96,165,250,.55);color:#bfdbfe;}
+    .tier-heating{background:rgba(251,191,36,.18);border:1px solid rgba(251,191,36,.55);color:#fde047;}
+    .tier-spicy{background:rgba(249,115,22,.2);border:1px solid rgba(249,115,22,.6);color:#fdba74;}
+    .tier-nomercy{background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.6);color:#fca5a5;}
+    .tier-fastmoney{background:rgba(217,70,239,.2);border:1px solid rgba(217,70,239,.6);color:#f0abfc;}
+    .tier-test{background:rgba(148,163,184,.2);border:1px solid rgba(148,163,184,.6);color:#e2e8f0;}
+
+    .picker-tier{margin-top:16px;}
+    .picker-tier:first-child{margin-top:0;}
+    .picker-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
+    .picker-meta{font-size:11.5px;color:#9aa6d8;letter-spacing:.06em;text-transform:uppercase;font-weight:700;}
+    .picker-item{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;margin-bottom:6px;
+      border-radius:10px;cursor:pointer;background:rgba(0,0,0,.28);
+      border:1px solid rgba(255,255,255,.1);transition:all .15s ease;}
+    .picker-item:hover{border-color:rgba(251,191,36,.5);}
+    .picker-item.selected{background:rgba(251,191,36,.16);border-color:var(--gold,#fbbf24);}
+    .picker-item.novotes{opacity:.45;cursor:not-allowed;}
+    .picker-item.novotes:hover{border-color:rgba(255,255,255,.1);}
+    .picker-check{flex:0 0 18px;width:18px;height:18px;border-radius:5px;margin-top:1px;
+      border:2px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;
+      font-size:12px;font-weight:900;color:#2a1a00;}
+    .picker-item.selected .picker-check{background:#fbbf24;border-color:#fbbf24;}
+    .picker-text{flex:1;font-size:13.5px;line-height:1.4;}
+    .picker-tag{font-size:10.5px;color:#f87171;font-weight:700;text-transform:uppercase;letter-spacing:.07em;}
+
+    .fm-tabs{display:flex;gap:8px;margin-bottom:12px;}
+    .fm-grid{width:100%;border-collapse:collapse;font-size:13.5px;}
+    .fm-grid th{font-family:var(--font-display,sans-serif);font-size:11px;letter-spacing:.12em;
+      text-transform:uppercase;color:#fbbf24;padding:7px 6px;text-align:left;
+      border-bottom:1px solid rgba(251,191,36,.35);}
+    .fm-grid td{padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:middle;}
+    .fm-q{width:40%;line-height:1.35;color:#cbd5ff;}
+    .fm-pick{display:flex;gap:6px;align-items:center;}
+    .fm-pick select{flex:1;min-width:0;}
+    .fm-pts{min-width:38px;text-align:right;font-weight:800;color:#fde047;font-variant-numeric:tabular-nums;}
+    .fm-dupe{color:#f87171 !important;}
+    .fm-hidden-cell{filter:blur(7px);opacity:.75;pointer-events:none;user-select:none;}
+    .fm-total-row td{border-top:2px solid rgba(251,191,36,.5);border-bottom:none;
+      padding-top:10px;font-weight:800;}
+    .fm-total{font-family:var(--font-display,sans-serif);font-size:22px;color:#fde047;}
+    .fm-summary{display:flex;gap:10px;margin-top:14px;}
+    .fm-sum-card{flex:1;padding:11px;border-radius:12px;text-align:center;
+      background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.14);}
+    .fm-sum-card.win{border-color:#fbbf24;background:rgba(251,191,36,.15);}
+    .fm-sum-name{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#9aa6d8;font-weight:700;}
+    .fm-sum-val{font-family:var(--font-display,sans-serif);font-size:26px;color:#fde047;}
+    .modal-card.wide{max-width:860px;}
   </style>
 </head>
 <body>
@@ -939,47 +990,44 @@
         <div class="brand-icon" aria-hidden="true">&#127942;</div>
         <div>
           <h1 class="brand-title">NYE Cabin Superlative Feud</h1>
-          <p id="statusSubtitle" class="brand-sub">Demo Survey Loaded · 12 Prompts</p>
+          <p id="statusSubtitle" class="brand-sub">&nbsp;</p>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <button id="demoToggleBtn" class="btn btn-amber" onclick="toggleDemoMode()">
-          <span id="demoToggleLabel">Demo: ON</span>
+        <button class="btn btn-gold" onclick="shuffleGame()" title="Draw a fresh random game">
+          &#127922; Shuffle Game
         </button>
+        <button class="btn btn-blue" onclick="openPickerModal()">Choose Questions</button>
+        <button class="btn btn-amber" onclick="openFastMoney()">&#9889; Fast Money</button>
         <button id="scoreModeBtn" class="btn btn-blue" onclick="togglePointDisplay()">
-          <span id="scoreModeLabel">Scale: 100</span>
+          <span id="scoreModeLabel">Votes</span>
         </button>
-        <button id="stealBtn" class="btn btn-blue" onclick="toggleStealMode()">
-          &#9889; Steal Mode
-        </button>
+        <button id="stealBtn" class="btn btn-blue" onclick="toggleStealMode()">&#9889; Steal</button>
         <button id="soundBtn" class="btn btn-blue btn-icon" onclick="toggleSound()" title="Toggle Sound">
           <span id="soundIcon">&#128266;</span>
         </button>
-        <button class="btn btn-gold" onclick="openImportModal()">
-          Import Form Votes
-        </button>
+        <button class="btn btn-gold" onclick="openImportModal()">Import Votes</button>
       </div>
     </div>
   </header>
 
   <!-- MAIN ARENA -->
   <main class="main">
-    <!-- SCOREBOARD -->
     <section class="scoreboard">
       <div id="teamCard0" class="team-card active" onclick="setActiveTeam(0)">
         <div class="team-header">
           <input id="teamName0" class="team-name-input" type="text" value="Team Midnight"
             onclick="event.stopPropagation()"
-            onchange="state.teams[0].name = this.value.trim() || 'Team 1'" />
+            onchange="state.teams[0].name = this.value.trim() || 'Team 1'; updateTeamUI();" />
           <span id="teamTurnBadge0" class="active-badge">Active</span>
         </div>
         <div class="team-bottom">
           <div id="teamScore0" class="team-score">0</div>
           <div class="team-btns" onclick="event.stopPropagation()">
             <button class="btn btn-green" onclick="awardRoundToTeam(0)">+ Award Pot</button>
-            <button class="btn btn-blue" onclick="adjustTeamScore(0, 10)">+10</button>
-            <button class="btn btn-dark" onclick="adjustTeamScore(0, -10)">-10</button>
+            <button class="btn btn-blue" onclick="adjustTeamScore(0, 5)">+5</button>
+            <button class="btn btn-dark" onclick="adjustTeamScore(0, -5)">-5</button>
           </div>
         </div>
       </div>
@@ -1004,65 +1052,58 @@
         <div class="team-header">
           <input id="teamName1" class="team-name-input" type="text" value="Team Champagne"
             onclick="event.stopPropagation()"
-            onchange="state.teams[1].name = this.value.trim() || 'Team 2'" />
+            onchange="state.teams[1].name = this.value.trim() || 'Team 2'; updateTeamUI();" />
           <span id="teamTurnBadge1" class="active-badge hidden">Active</span>
         </div>
         <div class="team-bottom">
           <div id="teamScore1" class="team-score">0</div>
           <div class="team-btns" onclick="event.stopPropagation()">
             <button class="btn btn-green" onclick="awardRoundToTeam(1)">+ Award Pot</button>
-            <button class="btn btn-blue" onclick="adjustTeamScore(1, 10)">+10</button>
-            <button class="btn btn-dark" onclick="adjustTeamScore(1, -10)">-10</button>
+            <button class="btn btn-blue" onclick="adjustTeamScore(1, 5)">+5</button>
+            <button class="btn btn-dark" onclick="adjustTeamScore(1, -5)">-5</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- STEAL BANNER -->
     <div id="stealBanner" class="steal-banner hidden">
-      &#9889; Steal Opportunity! Correct guess steals the entire pot for
+      &#9889; Steal Opportunity! One answer, 10 seconds, winner takes the pot &mdash;
       <span id="stealTeamName" style="color:#fde047; text-decoration:underline;"></span>!
     </div>
 
-    <!-- GAME BOARD -->
     <section class="feud-frame">
       <div class="board-controls">
         <div class="nav-group">
-          <button class="btn btn-blue btn-icon" onclick="changePrompt(-1)" title="Previous Prompt">&#9664;</button>
-          <select id="promptSelect" class="prompt-select" onchange="selectPrompt(Number(this.value))"></select>
-          <button class="btn btn-blue btn-icon" onclick="changePrompt(1)" title="Next Prompt">&#9654;</button>
+          <button class="btn btn-blue btn-icon" onclick="changeRound(-1)" title="Previous Round">&#9664;</button>
+          <select id="promptSelect" class="prompt-select" onchange="selectRound(Number(this.value))"></select>
+          <button class="btn btn-blue btn-icon" onclick="changeRound(1)" title="Next Round">&#9654;</button>
         </div>
 
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-          <span id="ballotCountBadge" class="pill">Demo Survey</span>
+          <span id="ballotCountBadge" class="pill">&nbsp;</span>
           <button class="btn btn-blue" onclick="revealAllAnswers()">Reveal All</button>
           <button class="btn btn-dark" onclick="resetCurrentRound()">Reset Round</button>
         </div>
       </div>
 
       <div class="prompt-header">
-        <p id="promptLabel" class="prompt-round">Round 1 of 12</p>
-        <h2 id="promptText" class="prompt-title">Most likely to sleep through midnight</h2>
+        <p id="promptLabel" class="prompt-round">&nbsp;</p>
+        <h2 id="promptText" class="prompt-title">&nbsp;</h2>
       </div>
 
-      <!-- MODULAR PLAYER GUESS INPUT -->
       <div class="guess-wrap">
         <div class="guess-row">
           <select id="guessSelect" class="guess-select"
             onkeydown="if (event.key === 'Enter') { event.preventDefault(); submitGuess(); }">
             <option value="">&mdash; Select a guess &mdash;</option>
           </select>
-          <button class="btn btn-gold btn-submit-guess" onclick="submitGuess()">
-            Submit Guess
-          </button>
+          <button class="btn btn-gold btn-submit-guess" onclick="submitGuess()">Submit Guess</button>
         </div>
         <div id="guessToast" class="guess-toast hidden"></div>
       </div>
 
-      <!-- DYNAMIC 1–5 ANSWER GRID -->
       <div id="feudBoardGrid" class="board-grid"></div>
 
-      <!-- STRIKES FOOTER -->
       <div class="board-footer">
         <div class="strikes-row">
           <span class="strikes-label">Strikes:</span>
@@ -1072,32 +1113,31 @@
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
           <button class="btn btn-red" onclick="triggerStrike()">&#10006; Strike! (X)</button>
           <button class="btn btn-dark" onclick="clearStrikes()">Clear X's</button>
-          <button class="btn btn-gold" onclick="nextRoundClean()">Next Prompt &#9654;</button>
+          <button class="btn btn-gold" onclick="changeRound(1)">Next Round &#9654;</button>
         </div>
       </div>
     </section>
 
-    <!-- SHORTCUTS & HOST ACTIONS -->
     <section class="shortcuts-bar">
       <div class="kbd-group">
-        <span><kbd>1–5</kbd> Reveal Answer</span>
+        <span><kbd>1&ndash;6</kbd> Reveal</span>
         <span><kbd>X</kbd> Strike</span>
-        <span><kbd>S</kbd> Steal Mode</span>
-        <span><kbd>&larr;/&rarr;</kbd> Change Prompt</span>
+        <span><kbd>S</kbd> Steal</span>
+        <span><kbd>&larr;/&rarr;</kbd> Round</span>
       </div>
-      <div style="display:flex; gap:8px;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-dark" onclick="loadSetupTest()">&#128295; Setup Test</button>
         <button class="btn btn-amber" onclick="crownWinner()">&#128081; Crown Winner</button>
         <button class="btn btn-dark" onclick="resetAllScores()">Reset Scores</button>
+        <button class="btn btn-red" onclick="resetGame()">&#8634; Reset Game</button>
       </div>
     </section>
   </main>
 
-  <!-- STRIKE OVERLAY -->
   <div id="strikeOverlay" class="strike-overlay hidden">
     <div id="strikeOverlayBox" class="strike-overlay-box"></div>
   </div>
 
-  <!-- WINNER BANNER -->
   <div id="winnerBanner" class="winner-banner hidden">
     <div class="winner-card">
       <p class="winner-kicker">NYE Cabin Feud Champion</p>
@@ -1111,8 +1151,8 @@
     <div class="modal-card">
       <div class="modal-head">
         <div>
-          <h2 class="modal-title">Import Google Form Votes</h2>
-          <p class="brand-sub">Works with <strong>any</strong> Google Sheet URL or ID in Zero-Spoiler Mode.</p>
+          <h2 class="modal-title">Import Ballots</h2>
+          <p class="brand-sub">Reads your sheet without ever showing you the answers.</p>
         </div>
         <button class="close-btn" onclick="closeImportModal()">&times;</button>
       </div>
@@ -1122,922 +1162,1021 @@
           Connected Google Sheet
         </div>
         <p class="brand-sub" style="margin-bottom:8px;">
-          Set sharing to <em>Anyone with the link can view</em>. Ballots arrive from <a href="vote.html" style="color:var(--gold); font-weight:700;">vote.html</a> or your Google Form.
+          Set sharing to <em>Anyone with the link can view</em>. Ballots arrive from
+          <a href="vote.html" style="color:var(--gold); font-weight:700;">vote.html</a> or your Google Form.
         </p>
         <div class="import-row">
-          <input id="sheetUrlInput" class="field-input" type="text"
-            value=""
+          <input id="sheetUrlInput" class="field-input" type="text" value=""
             placeholder="Paste Google Sheet URL or Sheet ID..." />
           <select id="sourceTabSelect" class="field-input" style="max-width:190px; color:#fde047; font-weight:700;">
             <option value="Form Responses 1">Form Responses 1</option>
             <option value="BOARD TALLY">BOARD TALLY</option>
           </select>
         </div>
-        <button class="btn btn-gold" onclick="importFromGoogleSheet()">
-          Fetch Votes (Zero-Spoiler)
-        </button>
+        <button class="btn btn-gold" onclick="importFromGoogleSheet()">Fetch Votes</button>
         <p class="brand-sub" style="margin-top:8px;">
-          Supports anonymous <code>Form Responses 1</code> (Pick 1/2/3 &rarr; 3/2/1 pts) or pre-tallied <code>BOARD TALLY</code> with any prompts and any player names.
+          First name counts <strong>2</strong>, second counts <strong>1</strong>. The board shows
+          everyone who got a vote, up to <strong>6</strong> &mdash; fewer tiles when fewer people were named.
         </p>
       </div>
 
       <div id="importStatus" class="import-status hidden"></div>
 
       <div class="modal-foot">
-        <button class="btn btn-dark" onclick="useDemoSurvey()">Load Demo Votes</button>
+        <button class="btn btn-dark" onclick="loadDemoVotes()">Load Demo Votes</button>
         <button class="btn btn-gold" onclick="closeImportModal()">Done</button>
       </div>
     </div>
   </div>
 
-  <script>
-    // =========================================================================
-    // DEMO PREVIEW DATA (strictly fallback before importing a Google Sheet)
-    // =========================================================================
-    // ==== CONFIG =============================================================
-    // Your Google Sheet ID: the long string in the sheet URL between /d/ and /edit.
-    // Leave blank to paste it into the import box by hand each time.
-    const SHEET_ID = "";
-
-    const DEMO_PROMPTS = [
-      "Most likely to sleep through midnight",
-      "Most likely to turn a chill dinner into a debate",
-      "Best dressed at the cabin",
-      "Most likely to survive a zombie apocalypse",
-      "Most likely to go for a 6am workout or run on New Year's Day",
-      "Most likely to leave someone on read for 3 days",
-      "Most likely to impulse-buy something absurd at 2am",
-      "Most likely to bring the best food or snacks",
-      "Biggest main-character energy",
-      "Most likely to get lost even with Google Maps",
-      "Most likely to accidentally go viral",
-      "Most likely to make a spreadsheet itinerary down to the minute"
-    ];
-
-    const DEMO_SURVEY_RAW = [
-      [["Mike", 11], ["Benson", 8], ["Nipul", 6], ["Hank", 4], ["Kellie", 3]],
-      [["Austin C", 12], ["Hank", 9], ["Mike", 5], ["Austin D", 4], ["Grace", 2]],
-      [["Grace", 14], ["Lydia", 9], ["Jeanette", 6], ["Kellie", 4], ["Austin D", 3]],
-      [["Austin C", 11], ["Lydia", 9], ["Benson", 7], ["Nipul", 4], ["Hank", 3]],
-      [["Austin C", 15], ["Lydia", 8], ["Grace", 6], ["Austin D", 3], ["Benson", 2]],
-      [["Mike", 13], ["Kellie", 8], ["Benson", 6], ["Nipul", 4], ["Hank", 2]],
-      [["Hank", 12], ["Mike", 9], ["Benson", 7], ["Kellie", 5], ["Jeanette", 2]],
-      [["Jeanette", 13], ["Grace", 9], ["Austin D", 7], ["Lydia", 5], ["Nipul", 2]],
-      [["Grace", 11], ["Hank", 9], ["Jeanette", 7], ["Kellie", 5], ["Austin C", 3]],
-      [["Benson", 12], ["Mike", 8], ["Kellie", 7], ["Jeanette", 4], ["Nipul", 2]],
-      [["Jeanette", 11], ["Grace", 9], ["Hank", 7], ["Benson", 5], ["Kellie", 3]],
-      [["Austin C", 14], ["Austin D", 9], ["Lydia", 7], ["Nipul", 5], ["Grace", 2]]
-    ];
-
-    // =========================================================================
-    // STATE
-    // =========================================================================
-    const state = {
-      isDemoMode: true,
-      scaleTo100: true,
-      soundEnabled: true,
-      currentPromptIndex: 0,
-      multiplier: 1,
-      activeTeam: 0,
-      stealMode: false,
-      strikes: 0,
-      revealed: {},
-      teams: [
-        { name: "Team Midnight", score: 0 },
-        { name: "Team Champagne", score: 0 }
-      ],
-      prompts: [],
-      roster: [],
-      livePrompts: null,
-      liveRoster: [],
-      liveSourceLabel: ""
-    };
-
-    let audioCtx = null;
-    let strikeTimer = null;
-    let guessToastTimer = null;
-
-    // =========================================================================
-    // SCALING & DYNAMIC NAME NORMALIZATION
-    // =========================================================================
-    function scaleAnswers(entries) {
-      const totalRaw = entries.reduce((sum, e) => sum + e.rawPts, 0);
-      if (totalRaw <= 0) return entries.map(e => ({ ...e, scaledPts: 0 }));
-      const exact = entries.map(e => ({
-        ...e,
-        rawScaled: (e.rawPts / totalRaw) * 100,
-        floorVal: Math.floor((e.rawPts / totalRaw) * 100)
-      }));
-      const remainder = 100 - exact.reduce((s, e) => s + e.floorVal, 0);
-      const order = exact
-        .map((e, i) => ({ i, frac: e.rawScaled - e.floorVal }))
-        .sort((a, b) => b.frac - a.frac);
-      for (let k = 0; k < remainder; k++) {
-        exact[order[k].i].floorVal += 1;
-      }
-      return exact.map(e => ({ name: e.name, rawPts: e.rawPts, scaledPts: e.floorVal }));
-    }
-
-    function buildDemoPrompts() {
-      return DEMO_PROMPTS.map((text, idx) => {
-        const entries = DEMO_SURVEY_RAW[idx].map(([name, rawPts]) => ({ name, rawPts }));
-        return { number: idx + 1, text, answers: scaleAnswers(entries) };
-      });
-    }
-
-    function buildDemoRoster() {
-      const names = new Set();
-      DEMO_SURVEY_RAW.forEach(row => row.forEach(([name]) => names.add(name)));
-      return Array.from(names).sort((a, b) => a.localeCompare(b));
-    }
-
-    function normalizeDynamicName(raw, canonicalMap) {
-      const cleaned = String(raw || '').trim().replace(/\s+/g, ' ');
-      if (!cleaned) return '';
-      const key = cleaned.toLowerCase();
-      if (!canonicalMap.has(key)) canonicalMap.set(key, cleaned);
-      return canonicalMap.get(key);
-    }
-
-    // =========================================================================
-    // WEB AUDIO SFX (wrapped safely for sandboxed iframes)
-    // =========================================================================
-    function getAudioCtx() {
-      if (!state.soundEnabled) return null;
-      try {
-        if (!audioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) audioCtx = new AC();
-        }
-        if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
-        return audioCtx;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function sfxDing() {
-      try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        [880, 1174.66].forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now + i * 0.06);
-          gain.gain.setValueAtTime(0.18, now + i * 0.06);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.45);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + i * 0.06);
-          osc.stop(now + i * 0.06 + 0.48);
-        });
-      } catch (e) {}
-    }
-
-    function sfxBuzzer() {
-      try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        [130, 138].forEach(freq => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.15, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.58);
-        });
-      } catch (e) {}
-    }
-
-    function sfxFanfare() {
-      try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now + i * 0.09);
-          gain.gain.setValueAtTime(0.16, now + i * 0.09);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.45);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + i * 0.09);
-          osc.stop(now + i * 0.09 + 0.5);
-        });
-      } catch (e) {}
-    }
-
-    function toggleSound() {
-      state.soundEnabled = !state.soundEnabled;
-      document.getElementById('soundIcon').textContent = state.soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07';
-    }
-
-    // =========================================================================
-    // MODULAR GOOGLE SHEETS CSV IMPORT
-    // =========================================================================
-    function extractSheetId(input) {
-      const cleaned = String(input || '').trim();
-      if (!cleaned) return '';
-      if (/\/spreadsheets\/d\/e\//i.test(cleaned)) return '';
-      const m = cleaned.match(/\/d\/([a-zA-Z0-9-_]{20,})/);
-      if (m) return m[1];
-      return /^[a-zA-Z0-9-_]{20,}$/.test(cleaned) ? cleaned : '';
-    }
-
-    function parseCsvRows(text) {
-      const cleanText = String(text || '').replace(/^\uFEFF/, '');
-      const rows = [];
-      let row = [], cell = '', inQuotes = false;
-      for (let i = 0; i < cleanText.length; i++) {
-        const ch = cleanText[i];
-        if (ch === '"' && inQuotes && cleanText[i + 1] === '"') { cell += '"'; i++; }
-        else if (ch === '"') { inQuotes = !inQuotes; }
-        else if (ch === ',' && !inQuotes) { row.push(cell.trim()); cell = ''; }
-        else if ((ch === '\n' || ch === '\r') && !inQuotes) {
-          if (ch === '\r' && cleanText[i + 1] === '\n') i++;
-          row.push(cell.trim());
-          if (row.some(c => c !== '')) rows.push(row);
-          row = []; cell = '';
-        } else { cell += ch; }
-      }
-      if (cell.length || row.length) {
-        row.push(cell.trim());
-        if (row.some(c => c !== '')) rows.push(row);
-      }
-      return rows;
-    }
-
-    function parseFormResponsesCsv(rows) {
-      const rawHeaders = rows[0] || [];
-      const promptMap = new Map();
-      const pickColumns = [];
-      const canonicalNames = new Map();
-
-      rawHeaders.forEach((h, colIdx) => {
-        const trimmed = String(h || '').trim();
-        const low = trimmed.toLowerCase();
-        if (!trimmed || low.includes('timestamp') || low.includes('email') || low === 'your name' || low === 'name') return;
-        const m = trimmed.match(/(?:\[|\(|\s[-\u2013\u2014]\s)\s*pick\s*([123])\s*(?:\]|\))?\s*$/i);
-        if (!m) return;
-        const pickNum = Number(m[1]);
-        const weight = pickNum === 1 ? 3 : pickNum === 2 ? 2 : 1;
-        const numMatch = trimmed.match(/^(\d+)[\.\)]\s*/);
-        const cleanedTitle = trimmed
-          .replace(/^\d+[\.\)]\s*/, '')
-          .replace(/\s*(?:\[|\(|[-\u2013\u2014])\s*pick\s*[123]\s*(?:\]|\))?\s*$/i, '')
-          .trim();
-        const key = cleanedTitle.toLowerCase() || (numMatch ? `prompt-${numMatch[1]}` : `col-${colIdx}`);
-        if (!promptMap.has(key)) {
-          promptMap.set(key, {
-            number: promptMap.size + 1,
-            text: cleanedTitle || `Superlative #${promptMap.size + 1}`,
-            counts: {}
-          });
-        }
-        pickColumns.push({ colIdx, key, weight });
-      });
-
-      const dataRows = rows.slice(1).filter(r => r.some(c => String(c || '').trim() !== ''));
-      let prompts;
-
-      if (pickColumns.length > 0) {
-        dataRows.forEach(r => {
-          pickColumns.forEach(({ colIdx, key, weight }) => {
-            const name = normalizeDynamicName(r[colIdx], canonicalNames);
-            if (!name) return;
-            const entry = promptMap.get(key);
-            entry.counts[name] = (entry.counts[name] || 0) + weight;
-          });
-        });
-        prompts = Array.from(promptMap.values());
-      } else {
-        const voteCols = [];
-        rawHeaders.forEach((h, idx) => {
-          const low = String(h || '').toLowerCase().trim();
-          if (low.includes('timestamp') || low.includes('email') || low === 'your name' || low === 'name') return;
-          voteCols.push(idx);
-        });
-        const promptCount = Math.floor(voteCols.length / 3);
-        prompts = [];
-        for (let p = 0; p < promptCount; p++) {
-          const title = String(rawHeaders[voteCols[p * 3]] || '')
-            .replace(/^\d+[\.\)]\s*/, '')
-            .trim() || `Superlative #${p + 1}`;
-          prompts.push({ number: p + 1, text: title, counts: {} });
-        }
-        dataRows.forEach(r => {
-          for (let p = 0; p < promptCount; p++) {
-            [[voteCols[p * 3], 3], [voteCols[p * 3 + 1], 2], [voteCols[p * 3 + 2], 1]].forEach(([colIdx, weight]) => {
-              const name = normalizeDynamicName(r[colIdx], canonicalNames);
-              if (!name) return;
-              prompts[p].counts[name] = (prompts[p].counts[name] || 0) + weight;
-            });
-          }
-        });
-      }
-
-      const formatted = prompts.map((p, idx) => {
-        const ranked = Object.entries(p.counts)
-          .map(([name, rawPts]) => ({ name, rawPts }))
-          .filter(e => e.rawPts > 0)
-          .sort((a, b) => b.rawPts - a.rawPts || a.name.localeCompare(b.name))
-          .slice(0, 5);
-        return { number: idx + 1, text: p.text, answers: scaleAnswers(ranked) };
-      });
-
-      return {
-        prompts: formatted,
-        roster: Array.from(canonicalNames.values()).sort((a, b) => a.localeCompare(b)),
-        responseCount: dataRows.length,
-        playerCount: canonicalNames.size,
-        hasVotes: formatted.some(p => p.answers.length > 0)
-      };
-    }
-
-    function parseBoardTallyCsv(rows) {
-      const header = (rows[0] || []).map(h => String(h || '').trim());
-      const numColIdx = header.findIndex(h => /^prompt\s*#?$|^#$|^round\s*#?$/i.test(h));
-      const textColIdx = header.findIndex(h => /superlative|question|prompt/i.test(h) && !/^prompt\s*#?$|^#$/i.test(h));
-      const resolvedNumIdx = numColIdx >= 0 ? numColIdx : 0;
-      const resolvedTextIdx = textColIdx >= 0 ? textColIdx : (resolvedNumIdx === 0 ? 1 : 0);
-
-      const canonicalNames = new Map();
-      const playerCols = [];
-      header.forEach((h, idx) => {
-        if (idx === resolvedNumIdx || idx === resolvedTextIdx) return;
-        const low = h.toLowerCase();
-        if (!h || low.includes('total') || low === 'sum') return;
-        const norm = normalizeDynamicName(h, canonicalNames);
-        if (norm) playerCols.push({ idx, name: norm });
-      });
-
-      const formatted = [];
-      for (let i = 1; i < rows.length; i++) {
-        const r = rows[i];
-        const firstLow = String(r[resolvedNumIdx] || '').toLowerCase().trim();
-        const secondLow = String(r[resolvedTextIdx] || '').toLowerCase().trim();
-        if (firstLow.includes('total') || secondLow.includes('total across') || secondLow === 'total') continue;
-        const promptText = String(r[resolvedTextIdx] || '').trim();
-        if (!promptText && !firstLow) continue;
-
-        const ranked = playerCols
-          .map(pc => ({ name: pc.name, rawPts: Number(String(r[pc.idx] || '').replace(/,/g, '')) || 0 }))
-          .filter(e => e.rawPts > 0)
-          .sort((a, b) => b.rawPts - a.rawPts || a.name.localeCompare(b.name))
-          .slice(0, 5);
-
-        formatted.push({
-          number: formatted.length + 1,
-          text: promptText || `Superlative #${formatted.length + 1}`,
-          answers: scaleAnswers(ranked)
-        });
-      }
-
-      const maxRowTotal = formatted.reduce(
-        (m, p) => Math.max(m, p.answers.reduce((s, a) => s + a.rawPts, 0)),
-        0
-      );
-      return {
-        prompts: formatted,
-        roster: Array.from(canonicalNames.values()).sort((a, b) => a.localeCompare(b)),
-        responseCount: Math.round(maxRowTotal / 6),
-        playerCount: playerCols.length,
-        hasVotes: formatted.some(p => p.answers.length > 0)
-      };
-    }
-
-    async function importFromGoogleSheet() {
-      const raw = document.getElementById('sheetUrlInput').value;
-      const sheetId = extractSheetId(raw);
-      const tabName = document.getElementById('sourceTabSelect').value;
-
-      if (!sheetId) {
-        showImportStatus('Please paste a valid Google Sheet URL (not a /d/e/ publish link) or Sheet ID.', true);
-        return;
-      }
-
-      showImportStatus(`Fetching "${tabName}" in Zero-Spoiler Mode...`);
-
-      try {
-        const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}`;
-        const res = await fetch(url);
-        if (!res.ok) {
-          showImportStatus(`Fetch failed (HTTP ${res.status}). Confirm the sheet is shared as "Anyone with the link can view."`, true);
-          return;
-        }
-        const ct = (res.headers.get('content-type') || '').toLowerCase();
-        const text = await res.text();
-        if (ct.includes('text/html') || text.trimStart().startsWith('<')) {
-          showImportStatus('Google returned an auth/HTML page instead of CSV. Share the sheet as "Anyone with the link can view."', true);
-          return;
-        }
-
-        const rows = parseCsvRows(text);
-        if (rows.length === 0) {
-          showImportStatus(`"${tabName}" returned an empty CSV.`, true);
-          return;
-        }
-        if ((rows[0][0] || '').toLowerCase().includes('nye cabin superlative feud')) {
-          showImportStatus(`Tab "${tabName}" fell back to START HERE. Double-check the exact tab name.`, true);
-          return;
-        }
-
-        const hasPickSuffix = rows[0].some(c => /pick\s*[123]/i.test(c));
-        const isBoardTally = tabName.toLowerCase().includes('tally') ||
-          (!hasPickSuffix && rows[0].some(c => /superlative/i.test(c)));
-
-        const parsed = isBoardTally ? parseBoardTallyCsv(rows) : parseFormResponsesCsv(rows);
-        state.livePrompts = parsed.prompts;
-        state.liveRoster = parsed.roster || [];
-
-        if (!parsed.hasVotes) {
-          showImportStatus(`Connected to "${tabName}" cleanly, but 0 votes have been submitted yet! Staying in Demo Mode until friends submit the Google Form.`, false);
-          state.isDemoMode = true;
-          updateDemoToggleUI();
-          updateSubtitle();
-          return;
-        }
-
-        state.isDemoMode = false;
-        state.prompts = parsed.prompts;
-        state.roster = state.liveRoster;
-        state.currentPromptIndex = 0;
-        state.liveSourceLabel = isBoardTally
-          ? `BOARD TALLY (~${parsed.responseCount} ballots)`
-          : `${parsed.responseCount} Form Response${parsed.responseCount === 1 ? '' : 's'}`;
-        state.revealed = {};
-        state.strikes = 0;
-        updateDemoToggleUI();
-        populatePromptDropdown();
-        populateGuessDropdown();
-        renderBoard();
-        updateSubtitle();
-        showImportStatus(`Zero-Spoiler Import Complete: loaded ${state.liveSourceLabel} across ${parsed.prompts.length} prompts and ${parsed.playerCount} players.`);
-      } catch (err) {
-        showImportStatus(`Could not fetch "${tabName}" (${err && err.message ? err.message : 'network/CORS error'}). Confirm the sheet is shared publicly.`, true);
-      }
-    }
-
-    function showImportStatus(msg, isError) {
-      const box = document.getElementById('importStatus');
-      box.className = 'import-status ' + (isError ? 'status-err' : 'status-ok');
-      box.textContent = msg;
-    }
-
-    function openImportModal() { document.getElementById('importModal').classList.remove('hidden'); }
-    function closeImportModal() { document.getElementById('importModal').classList.add('hidden'); }
-
-    function useDemoSurvey() {
-      state.isDemoMode = true;
-      state.prompts = buildDemoPrompts();
-      state.roster = buildDemoRoster();
-      state.currentPromptIndex = 0;
-      state.revealed = {};
-      state.strikes = 0;
-      state.stealMode = false;
-      updateDemoToggleUI();
-      populatePromptDropdown();
-      populateGuessDropdown();
-      renderBoard();
-      updateSubtitle();
-      showImportStatus('Loaded Demo Survey votes across all 12 superlatives.', false);
-    }
-
-    function toggleDemoMode() {
-      if (state.isDemoMode) {
-        if (!state.livePrompts || !state.livePrompts.some(p => p.answers.length > 0)) {
-          openImportModal();
-          showImportStatus('Import submitted votes from Form Responses 1 or BOARD TALLY first to exit Demo Mode.', false);
-          return;
-        }
-        state.isDemoMode = false;
-        state.prompts = state.livePrompts;
-        state.roster = state.liveRoster;
-      } else {
-        state.isDemoMode = true;
-        state.prompts = buildDemoPrompts();
-        state.roster = buildDemoRoster();
-      }
-      state.currentPromptIndex = 0;
-      state.revealed = {};
-      state.strikes = 0;
-      state.stealMode = false;
-      updateDemoToggleUI();
-      populatePromptDropdown();
-      populateGuessDropdown();
-      renderBoard();
-      updateSubtitle();
-    }
-
-    function updateDemoToggleUI() {
-      const btn = document.getElementById('demoToggleBtn');
-      const lbl = document.getElementById('demoToggleLabel');
-      if (state.isDemoMode) {
-        lbl.textContent = 'Demo: ON';
-        btn.className = 'btn btn-amber';
-      } else {
-        lbl.textContent = 'Live Votes';
-        btn.className = 'btn btn-green-outline';
-      }
-    }
-
-    function updateSubtitle() {
-      const sub = document.getElementById('statusSubtitle');
-      const badge = document.getElementById('ballotCountBadge');
-      if (state.isDemoMode) {
-        sub.textContent = `Demo Survey Loaded · ${state.prompts.length} Prompts`;
-        badge.textContent = 'Demo Survey';
-      } else {
-        sub.textContent = `Live Votes (${state.liveSourceLabel}) · ${state.prompts.length} Prompts`;
-        badge.textContent = state.liveSourceLabel;
-      }
-    }
-
-    // =========================================================================
-    // BOARD RENDERING, GUESSING & GAMEPLAY
-    // =========================================================================
-    function populatePromptDropdown() {
-      const sel = document.getElementById('promptSelect');
-      sel.innerHTML = state.prompts.map((p, idx) =>
-        `<option value="${idx}">#${p.number}: ${escapeHtml(p.text)}</option>`
-      ).join('');
-      sel.value = String(state.currentPromptIndex);
-    }
-
-    function populateGuessDropdown() {
-      const sel = document.getElementById('guessSelect');
-      if (!sel) return;
-      const names = (state.roster || []).slice().sort((a, b) => a.localeCompare(b));
-      sel.innerHTML = '<option value="">\u2014 Select a guess \u2014</option>' +
-        names.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
-      sel.value = '';
-    }
-
-    function showGuessToast(msg, tone) {
-      const box = document.getElementById('guessToast');
-      if (!box) return;
-      clearTimeout(guessToastTimer);
-      const cls = tone === 'correct' ? 'toast-correct' : (tone === 'wrong' ? 'toast-wrong' : 'toast-info');
-      box.className = 'guess-toast ' + cls;
-      box.textContent = msg;
-      guessToastTimer = setTimeout(() => { box.classList.add('hidden'); }, 2400);
-    }
-
-    function hideGuessToast() {
-      clearTimeout(guessToastTimer);
-      const box = document.getElementById('guessToast');
-      if (box) box.classList.add('hidden');
-    }
-
-    function submitGuess() {
-      const sel = document.getElementById('guessSelect');
-      const rawGuess = sel ? String(sel.value || '').trim() : '';
-      if (!rawGuess) return;
-      const prompt = state.prompts[state.currentPromptIndex];
-      if (!prompt) { if (sel) sel.value = ''; return; }
-
-      const validAnswers = (prompt.answers || []).filter(a => a && a.rawPts > 0).slice(0, 5);
-      const matchIdx = validAnswers.findIndex(a => a.name.toLowerCase() === rawGuess.toLowerCase());
-      if (sel) sel.value = '';
-
-      if (matchIdx >= 0) {
-        const key = `${state.currentPromptIndex}|${matchIdx}`;
-        const ans = validAnswers[matchIdx];
-        if (state.revealed[key]) {
-          showGuessToast('Already on the board!', 'info');
-          return;
-        }
-        state.revealed[key] = true;
-        sfxDing();
-        renderBoard();
-        const pts = getDisplayPoints(ans) * state.multiplier;
-        const unit = state.scaleTo100 ? 'PTS' : 'WT';
-        showGuessToast(`${ans.name} is #${matchIdx + 1}! (+${pts} ${unit})`, 'correct');
-      } else {
-        showGuessToast(state.stealMode ? 'Steal missed! Not in the top 5.' : 'Not in the top 5!', 'wrong');
-        triggerStrike();
-      }
-    }
-
-    function getDisplayPoints(ans) {
-      return state.scaleTo100 ? ans.scaledPts : ans.rawPts;
-    }
-
-    function renderBoard() {
-      const prompt = state.prompts[state.currentPromptIndex];
-      if (!prompt) return;
-
-      document.getElementById('promptSelect').value = String(state.currentPromptIndex);
-      document.getElementById('promptLabel').textContent = `Round ${state.currentPromptIndex + 1} of ${state.prompts.length}`;
-      document.getElementById('promptText').textContent = prompt.text;
-
-      const grid = document.getElementById('feudBoardGrid');
-      grid.innerHTML = '';
-
-      const validAnswers = (prompt.answers || []).filter(a => a && a.rawPts > 0).slice(0, 5);
-      const slotCount = validAnswers.length;
-
-      if (slotCount === 0) {
-        grid.className = 'board-grid single-col';
-        const empty = document.createElement('div');
-        empty.className = 'empty-msg';
-        empty.textContent = 'No votes recorded for this prompt yet.';
-        grid.appendChild(empty);
-        renderStrikes();
-        updatePotDisplay();
-        updateStealUI();
-        updateTeamUI();
-        return;
-      }
-
-      grid.className = slotCount === 1 ? 'board-grid single-col' : 'board-grid';
-      const half = Math.ceil(slotCount / 2);
-      const visualOrder = [];
-      for (let r = 0; r < half; r++) {
-        visualOrder.push(r);
-        if (r + half < slotCount) visualOrder.push(r + half);
-      }
-
-      visualOrder.forEach(slotIdx => {
-        const ans = validAnswers[slotIdx];
-        const key = `${state.currentPromptIndex}|${slotIdx}`;
-        const isRev = !!state.revealed[key];
-        const stage = document.createElement('div');
-        stage.className = 'feud-tile-stage' + (isRev ? ' revealed' : '');
-        const pts = getDisplayPoints(ans);
-        const ptsLabel = state.scaleTo100 ? 'PTS' : 'WT';
-        stage.onclick = () => toggleReveal(slotIdx);
-        stage.innerHTML = `
-          <div class="feud-tile-inner">
-            <div class="feud-face feud-face-front">
-              <span class="feud-num-badge">${slotIdx + 1}</span>
-            </div>
-            <div class="feud-face feud-face-back">
-              <span class="answer-name">${escapeHtml(ans.name)}</span>
-              <div class="feud-pts-box">
-                <span class="pts-num">${pts}</span>
-                <span class="pts-unit">${ptsLabel}</span>
-              </div>
-            </div>
-          </div>
-        `;
-        grid.appendChild(stage);
-      });
-
-      renderStrikes();
-      updatePotDisplay();
-      updateStealUI();
-      updateTeamUI();
-    }
-
-    function toggleReveal(slotIdx) {
-      const prompt = state.prompts[state.currentPromptIndex];
-      if (!prompt || !prompt.answers[slotIdx]) return;
-      const key = `${state.currentPromptIndex}|${slotIdx}`;
-      const willReveal = !state.revealed[key];
-      state.revealed[key] = willReveal;
-      if (willReveal) sfxDing();
-      renderBoard();
-    }
-
-    function revealAllAnswers() {
-      const prompt = state.prompts[state.currentPromptIndex];
-      if (!prompt) return;
-      let playedSound = false;
-      prompt.answers.forEach((_, idx) => {
-        const key = `${state.currentPromptIndex}|${idx}`;
-        if (!state.revealed[key]) { state.revealed[key] = true; playedSound = true; }
-      });
-      if (playedSound) sfxDing();
-      renderBoard();
-    }
-
-    function computeCurrentPot() {
-      const prompt = state.prompts[state.currentPromptIndex];
-      if (!prompt) return 0;
-      let sum = 0;
-      prompt.answers.forEach((ans, idx) => {
-        if (state.revealed[`${state.currentPromptIndex}|${idx}`]) sum += getDisplayPoints(ans);
-      });
-      return sum * state.multiplier;
-    }
-
-    function updatePotDisplay() {
-      document.getElementById('roundPotDisplay').textContent = computeCurrentPot();
-      document.getElementById('potModeLabel').textContent =
-        state.multiplier > 1 ? `Round Pot (${state.multiplier}x)` : 'Round Pot';
-    }
-
-    function togglePointDisplay() {
-      state.scaleTo100 = !state.scaleTo100;
-      document.getElementById('scoreModeLabel').textContent = state.scaleTo100 ? 'Scale: 100' : 'Raw: 3/2/1';
-      renderBoard();
-    }
-
-    function setActiveTeam(idx) {
-      state.activeTeam = idx;
-      updateTeamUI();
-      updateStealUI();
-    }
-
-    function updateTeamUI() {
-      [0, 1].forEach(idx => {
-        const card = document.getElementById(`teamCard${idx}`);
-        const badge = document.getElementById(`teamTurnBadge${idx}`);
-        document.getElementById(`teamScore${idx}`).textContent = state.teams[idx].score;
-        const isActive = state.activeTeam === idx;
-        card.className = 'team-card' + (isActive ? ' active' : '');
-        badge.classList.toggle('hidden', !isActive);
-      });
-    }
-
-    function awardRoundToTeam(teamIdx) {
-      const pot = computeCurrentPot();
-      if (pot <= 0) return;
-      state.teams[teamIdx].score += pot;
-      state.stealMode = false;
-      sfxFanfare();
-      updateTeamUI();
-      updateStealUI();
-    }
-
-    function adjustTeamScore(teamIdx, delta) {
-      state.teams[teamIdx].score = Math.max(0, state.teams[teamIdx].score + delta);
-      updateTeamUI();
-    }
-
-    function toggleStealMode() {
-      state.stealMode = !state.stealMode;
-      if (state.stealMode) state.activeTeam = state.activeTeam === 0 ? 1 : 0;
-      updateTeamUI();
-      updateStealUI();
-    }
-
-    function updateStealUI() {
-      const banner = document.getElementById('stealBanner');
-      const btn = document.getElementById('stealBtn');
-      banner.classList.toggle('hidden', !state.stealMode);
-      if (state.stealMode) {
-        document.getElementById('stealTeamName').textContent = state.teams[state.activeTeam].name;
-        btn.className = 'btn btn-steal-on';
-      } else {
-        btn.className = 'btn btn-blue';
-      }
-    }
-
-    function renderStrikes() {
-      document.getElementById('strikeIndicators').innerHTML = [1, 2, 3].map(n =>
-        `<span class="strike-box${state.strikes >= n ? ' on' : ''}">X</span>`
-      ).join('');
-    }
-
-    function triggerStrike() {
-      sfxBuzzer();
-      if (!state.stealMode) state.strikes = Math.min(3, state.strikes + 1);
-      renderStrikes();
-      const countToShow = state.stealMode ? 1 : state.strikes;
-      const overlay = document.getElementById('strikeOverlay');
-      document.getElementById('strikeOverlayBox').innerHTML = Array.from({ length: countToShow }, () =>
-        `<div class="strike-x">X</div>`
-      ).join('');
-      overlay.classList.remove('hidden');
-      clearTimeout(strikeTimer);
-      strikeTimer = setTimeout(() => {
-        overlay.classList.add('hidden');
-        if (!state.stealMode && state.strikes === 3) {
-          state.stealMode = true;
-          state.activeTeam = state.activeTeam === 0 ? 1 : 0;
-          updateTeamUI();
-          updateStealUI();
-        }
-      }, 1150);
-    }
-
-    function clearStrikes() { state.strikes = 0; renderStrikes(); }
-
-    function selectPrompt(idx) {
-      state.currentPromptIndex = Math.max(0, Math.min(state.prompts.length - 1, idx));
-      state.strikes = 0;
-      state.stealMode = false;
-      const sel = document.getElementById('guessSelect');
-      if (sel) sel.value = '';
-      hideGuessToast();
-      renderBoard();
-    }
-
-    function changePrompt(delta) {
-      selectPrompt((state.currentPromptIndex + delta + state.prompts.length) % state.prompts.length);
-    }
-
-    function nextRoundClean() { changePrompt(1); }
-
-    function resetCurrentRound() {
-      const prompt = state.prompts[state.currentPromptIndex];
-      if (!prompt) return;
-      prompt.answers.forEach((_, idx) => { delete state.revealed[`${state.currentPromptIndex}|${idx}`]; });
-      state.strikes = 0;
-      state.stealMode = false;
-      hideGuessToast();
-      renderBoard();
-    }
-
-    function resetAllScores() {
-      state.teams[0].score = 0;
-      state.teams[1].score = 0;
-      updateTeamUI();
-    }
-
-    function crownWinner() {
-      const [t0, t1] = state.teams;
-      const msg = t0.score === t1.score
-        ? `It's a Tie! (${t0.score} pts)`
-        : (t0.score > t1.score ? `${t0.name} (${t0.score} pts)` : `${t1.name} (${t1.score} pts)`);
-      document.getElementById('winnerText').textContent = msg;
-      document.getElementById('winnerBanner').classList.remove('hidden');
-      sfxFanfare();
-      launchConfetti();
-    }
-
-    function launchConfetti() {
-      try {
-        const canvas = document.getElementById('confettiCanvas');
-        const ctx = canvas.getContext('2d');
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        const colors = ['#ffcc00', '#1d53d8', '#38bdf8', '#34d399', '#ff2e4c', '#ffffff'];
-        const pieces = Array.from({ length: 140 }, () => ({
-          x: Math.random() * canvas.width,
-          y: -20 - Math.random() * canvas.height * 0.4,
-          w: 6 + Math.random() * 6,
-          h: 10 + Math.random() * 8,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          vy: 3 + Math.random() * 4.5,
-          vx: (Math.random() - 0.5) * 2.8,
-          rot: Math.random() * Math.PI
-        }));
-        let frames = 0;
-        function draw() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          pieces.forEach(p => {
-            p.x += p.vx;
-            p.y += p.vy;
-            p.rot += 0.08;
-            ctx.save();
-            ctx.translate(p.x, p.y);
-            ctx.rotate(p.rot);
-            ctx.fillStyle = p.color;
-            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-            ctx.restore();
-          });
-          frames++;
-          if (frames < 180) requestAnimationFrame(draw);
-          else ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
-        draw();
-      } catch (e) {}
-    }
-
-    document.addEventListener('keydown', (e) => {
-      const tag = document.activeElement && document.activeElement.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (e.key >= '1' && e.key <= '5') toggleReveal(Number(e.key) - 1);
-      else if (e.key.toLowerCase() === 'x') triggerStrike();
-      else if (e.key.toLowerCase() === 's') toggleStealMode();
-      else if (e.key === 'ArrowRight') changePrompt(1);
-      else if (e.key === 'ArrowLeft') changePrompt(-1);
+  <!-- QUESTION PICKER MODAL -->
+  <div id="pickerModal" class="modal-backdrop hidden">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title">Choose Questions</h2>
+          <p class="brand-sub" id="pickerSubtitle">&nbsp;</p>
+        </div>
+        <button class="close-btn" onclick="closePickerModal()">&times;</button>
+      </div>
+
+      <div class="modal-panel" style="max-height:52vh; overflow-y:auto;">
+        <div id="pickerBody"></div>
+      </div>
+
+      <div id="pickerStatus" class="import-status hidden"></div>
+
+      <div class="modal-foot">
+        <button class="btn btn-dark" onclick="shuffleGame(); renderPicker();">&#127922; Shuffle For Me</button>
+        <button class="btn btn-dark" onclick="pickerSelectAll(false)">Clear All</button>
+        <button class="btn btn-gold" onclick="applyPicker()">Use These Questions</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAST MONEY MODAL -->
+  <div id="fastMoneyModal" class="modal-backdrop hidden">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title">&#9889; Fast Money</h2>
+          <p class="brand-sub">Two players a team, same five questions, face value &mdash; no multiplier.</p>
+        </div>
+        <button class="close-btn" onclick="closeFastMoney()">&times;</button>
+      </div>
+
+      <div class="modal-panel">
+        <div class="fm-tabs">
+          <button id="fmTab0" class="btn btn-gold" onclick="setFastMoneyTeam(0)">Team 1</button>
+          <button id="fmTab1" class="btn btn-blue" onclick="setFastMoneyTeam(1)">Team 2</button>
+          <button id="fmHideBtn" class="btn btn-dark" onclick="toggleFastMoneyHide()">&#128065; Hide Player 1</button>
+          <button class="btn btn-dark" onclick="resetFastMoneyTeam()">Reset This Team</button>
+        </div>
+
+        <table class="fm-grid">
+          <thead>
+            <tr><th class="fm-q">Question</th><th>Player 1</th><th>Player 2</th></tr>
+          </thead>
+          <tbody id="fmBody"></tbody>
+        </table>
+
+        <div class="fm-summary" id="fmSummary"></div>
+      </div>
+
+      <div id="fmStatus" class="import-status hidden"></div>
+
+      <div class="modal-foot">
+        <button class="btn btn-dark" onclick="closeFastMoney()">Close</button>
+        <button class="btn btn-gold" onclick="awardFastMoney()">Add Totals To Scores</button>
+      </div>
+    </div>
+  </div>
+
+<script src="questions.js"></script>
+<script>
+// ===========================================================================
+// CONFIG -- your Google Sheet ID (the long string between /d/ and /edit).
+// Questions, roster, weights and board rules all live in questions.js.
+// ===========================================================================
+const SHEET_ID = "";
+// ===========================================================================
+
+const state = {
+  source: "demo",            // "demo" | "live" | "test"
+  sourceLabel: "Demo Votes",
+  showVotes: true,           // true = raw vote counts, false = scaled to 100
+  soundEnabled: true,
+  bank: {},                  // normalized question text -> { text, entries:[{name,rawPts}] }
+  rounds: [],                // the game being played
+  currentRound: 0,
+  multiplier: 1,
+  activeTeam: 0,
+  stealMode: false,
+  strikes: 0,
+  revealed: {},
+  roster: ROSTER.slice(),
+  teams: [{ name: "Team Midnight", score: 0 }, { name: "Team Champagne", score: 0 }],
+  picker: { selected: [] },
+  fm: { team: 0, hideP1: false, answers: [[], []] }   // answers[team][q] = {p1,p2}
+};
+
+let audioCtx = null, strikeTimer = null, guessToastTimer = null;
+
+const norm = t => String(t || "").trim().toLowerCase();
+
+// ===========================================================================
+// SOUND
+// ===========================================================================
+function getAudioCtx() {
+  if (!state.soundEnabled) return null;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
+  } catch (e) { return null; }
+}
+function tone(freqs, type, dur, gain) {
+  const ctx = getAudioCtx(); if (!ctx) return;
+  try {
+    freqs.forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.08);
+      g.gain.exponentialRampToValueAtTime(gain, ctx.currentTime + i * 0.08 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.08 + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + i * 0.08); o.stop(ctx.currentTime + i * 0.08 + dur + 0.05);
     });
+  } catch (e) {}
+}
+const sfxDing    = () => tone([880, 1174.66], "sine", 0.28, 0.22);
+const sfxBuzzer  = () => tone([130, 138], "sawtooth", 0.55, 0.2);
+const sfxFanfare = () => tone([523.25, 659.25, 783.99, 1046.5], "triangle", 0.35, 0.2);
+function toggleSound() {
+  state.soundEnabled = !state.soundEnabled;
+  document.getElementById("soundIcon").innerHTML = state.soundEnabled ? "&#128266;" : "&#128263;";
+  scheduleSave();
+}
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+// ===========================================================================
+// BOARD SELECTION
+//   Everyone who got at least one vote goes up, capped at BOARD_SIZE. The
+//   board therefore sizes itself to the survey: six names if six people were
+//   named, two tiles if only two were. Ties at the cut-off break
+//   alphabetically, so the same votes always draw the same board.
+// ===========================================================================
+function selectBoardAnswers(entries) {
+  return (entries || [])
+    .filter(e => e && e.rawPts > 0)
+    .sort((a, b) => b.rawPts - a.rawPts || a.name.localeCompare(b.name))
+    .slice(0, BOARD_SIZE);
+}
+
+/* Scale a board to 100 for the optional percentage view. */
+function withScaled(answers) {
+  const total = answers.reduce((s, a) => s + a.rawPts, 0);
+  if (total <= 0) return answers.map(a => ({ ...a, scaledPts: 0 }));
+  const exact = answers.map(a => ({ ...a, floorVal: Math.floor((a.rawPts / total) * 100) }));
+  let remainder = 100 - exact.reduce((s, a) => s + a.floorVal, 0);
+  exact
+    .map((a, i) => ({ i, frac: (a.rawPts / total) * 100 - a.floorVal }))
+    .sort((x, y) => y.frac - x.frac)
+    .forEach(({ i }) => { if (remainder-- > 0) exact[i].floorVal += 1; });
+  return exact.map(a => ({ name: a.name, rawPts: a.rawPts, scaledPts: a.floorVal }));
+}
+
+function entriesFor(text) {
+  const hit = state.bank[norm(text)];
+  return hit ? hit.entries : [];
+}
+function hasVotes(text) {
+  return entriesFor(text).some(e => e.rawPts > 0);
+}
+function boardFor(text) {
+  return withScaled(selectBoardAnswers(entriesFor(text)));
+}
+
+// ===========================================================================
+// ROUND SELECTION -- shuffle and manual pick
+// ===========================================================================
+function attachBoards(rounds) {
+  return rounds.map(r => ({ ...r, answers: boardFor(r.text) }));
+}
+
+function shuffleGame() {
+  const playable = q => state.source === "demo" ? true : hasVotes(q);
+  let rounds = drawRandomGame(playable);
+
+  if (rounds.length < plannedRoundCount()) {
+    const short = plannedRoundCount() - rounds.length;
+    showToastTop(`Only ${rounds.length} of ${plannedRoundCount()} rounds have votes (${short} tier slot${short === 1 ? "" : "s"} short).`);
+  }
+  if (!rounds.length) { rounds = drawRandomGame(null); }
+
+  state.rounds = attachBoards(rounds);
+  state.currentRound = 0;
+  state.revealed = {};
+  state.strikes = 0;
+  state.stealMode = false;
+  syncMultiplierToRound();
+  renderAll();
+}
+
+function loadSetupTest() {
+  state.source = "test";
+  state.sourceLabel = "Setup Test";
+  state.rounds = [{
+    text: TEST_QUESTION.text,
+    tierId: "test",
+    tierLabel: "Setup Test",
+    multiplier: 1,
+    multiplierLabel: "Regular",
+    answers: withScaled(selectBoardAnswers(TEST_QUESTION.answers))
+  }];
+  state.roster = TEST_QUESTION.answers.map(a => a.name);
+  state.currentRound = 0;
+  state.revealed = {};
+  state.strikes = 0;
+  state.stealMode = false;
+  state.multiplier = 1;
+  renderAll();
+  showToastTop("Setup test loaded. Reveal all four tiles, take a strike, try the steal \u2014 if that all works, the board is fine.");
+}
+
+// ===========================================================================
+// QUESTION PICKER
+// ===========================================================================
+function openPickerModal() {
+  state.picker.selected = state.rounds.map(r => r.text);
+  renderPicker();
+  document.getElementById("pickerModal").classList.remove("hidden");
+}
+function closePickerModal() { document.getElementById("pickerModal").classList.add("hidden"); }
+
+function renderPicker() {
+  const sel = new Set(state.picker.selected.map(norm));
+  let html = "";
+  TIERS.forEach(tier => {
+    const chosen = tier.questions.filter(q => sel.has(norm(q))).length;
+    html += `<div class="picker-tier">
+      <div class="picker-head">
+        <span class="tier-badge tier-${tier.id}">${escapeHtml(tier.label)}</span>
+        <span class="picker-meta">${chosen} chosen &middot; plan is ${tier.play} &middot; ${escapeHtml(tier.multiplierLabel)}</span>
+      </div>`;
+    tier.questions.forEach(q => {
+      const live = state.source === "demo" || hasVotes(q);
+      const on = sel.has(norm(q));
+      html += `<div class="picker-item${on ? " selected" : ""}${live ? "" : " novotes"}"
+                    ${live ? `onclick="togglePick('${escapeAttr(q)}')"` : ""}>
+        <span class="picker-check">${on ? "&#10003;" : ""}</span>
+        <span class="picker-text">${escapeHtml(q)}
+          ${live ? "" : `<br><span class="picker-tag">no votes yet</span>`}</span>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  document.getElementById("pickerBody").innerHTML = html;
+  document.getElementById("pickerSubtitle").textContent =
+    `${state.picker.selected.length} selected \u00b7 a full game is ${plannedRoundCount()} rounds`;
+}
+
+function togglePick(text) {
+  const i = state.picker.selected.findIndex(t => norm(t) === norm(text));
+  if (i >= 0) state.picker.selected.splice(i, 1);
+  else state.picker.selected.push(text);
+  renderPicker();
+}
+function pickerSelectAll(on) {
+  state.picker.selected = on ? allMainQuestions().map(q => q.text) : [];
+  renderPicker();
+}
+
+function applyPicker() {
+  if (!state.picker.selected.length) {
+    showPickerStatus("Pick at least one question first.", true);
+    return;
+  }
+  // Keep tier order, and carry each question's tier multiplier with it.
+  const chosen = [];
+  TIERS.forEach(tier => {
+    tier.questions.forEach(q => {
+      if (state.picker.selected.some(t => norm(t) === norm(q))) {
+        chosen.push({
+          text: q, tierId: tier.id, tierLabel: tier.label,
+          multiplier: tier.multiplier, multiplierLabel: tier.multiplierLabel
+        });
+      }
+    });
+  });
+  state.rounds = attachBoards(chosen);
+  state.currentRound = 0;
+  state.revealed = {};
+  state.strikes = 0;
+  syncMultiplierToRound();
+  renderAll();
+  closePickerModal();
+}
+
+function showPickerStatus(msg, isErr) {
+  const box = document.getElementById("pickerStatus");
+  box.className = "import-status " + (isErr ? "status-err" : "status-ok");
+  box.textContent = msg;
+}
+
+// ===========================================================================
+// CSV PARSING
+// ===========================================================================
+function extractSheetId(input) {
+  const s = String(input || "").trim();
+  if (!s) return "";
+  if (/\/spreadsheets\/d\/e\//i.test(s)) return "";
+  const m = s.match(/\/d\/([a-zA-Z0-9-_]{20,})/);
+  if (m) return m[1];
+  return /^[a-zA-Z0-9-_]{20,}$/.test(s) ? s : "";
+}
+
+function parseCsvRows(text) {
+  const t = String(text || "").replace(/^\uFEFF/, "");
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (c === '"' && q && t[i + 1] === '"') { cell += '"'; i++; }
+    else if (c === '"') q = !q;
+    else if (c === "," && !q) { row.push(cell.trim()); cell = ""; }
+    else if ((c === "\n" || c === "\r") && !q) {
+      if (c === "\r" && t[i + 1] === "\n") i++;
+      row.push(cell.trim());
+      if (row.some(x => x !== "")) rows.push(row);
+      row = []; cell = "";
+    } else cell += c;
+  }
+  if (cell.length || row.length) { row.push(cell.trim()); if (row.some(x => x !== "")) rows.push(row); }
+  return rows;
+}
+
+function canonName(raw, map) {
+  const clean = String(raw || "").trim().replace(/\s+/g, " ");
+  if (!clean) return "";
+  const k = clean.toLowerCase();
+  if (!map.has(k)) map.set(k, clean);
+  return map.get(k);
+}
+
+const SKIP_HEADER = h =>
+  !h || h.includes("timestamp") || h.includes("email") || h === "name" || h === "your name";
+
+/* Form Responses: one column per pick, titled "<n>. <question> [Pick k]". */
+function parseFormResponses(rows) {
+  const headers = rows[0] || [];
+  const byKey = new Map(), order = [], cols = [], people = new Map();
+
+  headers.forEach((h, idx) => {
+    const t = String(h || "").trim();
+    if (SKIP_HEADER(t.toLowerCase())) return;
+    const m = t.match(/(?:\[|\(|\s[-\u2013\u2014]\s)\s*pick\s*(\d+)\s*(?:\]|\))?\s*$/i);
+    if (!m) return;
+    const weight = PICK_WEIGHTS[Number(m[1]) - 1];
+    if (!weight) return;
+    const text = t.replace(/^\d+[\.\)]\s*/, "")
+                  .replace(/\s*(?:\[|\(|[-\u2013\u2014])\s*pick\s*\d+\s*(?:\]|\))?\s*$/i, "").trim();
+    const key = norm(text);
+    if (!byKey.has(key)) { byKey.set(key, { text, counts: {} }); order.push(key); }
+    cols.push({ idx, key, weight });
+  });
+
+  const data = rows.slice(1).filter(r => r.some(c => String(c || "").trim() !== ""));
+  data.forEach(r => cols.forEach(({ idx, key, weight }) => {
+    const n = canonName(r[idx], people);
+    if (!n) return;
+    const q = byKey.get(key);
+    q.counts[n] = (q.counts[n] || 0) + weight;
+  }));
+
+  const bank = {};
+  order.forEach(k => {
+    const q = byKey.get(k);
+    bank[k] = { text: q.text, entries: Object.entries(q.counts).map(([name, rawPts]) => ({ name, rawPts })) };
+  });
+  return { bank, responseCount: data.length, playerCount: people.size };
+}
+
+/* BOARD TALLY: one row per question, one column per player, cells are points. */
+function parseBoardTally(rows) {
+  const header = (rows[0] || []).map(h => String(h || "").trim());
+  const numIdx = header.findIndex(h => /^(prompt|round)\s*#?$|^#$/i.test(h));
+  const textIdx = header.findIndex(h => /superlative|question|prompt/i.test(h) && !/^(prompt|round)\s*#?$|^#$/i.test(h));
+  const nIdx = numIdx >= 0 ? numIdx : 0;
+  const tIdx = textIdx >= 0 ? textIdx : (nIdx === 0 ? 1 : 0);
+
+  const people = new Map(), cols = [];
+  header.forEach((h, idx) => {
+    if (idx === nIdx || idx === tIdx) return;
+    const low = h.toLowerCase();
+    if (!h || low.includes("total") || low === "sum") return;
+    const n = canonName(h, people);
+    if (n) cols.push({ idx, name: n });
+  });
+
+  const bank = {}; let maxTotal = 0;
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    const text = String(r[tIdx] || "").trim();
+    if (!text || text.toLowerCase().includes("total")) continue;
+    const entries = cols
+      .map(c => ({ name: c.name, rawPts: Number(String(r[c.idx] || "").replace(/,/g, "")) || 0 }))
+      .filter(e => e.rawPts > 0);
+    maxTotal = Math.max(maxTotal, entries.reduce((s, e) => s + e.rawPts, 0));
+    bank[norm(text)] = { text, entries };
+  }
+  return {
+    bank,
+    responseCount: Math.round(maxTotal / POINTS_PER_BALLOT),
+    playerCount: cols.length
+  };
+}
+
+// ===========================================================================
+// IMPORT
+// ===========================================================================
+async function importFromGoogleSheet() {
+  const sheetId = extractSheetId(document.getElementById("sheetUrlInput").value);
+  const tab = document.getElementById("sourceTabSelect").value;
+  if (!sheetId) { showImportStatus("Paste a valid Sheet URL (not a /d/e/ publish link) or Sheet ID.", true); return; }
+
+  showImportStatus(`Fetching "${tab}"...`);
+  try {
+    const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab)}`;
+    const res = await fetch(url);
+    if (!res.ok) { showImportStatus(`Fetch failed (HTTP ${res.status}). Share the sheet as "Anyone with the link can view."`, true); return; }
+    const text = await res.text();
+    if ((res.headers.get("content-type") || "").includes("text/html") || text.trimStart().startsWith("<")) {
+      showImportStatus('Google returned a login page instead of CSV. Share the sheet as "Anyone with the link can view."', true); return;
+    }
+    const rows = parseCsvRows(text);
+    if (!rows.length) { showImportStatus(`"${tab}" came back empty.`, true); return; }
+
+    const isTally = tab.toLowerCase().includes("tally") ||
+      (!rows[0].some(c => /pick\s*\d/i.test(c)) && rows[0].some(c => /superlative|question/i.test(c)));
+    const parsed = isTally ? parseBoardTally(rows) : parseFormResponses(rows);
+
+    const answered = Object.values(parsed.bank).filter(q => q.entries.some(e => e.rawPts > 0)).length;
+    if (!answered) {
+      showImportStatus(`Connected to "${tab}" cleanly, but nobody has voted yet. Staying on demo votes.`, false);
+      return;
     }
 
-    function init() {
-      if (SHEET_ID) document.getElementById("sheetUrlInput").value = SHEET_ID;
-      state.prompts = buildDemoPrompts();
-      state.roster = buildDemoRoster();
-      populatePromptDropdown();
-      populateGuessDropdown();
-      updateDemoToggleUI();
-      updateSubtitle();
-      renderBoard();
-    }
+    state.bank = parsed.bank;
+    state.source = "live";
+    state.sourceLabel = isTally
+      ? `BOARD TALLY (~${parsed.responseCount} ballots)`
+      : `${parsed.responseCount} ballot${parsed.responseCount === 1 ? "" : "s"}`;
+    state.roster = ROSTER.slice();
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', init);
-    } else {
-      init();
+    shuffleGame();
+    showImportStatus(`Loaded ${state.sourceLabel} across ${answered} questions. Shuffled a fresh ${state.rounds.length}-round game.`);
+  } catch (err) {
+    showImportStatus(`Could not fetch "${tab}" (${err && err.message ? err.message : "network/CORS error"}). Confirm the sheet is shared publicly.`, true);
+  }
+}
+
+function showImportStatus(msg, isErr) {
+  const box = document.getElementById("importStatus");
+  box.className = "import-status " + (isErr ? "status-err" : "status-ok");
+  box.textContent = msg;
+}
+function openImportModal() { document.getElementById("importModal").classList.remove("hidden"); }
+function closeImportModal() { document.getElementById("importModal").classList.add("hidden"); }
+
+// ===========================================================================
+// DEMO VOTES -- synthetic ballots so you can rehearse before anyone votes.
+// ===========================================================================
+function loadDemoVotes() {
+  let seed = 20261231;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+
+  const bank = {};
+  allSurveyQuestions().forEach(q => {
+    const pool = shuffled(ROSTER);
+    const take = 2 + Math.floor(rnd() * 7);                 // 2-8 names, so board sizes vary
+    let pts = 9 + Math.floor(rnd() * 3);
+    const entries = [];
+    for (let i = 0; i < take; i++) {
+      entries.push({ name: pool[i], rawPts: Math.max(1, pts) });
+      pts -= 1 + Math.floor(rnd() * 3);
+      if (pts < 1) break;
     }
-  </script>
+    bank[norm(q.text)] = { text: q.text, entries };
+  });
+
+  state.bank = bank;
+  state.source = "demo";
+  state.sourceLabel = "Demo Votes";
+  state.roster = ROSTER.slice();
+  shuffleGame();
+  showImportStatus("Loaded demo votes for all 29 questions. Shuffle away \u2014 none of this is real.", false);
+}
+
+// ===========================================================================
+// RENDERING
+// ===========================================================================
+function currentRound() { return state.rounds[state.currentRound] || null; }
+function displayPts(a) { return state.showVotes ? a.rawPts : a.scaledPts; }
+function ptsUnit() { return state.showVotes ? "PTS" : "%"; }
+
+function syncMultiplierToRound() {
+  const r = currentRound();
+  state.multiplier = r ? r.multiplier : 1;
+  const sel = document.getElementById("multiplierSelect");
+  if (sel) sel.value = String(state.multiplier);
+}
+
+function renderAll() {
+  populateRoundDropdown();
+  populateGuessDropdown();
+  renderBoard();
+  updateSubtitle();
+}
+
+function populateRoundDropdown() {
+  const sel = document.getElementById("promptSelect");
+  sel.innerHTML = state.rounds.map((r, i) =>
+    `<option value="${i}">#${i + 1} [${escapeHtml(r.tierLabel)}] ${escapeHtml(r.text)}</option>`
+  ).join("");
+  sel.value = String(state.currentRound);
+}
+
+function populateGuessDropdown() {
+  const sel = document.getElementById("guessSelect");
+  sel.innerHTML = `<option value="">&mdash; Select a guess &mdash;</option>` +
+    state.roster.map(n => `<option value="${escapeAttr(n)}">${escapeHtml(n)}</option>`).join("");
+}
+
+function updateSubtitle() {
+  const sub = document.getElementById("statusSubtitle");
+  const badge = document.getElementById("ballotCountBadge");
+  const n = state.rounds.length;
+  sub.textContent = `${state.sourceLabel} \u00b7 ${n} round${n === 1 ? "" : "s"} loaded`;
+  badge.textContent = state.sourceLabel;
+  document.getElementById("scoreModeLabel").textContent = state.showVotes ? "Votes" : "Scale 100";
+}
+
+function renderBoard() {
+  const r = currentRound();
+  const grid = document.getElementById("feudBoardGrid");
+  document.getElementById("promptSelect").value = String(state.currentRound);
+
+  if (!r) {
+    document.getElementById("promptLabel").textContent = "No rounds loaded";
+    document.getElementById("promptText").textContent = "Shuffle a game or choose questions";
+    grid.className = "board-grid single-col";
+    grid.innerHTML = `<div class="empty-msg">Press Shuffle Game to draw ${plannedRoundCount()} rounds.</div>`;
+    renderStrikes(); updatePotDisplay(); updateStealUI(); updateTeamUI();
+    return;
+  }
+
+  document.getElementById("promptLabel").innerHTML =
+    `<span class="tier-badge tier-${r.tierId}">${escapeHtml(r.tierLabel)} &middot; ${escapeHtml(r.multiplierLabel)}</span>` +
+    `Round ${state.currentRound + 1} of ${state.rounds.length}`;
+  document.getElementById("promptText").textContent = r.text;
+
+  const answers = r.answers || [];
+  grid.innerHTML = "";
+  if (!answers.length) {
+    grid.className = "board-grid single-col";
+    grid.innerHTML = `<div class="empty-msg">No votes recorded for this question yet.</div>`;
+    renderStrikes(); updatePotDisplay(); updateStealUI(); updateTeamUI();
+    return;
+  }
+
+  grid.className = answers.length === 1 ? "board-grid single-col" : "board-grid";
+  const half = Math.ceil(answers.length / 2);
+  const order = [];
+  for (let i = 0; i < half; i++) { order.push(i); if (i + half < answers.length) order.push(i + half); }
+
+  order.forEach(slot => {
+    const a = answers[slot];
+    const isRev = !!state.revealed[`${state.currentRound}|${slot}`];
+    const stage = document.createElement("div");
+    stage.className = "feud-tile-stage" + (isRev ? " revealed" : "");
+    stage.onclick = () => toggleReveal(slot);
+    stage.innerHTML = `
+      <div class="feud-tile-inner">
+        <div class="feud-face feud-face-front"><span class="feud-num-badge">${slot + 1}</span></div>
+        <div class="feud-face feud-face-back">
+          <span class="answer-name">${escapeHtml(a.name)}</span>
+          <div class="feud-pts-box"><span class="pts-num">${displayPts(a)}</span><span class="pts-unit">${ptsUnit()}</span></div>
+        </div>
+      </div>`;
+    grid.appendChild(stage);
+  });
+
+  renderStrikes(); updatePotDisplay(); updateStealUI(); updateTeamUI();
+}
+
+// ===========================================================================
+// GAMEPLAY
+// ===========================================================================
+function submitGuess() {
+  const sel = document.getElementById("guessSelect");
+  const guess = String(sel.value || "").trim();
+  if (!guess) return;
+  const r = currentRound();
+  if (!r) return;
+  sel.value = "";
+
+  const idx = (r.answers || []).findIndex(a => a.name.toLowerCase() === guess.toLowerCase());
+  if (idx >= 0) {
+    const key = `${state.currentRound}|${idx}`;
+    if (state.revealed[key]) { showGuessToast("Already on the board!", "info"); return; }
+    state.revealed[key] = true;
+    sfxDing();
+    renderBoard();
+    const pts = displayPts(r.answers[idx]) * state.multiplier;
+    showGuessToast(`${r.answers[idx].name} is #${idx + 1}! (+${pts})`, "correct");
+  } else {
+    showGuessToast(state.stealMode ? "Steal missed! Not on the board." : "Not on the board!", "wrong");
+    triggerStrike();
+  }
+}
+
+function showGuessToast(msg, tone) {
+  const box = document.getElementById("guessToast");
+  box.textContent = msg;
+  box.className = "guess-toast " + (tone === "correct" ? "toast-correct" : tone === "wrong" ? "toast-wrong" : "toast-info");
+  clearTimeout(guessToastTimer);
+  guessToastTimer = setTimeout(() => box.classList.add("hidden"), 2400);
+}
+function hideGuessToast() {
+  clearTimeout(guessToastTimer);
+  document.getElementById("guessToast").classList.add("hidden");
+}
+function showToastTop(msg) { showGuessToast(msg, "info"); }
+
+function toggleReveal(slot) {
+  const r = currentRound();
+  if (!r || !r.answers[slot]) return;
+  const key = `${state.currentRound}|${slot}`;
+  const will = !state.revealed[key];
+  state.revealed[key] = will;
+  if (will) sfxDing();
+  renderBoard();
+}
+
+function revealAllAnswers() {
+  const r = currentRound(); if (!r) return;
+  let played = false;
+  r.answers.forEach((_, i) => {
+    const key = `${state.currentRound}|${i}`;
+    if (!state.revealed[key]) { state.revealed[key] = true; played = true; }
+  });
+  if (played) sfxDing();
+  renderBoard();
+}
+
+function computeCurrentPot() {
+  const r = currentRound(); if (!r) return 0;
+  let sum = 0;
+  r.answers.forEach((a, i) => { if (state.revealed[`${state.currentRound}|${i}`]) sum += displayPts(a); });
+  return sum * state.multiplier;
+}
+function updatePotDisplay() {
+  document.getElementById("roundPotDisplay").textContent = computeCurrentPot();
+  document.getElementById("potModeLabel").textContent =
+    state.multiplier > 1 ? `Round Pot (${state.multiplier}\u00d7)` : "Round Pot";
+}
+function togglePointDisplay() { state.showVotes = !state.showVotes; renderBoard(); updateSubtitle(); }
+
+function setActiveTeam(i) { state.activeTeam = i; updateTeamUI(); }
+function updateTeamUI() {
+  [0, 1].forEach(i => {
+    document.getElementById(`teamCard${i}`).className = "team-card" + (state.activeTeam === i ? " active" : "");
+    document.getElementById(`teamTurnBadge${i}`).className = "active-badge" + (state.activeTeam === i ? "" : " hidden");
+    document.getElementById(`teamScore${i}`).textContent = state.teams[i].score;
+  });
+  updatePotDisplay();
+  scheduleSave();
+}
+function awardRoundToTeam(i) {
+  const pot = computeCurrentPot();
+  if (pot <= 0) return;
+  state.teams[i].score += pot;
+  state.stealMode = false;
+  sfxFanfare(); updateTeamUI(); updateStealUI();
+}
+function adjustTeamScore(i, d) {
+  state.teams[i].score = Math.max(0, state.teams[i].score + d);
+  updateTeamUI();
+}
+
+function toggleStealMode() {
+  state.stealMode = !state.stealMode;
+  if (state.stealMode) state.activeTeam = state.activeTeam === 0 ? 1 : 0;
+  updateTeamUI(); updateStealUI();
+}
+function updateStealUI() {
+  const banner = document.getElementById("stealBanner");
+  const btn = document.getElementById("stealBtn");
+  banner.classList.toggle("hidden", !state.stealMode);
+  if (state.stealMode) {
+    document.getElementById("stealTeamName").textContent = state.teams[state.activeTeam].name;
+    btn.className = "btn btn-steal-on";
+  } else btn.className = "btn btn-blue";
+}
+
+function renderStrikes() {
+  const boxes = [];
+  for (let n = 1; n <= MAX_STRIKES; n++) boxes.push(`<span class="strike-box${state.strikes >= n ? " on" : ""}">X</span>`);
+  document.getElementById("strikeIndicators").innerHTML = boxes.join("");
+}
+function triggerStrike() {
+  state.strikes = Math.min(MAX_STRIKES, state.strikes + 1);
+  renderStrikes();
+  sfxBuzzer();
+  const overlay = document.getElementById("strikeOverlay");
+  const box = document.getElementById("strikeOverlayBox");
+  box.innerHTML = Array(state.strikes).fill("&#10006;").join(" ");
+  overlay.classList.remove("hidden");
+  clearTimeout(strikeTimer);
+  strikeTimer = setTimeout(() => {
+    overlay.classList.add("hidden");
+    if (state.strikes >= MAX_STRIKES && !state.stealMode) {
+      state.stealMode = true;
+      state.activeTeam = state.activeTeam === 0 ? 1 : 0;
+      updateTeamUI(); updateStealUI();
+      showGuessToast(`${MAX_STRIKES} strikes \u2014 ${state.teams[state.activeTeam].name} can steal.`, "info");
+    }
+  }, 900);
+}
+function clearStrikes() { state.strikes = 0; renderStrikes(); }
+
+function selectRound(i) {
+  if (i < 0 || i >= state.rounds.length) return;
+  state.currentRound = i;
+  state.strikes = 0;
+  state.stealMode = false;
+  hideGuessToast();
+  syncMultiplierToRound();
+  renderBoard();
+}
+function changeRound(d) {
+  if (!state.rounds.length) return;
+  selectRound((state.currentRound + d + state.rounds.length) % state.rounds.length);
+}
+function resetCurrentRound() {
+  const r = currentRound(); if (!r) return;
+  r.answers.forEach((_, i) => { delete state.revealed[`${state.currentRound}|${i}`]; });
+  state.strikes = 0; state.stealMode = false;
+  hideGuessToast(); renderBoard();
+}
+function resetAllScores() {
+  state.teams[0].score = 0; state.teams[1].score = 0;
+  state.fm.answers = [[], []];
+  updateTeamUI();
+}
+
+function crownWinner() {
+  const [a, b] = state.teams;
+  document.getElementById("winnerText").textContent = a.score === b.score
+    ? `It's a Tie! (${a.score} pts)`
+    : (a.score > b.score ? `${a.name} (${a.score} pts)` : `${b.name} (${b.score} pts)`);
+  document.getElementById("winnerBanner").classList.remove("hidden");
+  sfxFanfare(); launchConfetti();
+}
+
+// ===========================================================================
+// FAST MONEY
+// ===========================================================================
+function fmRow(team, i) {
+  if (!state.fm.answers[team][i]) state.fm.answers[team][i] = { p1: "", p2: "" };
+  return state.fm.answers[team][i];
+}
+function fmPoints(question, name) {
+  if (!name) return 0;
+  const hit = entriesFor(question).find(e => e.name.toLowerCase() === name.toLowerCase());
+  return hit ? hit.rawPts : 0;
+}
+function fmTeamTotal(team) {
+  return FAST_MONEY.reduce((sum, q, i) => {
+    const row = fmRow(team, i);
+    const dupe = row.p2 && row.p1 && row.p2.toLowerCase() === row.p1.toLowerCase();
+    return sum + fmPoints(q, row.p1) + (dupe ? 0 : fmPoints(q, row.p2));
+  }, 0);
+}
+
+function openFastMoney() {
+  renderFastMoney();
+  document.getElementById("fastMoneyModal").classList.remove("hidden");
+}
+function closeFastMoney() { document.getElementById("fastMoneyModal").classList.add("hidden"); }
+function setFastMoneyTeam(t) { state.fm.team = t; renderFastMoney(); }
+function toggleFastMoneyHide() { state.fm.hideP1 = !state.fm.hideP1; renderFastMoney(); }
+function resetFastMoneyTeam() { state.fm.answers[state.fm.team] = []; renderFastMoney(); }
+
+function fmSetAnswer(player, i, value) {
+  fmRow(state.fm.team, i)[player] = value;
+  renderFastMoney();
+  if (value) sfxDing();
+}
+
+function renderFastMoney() {
+  const team = state.fm.team;
+  document.getElementById("fmTab0").className = "btn " + (team === 0 ? "btn-gold" : "btn-blue");
+  document.getElementById("fmTab1").className = "btn " + (team === 1 ? "btn-gold" : "btn-blue");
+  document.getElementById("fmTab0").textContent = state.teams[0].name;
+  document.getElementById("fmTab1").textContent = state.teams[1].name;
+  document.getElementById("fmHideBtn").innerHTML = state.fm.hideP1
+    ? "&#128065; Show Player 1" : "&#128065; Hide Player 1";
+
+  const opts = name => `<option value="">&mdash;</option>` + state.roster.map(n =>
+    `<option value="${escapeAttr(n)}"${n === name ? " selected" : ""}>${escapeHtml(n)}</option>`).join("");
+
+  let p1Total = 0, p2Total = 0;
+  const body = FAST_MONEY.map((q, i) => {
+    const row = fmRow(team, i);
+    const dupe = row.p1 && row.p2 && row.p1.toLowerCase() === row.p2.toLowerCase();
+    const a = fmPoints(q, row.p1), b = dupe ? 0 : fmPoints(q, row.p2);
+    p1Total += a; p2Total += b;
+    return `<tr>
+      <td class="fm-q">${escapeHtml(q)}</td>
+      <td><div class="fm-pick${state.fm.hideP1 ? " fm-hidden-cell" : ""}">
+        <select class="field-input" onchange="fmSetAnswer('p1', ${i}, this.value)">${opts(row.p1)}</select>
+        <span class="fm-pts">${a || ""}</span></div></td>
+      <td><div class="fm-pick">
+        <select class="field-input" onchange="fmSetAnswer('p2', ${i}, this.value)">${opts(row.p2)}</select>
+        <span class="fm-pts${dupe ? " fm-dupe" : ""}">${dupe ? "DUP" : (b || "")}</span></div></td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("fmBody").innerHTML = body + `
+    <tr class="fm-total-row">
+      <td class="fm-q">Team total</td>
+      <td><span class="fm-total">${p1Total}</span></td>
+      <td><span class="fm-total">${p2Total}</span></td>
+    </tr>`;
+
+  const t0 = fmTeamTotal(0), t1 = fmTeamTotal(1);
+  document.getElementById("fmSummary").innerHTML = [0, 1].map(t => {
+    const val = t === 0 ? t0 : t1;
+    const win = (t0 !== t1) && val === Math.max(t0, t1);
+    return `<div class="fm-sum-card${win ? " win" : ""}">
+      <div class="fm-sum-name">${escapeHtml(state.teams[t].name)}</div>
+      <div class="fm-sum-val">${val}</div></div>`;
+  }).join("");
+  scheduleSave();
+}
+
+function awardFastMoney() {
+  const t0 = fmTeamTotal(0), t1 = fmTeamTotal(1);
+  if (!t0 && !t1) { showFmStatus("Nothing to add yet \u2014 no Fast Money answers are in.", true); return; }
+  state.teams[0].score += t0;
+  state.teams[1].score += t1;
+  state.fm.answers = [[], []];
+  updateTeamUI(); renderFastMoney(); sfxFanfare();
+  showFmStatus(`Added ${t0} to ${state.teams[0].name} and ${t1} to ${state.teams[1].name}. Fast Money board cleared.`, false);
+}
+function showFmStatus(msg, isErr) {
+  const box = document.getElementById("fmStatus");
+  box.className = "import-status " + (isErr ? "status-err" : "status-ok");
+  box.textContent = msg;
+}
+
+// ===========================================================================
+// CONFETTI
+// ===========================================================================
+function launchConfetti() {
+  try {
+    const canvas = document.getElementById("confettiCanvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+    const colors = ["#fbbf24", "#fde047", "#60a5fa", "#f472b6", "#34d399"];
+    const pieces = Array.from({ length: 140 }, () => ({
+      x: Math.random() * canvas.width, y: -20 - Math.random() * canvas.height,
+      w: 6 + Math.random() * 8, h: 8 + Math.random() * 10,
+      c: colors[Math.floor(Math.random() * colors.length)],
+      vy: 2 + Math.random() * 3.5, vx: -1.2 + Math.random() * 2.4,
+      rot: Math.random() * Math.PI, vr: -0.1 + Math.random() * 0.2
+    }));
+    let frames = 0;
+    (function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+      });
+      if (++frames < 200) requestAnimationFrame(draw);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    })();
+  } catch (e) {}
+}
+
+// ===========================================================================
+// KEYBOARD + INIT
+// ===========================================================================
+document.addEventListener("keydown", e => {
+  const tag = document.activeElement && document.activeElement.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if (e.key >= "1" && e.key <= "6") toggleReveal(Number(e.key) - 1);
+  else if (e.key.toLowerCase() === "x") triggerStrike();
+  else if (e.key.toLowerCase() === "s") toggleStealMode();
+  else if (e.key === "ArrowRight") changeRound(1);
+  else if (e.key === "ArrowLeft") changeRound(-1);
+});
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+function escapeAttr(s) { return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;"); }
+
+// ===========================================================================
+// SAVE / RESTORE
+//   The whole game lives in localStorage, so a refresh, an accidental tab
+//   close or a laptop sleeping mid-round costs nothing. Bump SAVE_VERSION
+//   whenever the shape of `state` changes, so an old save is discarded
+//   instead of half-restored.
+// ===========================================================================
+const SAVE_KEY = "nye-feud-state";
+const SAVE_VERSION = 1;
+let saveTimer = null;
+
+const SAVED_FIELDS = ["source", "sourceLabel", "bank", "rounds", "currentRound",
+  "multiplier", "activeTeam", "stealMode", "strikes", "revealed", "teams",
+  "roster", "showVotes", "soundEnabled", "fm"];
+
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveState, 250);
+}
+
+function saveState() {
+  try {
+    const snap = { v: SAVE_VERSION, savedAt: Date.now() };
+    SAVED_FIELDS.forEach(k => { snap[k] = state[k]; });
+    localStorage.setItem(SAVE_KEY, JSON.stringify(snap));
+  } catch (e) { /* private mode or quota: play on without saving */ }
+}
+
+function loadState() {
+  let snap;
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    snap = JSON.parse(raw);
+  } catch (e) { return false; }
+
+  if (!snap || snap.v !== SAVE_VERSION || !Array.isArray(snap.rounds)) return false;
+  SAVED_FIELDS.forEach(k => { if (snap[k] !== undefined) state[k] = snap[k]; });
+
+  // Guard against a save written before a questions.js edit.
+  if (!state.rounds.length || !state.teams || state.teams.length !== 2) return false;
+  if (state.currentRound >= state.rounds.length) state.currentRound = 0;
+  return true;
+}
+
+function syncChromeToState() {
+  document.getElementById("teamName0").value = state.teams[0].name;
+  document.getElementById("teamName1").value = state.teams[1].name;
+  document.getElementById("soundIcon").innerHTML = state.soundEnabled ? "&#128266;" : "&#128263;";
+  const sel = document.getElementById("multiplierSelect");
+  if (sel) sel.value = String(state.multiplier);
+}
+
+function resetGame() {
+  const msg = "Reset the whole game?\n\n" +
+    "Scores, the drawn rounds, revealed tiles, strikes, Fast Money and any imported " +
+    "votes all go back to the start. This can't be undone.";
+  if (!confirm(msg)) return;
+
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  state.teams = [{ name: "Team Midnight", score: 0 }, { name: "Team Champagne", score: 0 }];
+  state.fm = { team: 0, hideP1: false, answers: [[], []] };
+  state.activeTeam = 0;
+  state.stealMode = false;
+  state.strikes = 0;
+  state.revealed = {};
+  state.showVotes = true;
+  state.roster = ROSTER.slice();
+  loadDemoVotes();
+  syncChromeToState();
+  updateTeamUI();
+  showToastTop("Game reset. Back to demo votes with a fresh shuffle.");
+}
+
+function init() {
+  if (SHEET_ID) document.getElementById("sheetUrlInput").value = SHEET_ID;
+
+  if (loadState()) {
+    syncChromeToState();
+    renderAll();
+    updateTeamUI();
+    showToastTop(`Picked up where you left off \u2014 round ${state.currentRound + 1} of ${state.rounds.length}. Reset Game starts over.`);
+  } else {
+    loadDemoVotes();
+    updateTeamUI();
+  }
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();
+</script>
 </body>
 </html>
