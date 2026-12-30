@@ -60,6 +60,19 @@
   .name:active{transform:scale(.96);}
   .name.picked{border-color:var(--gold);background:rgba(251,191,36,.2);color:var(--gold-soft);}
   .name.picked::after{content:" \2713";}
+  .name.self{opacity:.32;cursor:not-allowed;background:rgba(0,0,0,.3);
+             border-style:dashed;border-color:rgba(255,255,255,.18);}
+  .name.self::after{content:" (you)";font-weight:400;font-size:12px;}
+  .name.self:active{transform:none;}
+
+  .voter-select{width:100%;padding:14px 12px;border-radius:12px;font-size:16px;font-weight:700;
+                font-family:inherit;color:var(--ink);background:rgba(0,0,0,.45);
+                border:2px solid rgba(255,255,255,.22);}
+  .voter-select:focus{outline:none;border-color:var(--gold);}
+  .voter-tag{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;
+             font-size:12px;color:var(--muted);}
+  .voter-tag button{background:none;border:none;color:var(--gold-soft);cursor:pointer;
+                    font-family:inherit;font-size:12px;text-decoration:underline;padding:0;}
 
   .nav{display:flex;gap:10px;margin-top:18px;}
   button.btn{flex:1;padding:14px 12px;border-radius:12px;border:2px solid transparent;cursor:pointer;
@@ -102,17 +115,38 @@
 
   <header>
     <h1>&#127942; Superlative Ballot</h1>
-    <p class="sub">Name <strong>two different people</strong> for each question (yourself counts).
-       Your first name is worth <strong>2 points</strong>, your second is worth <strong>1</strong>.</p>
+    <p class="sub">Rank <strong>three different people</strong> for each question.
+       Your first choice is worth <strong>3 points</strong>, second <strong>2</strong>,
+       third <strong>1</strong>.</p>
     <div class="pills">
       <span class="pill pill-anon">&#128274; Anonymous</span>
-      <span class="pill pill-rule">You can pick yourself</span>
+      <span class="pill pill-rule">Don't pick yourself</span>
     </div>
   </header>
 
-  <div id="voteStage">
+  <div id="voterStage">
+    <div class="card">
+      <p class="tier">First Things First</p>
+      <h2 class="q">Who are you?</h2>
+      <p class="sub" style="margin:0 0 14px;">
+        This is only used to tick you off the list and to stop one person voting
+        twice. It is <strong>not</strong> stored next to your answers &mdash; the
+        ballot itself stays anonymous.
+      </p>
+      <select id="voterSelect" class="voter-select" onchange="chooseVoter(this.value)">
+        <option value="">&mdash; Choose your name &mdash;</option>
+      </select>
+      <div id="voterMsg" class="msg hidden"></div>
+    </div>
+  </div>
+
+  <div id="voteStage" class="hidden">
     <div class="bar"><span id="barFill"></span></div>
     <div class="bar-label"><span id="barText"></span><span id="barPct">0%</span></div>
+    <div class="voter-tag">
+      <span>Voting as <strong id="voterName"></strong></span>
+      <button type="button" onclick="changeVoter()">not you?</button>
+    </div>
 
     <div class="card">
       <p class="tier" id="tierLabel">&nbsp;</p>
@@ -185,8 +219,72 @@ const SLOT_LABELS = ["1st name", "2nd name", "3rd name"];
 const STORAGE_KEY = "nye-feud-ballot-sent";
 const TOKEN_KEY   = "nye-feud-voter-token";
 
+const VOTER_KEY = "nye-feud-voter-name";
+
 let current = 0;
+let voter = "";
 const picks = QUESTIONS.map(() => new Array(PICKS_PER_QUESTION).fill(null));
+
+/* ---------------------------------------------------------------------------
+   WHO IS VOTING
+   The name is used for two things only: ticking people off the list, and
+   stopping one person voting twice. It goes to the Ballot Log tab, never to
+   the row holding the picks, so the ballot itself stays anonymous.
+   --------------------------------------------------------------------------- */
+function buildVoterSelect() {
+  const sel = el("voterSelect");
+  sel.innerHTML = `<option value="">&mdash; Choose your name &mdash;</option>` +
+    ROSTER.map(n => `<option value="${escapeAttr(n)}">${escapeHtml(n)}</option>`).join("");
+}
+
+function showVoterMsg(text, ok) {
+  const box = el("voterMsg");
+  box.textContent = text;
+  box.className = "msg " + (ok ? "msg-ok" : "msg-err");
+  box.classList.remove("hidden");
+}
+
+async function chooseVoter(name) {
+  if (!name) return;
+  voter = name;
+  try { localStorage.setItem(VOTER_KEY, name); } catch (e) {}
+
+  // Ask the log whether this person has already voted, so a cleared browser
+  // or a second phone does not get them a second ballot.
+  if (SCRIPT_URL) {
+    showVoterMsg("Checking\u2026", true);
+    try {
+      const res = await fetch(scriptUrl("action=check&voter=" + encodeURIComponent(name)));
+      const out = await res.json();
+      if (out && out.ok && out.voted) {
+        showVoterMsg(`${name} has already voted. If that wasn't you, pick the right name.`, false);
+        return;
+      }
+    } catch (e) { /* offline: let them vote, the server still checks on submit */ }
+  }
+  el("voterMsg").classList.add("hidden");
+  startBallot();
+}
+
+function startBallot() {
+  el("voterStage").classList.add("hidden");
+  el("voteStage").classList.remove("hidden");
+  render();
+}
+
+function changeVoter() {
+  voter = "";
+  try { localStorage.removeItem(VOTER_KEY); } catch (e) {}
+  el("voteStage").classList.add("hidden");
+  el("reviewStage").classList.add("hidden");
+  el("voterStage").classList.remove("hidden");
+  el("voterSelect").value = "";
+  el("voterMsg").classList.add("hidden");
+}
+
+function scriptUrl(params) {
+  return SCRIPT_URL + (SCRIPT_URL.includes("?") ? "&" : "?") + params;
+}
 
 function el(id) { return document.getElementById(id); }
 function answeredCount() { return picks.filter(p => p.some(Boolean)).length; }
@@ -203,8 +301,11 @@ function renderSlots() {
 
 function renderNames() {
   el("names").innerHTML = ROSTER.map(name => {
+    const isSelf = name === voter;
     const at = picks[current].indexOf(name);
-    return `<button class="name${at >= 0 ? " picked" : ""}" onclick="tapName('${escapeAttr(name)}')">${escapeHtml(name)}</button>`;
+    const cls = "name" + (isSelf ? " self" : at >= 0 ? " picked" : "");
+    return `<button class="${cls}"${isSelf ? " disabled" : ""}
+      onclick="tapName('${escapeAttr(name)}')">${escapeHtml(name)}</button>`;
   }).join("");
 }
 
@@ -222,6 +323,7 @@ function render() {
   el("barFill").style.width = pct + "%";
   el("barPct").textContent = pct + "%";
   el("barText").textContent = `Question ${current + 1} of ${QUESTIONS.length}`;
+  el("voterName").textContent = voter || "\u2014";
 
   el("backBtn").disabled = current === 0;
   el("nextBtn").disabled = !picks[current].some(Boolean);
@@ -230,6 +332,7 @@ function render() {
 }
 
 function tapName(name) {
+  if (name === voter) return;                       // your own name is out
   const row = picks[current];
   const at = row.indexOf(name);
   if (at >= 0) row[at] = null;                      // tap again to remove
@@ -308,7 +411,8 @@ function buildPayload() {
     prompts: QUESTIONS.map(q => q.text),
     picks: picks.map(row => row.map(n => n || "")),
     weights: PICK_WEIGHTS,
-    token: voterToken()
+    token: voterToken(),
+    voter: voter
   };
 }
 
@@ -324,6 +428,7 @@ async function submitBallot() {
     showMsg("This ballot isn't connected yet \u2014 SCRIPT_URL is blank in questions.js. Tell the host.", false);
     return;
   }
+  if (!voter) { showMsg("Pick your name first so we know who has voted.", false); changeVoter(); return; }
   if (!answeredCount()) { showMsg("You haven't picked anyone yet.", false); return; }
   if (alreadyVoted() && !allowRevote()) { showLocked(); return; }
 
@@ -402,9 +507,10 @@ function showLocked() {
 }
 
 function showBallot() {
-  ["reviewStage", "doneStage", "failStage", "lockedStage"].forEach(id => el(id).classList.add("hidden"));
-  el("voteStage").classList.remove("hidden");
-  render();
+  ["reviewStage", "doneStage", "failStage", "lockedStage", "voteStage"]
+    .forEach(id => el(id).classList.add("hidden"));
+  buildVoterSelect();
+  if (voter) { startBallot(); } else { el("voterStage").classList.remove("hidden"); }
 }
 
 function clearLocalVote() {
@@ -418,14 +524,17 @@ function clearLocalVote() {
  * the lock in place rather than handing out a second ballot.
  */
 async function bootstrap() {
+  try { voter = localStorage.getItem(VOTER_KEY) || ""; } catch (e) { voter = ""; }
+  if (ROSTER.indexOf(voter) < 0) voter = "";          // roster changed since
+
   if (!alreadyVoted() || allowRevote()) { showBallot(); return; }
 
   showLocked();
   if (!SCRIPT_URL) return;
 
   try {
-    const url = SCRIPT_URL + (SCRIPT_URL.includes("?") ? "&" : "?") +
-      "action=check&token=" + encodeURIComponent(voterToken());
+    const url = scriptUrl("action=check&token=" + encodeURIComponent(voterToken()) +
+      (voter ? "&voter=" + encodeURIComponent(voter) : ""));
     const res = await fetch(url);
     const out = await res.json();
     if (out && out.ok && out.voted === false) {
