@@ -340,6 +340,21 @@ A name already revealed still counts as a hit; it is on the board, which is
 the only question a steal asks. Clear X's backs the whole thing out if the
 steal was triggered by mistake.
 
+## Tiles
+
+Tiles turn over rather than appearing. The flip was always in the stylesheet
+but never once played: `renderBoard` rebuilds the grid from scratch, so a
+tile revealed by a guess was *created* already wearing `.revealed` and the
+browser had no change to animate. A tile is now built face-down and turned
+over on the next frame, which is what gives the transition something to work
+from. Tiles already showing stay put, so a re-render never replays them.
+
+**Reveal the Rest** appears beside Next Round once the pot is settled, and
+only while something is still face-down, so it cannot give an answer away
+mid-round. It turns the unplayed answers over one at a time, a beat apart.
+Silent by design: a clip per tile, a quarter-second apart, is a mess, and
+nobody earned them.
+
 ## Sound
 
 `good-answer.mp3` plays on every right answer -- a correct guess, a tile

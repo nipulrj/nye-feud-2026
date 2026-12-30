@@ -1141,7 +1141,7 @@
         <div class="team-header">
           <input id="teamName0" class="team-name-input" type="text" value="Team Midnight"
             onclick="event.stopPropagation()"
-            onchange="state.teams[0].name = this.value.trim() || 'Team 1'; updateTeamUI();" />
+            oninput="renameTeam(0, this.value)" />
           <span id="teamTurnBadge0" class="active-badge">Active</span>
         </div>
         <div class="team-bottom">
@@ -1172,7 +1172,7 @@
         <div class="team-header">
           <input id="teamName1" class="team-name-input" type="text" value="Team Champagne"
             onclick="event.stopPropagation()"
-            onchange="state.teams[1].name = this.value.trim() || 'Team 2'; updateTeamUI();" />
+            oninput="renameTeam(1, this.value)" />
           <span id="teamTurnBadge1" class="active-badge hidden">Active</span>
         </div>
         <div class="team-bottom">
@@ -1255,6 +1255,7 @@
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
           <button class="btn btn-red" onclick="triggerStrike()">&#10006; Strike! (X)</button>
           <button class="btn btn-dark" onclick="clearStrikes()">Clear X's</button>
+          <button id="revealRestBtn" class="btn btn-blue hidden" onclick="revealRemaining()">&#128064; Reveal the Rest</button>
           <button class="btn btn-gold" onclick="changeRound(1)">Next Round &#9654;</button>
         </div>
       </div>
@@ -1415,6 +1416,7 @@ const state = {
      guess each side gets, `winner` the team that earned the board and is
      choosing play or pass. */
   faceOff: { active: false, who: null, tries: [], winner: null },
+  roundDone: false,          // pot awarded; the rest of the board can be shown
   strikes: 0,
   revealed: {},
   roster: ROSTER.slice(),
@@ -1828,9 +1830,15 @@ function renderBoard() {
 
   order.forEach(slot => {
     const a = answers[slot];
-    const isRev = !!state.revealed[`${state.currentRound}|${slot}`];
+    const key = `${state.currentRound}|${slot}`;
+    const isRev = !!state.revealed[key];
+    /* A tile already showing stays flipped with no animation; one revealed
+       since the last render is built face-down and turned over a frame later,
+       which is what gives the transition something to animate from. Without
+       this the tile is created already wearing .revealed and simply appears. */
+    const seen = shownFlips.has(key);
     const stage = document.createElement("div");
-    stage.className = "feud-tile-stage" + (isRev ? " revealed" : "");
+    stage.className = "feud-tile-stage" + (isRev && seen ? " revealed" : "");
     stage.onclick = () => toggleReveal(slot);
     stage.innerHTML = `
       <div class="feud-tile-inner">
@@ -1841,9 +1849,19 @@ function renderBoard() {
         </div>
       </div>`;
     grid.appendChild(stage);
+
+    if (isRev && !seen) {
+      shownFlips.add(key);
+      // Two frames: one for the browser to lay the tile out face-down, one to
+      // change the transform so it reads as a change and not a starting value.
+      requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add("revealed")));
+    } else if (!isRev) {
+      shownFlips.delete(key);          // hidden again, so it may flip afresh
+    }
   });
 
   renderStrikes(); updatePotDisplay(); updateStealUI(); updateTeamUI(); renderFaceOff();
+  updateRevealRestBtn();
 }
 
 // ===========================================================================
@@ -1917,6 +1935,50 @@ function submitGuess() {
 //   only start once somebody is playing the board. Which side buzzed in
 //   first is the host's call; the buzzer app decides that, not this page.
 // ===========================================================================
+/* Keys of tiles already turned over on screen. A re-render must not replay
+   their flip, but a tile hidden again must be allowed to flip afresh. */
+let shownFlips = new Set();
+
+/* A name shows on the team card, in the face-off panel and in the steal
+   banner. Typing in the card used to update only the card, and only on blur,
+   so the other two kept the old name until something else redrew them. */
+function renameTeam(i, value) {
+  state.teams[i].name = String(value).trim() || `Team ${i + 1}`;
+  updateTeamUI();
+  renderFaceOff();
+  updateStealUI();
+}
+
+/* Turns the unplayed answers over one at a time once the round is settled,
+   the way the host clears the board before the next question. Silent: three
+   clips firing a quarter-second apart is a mess, and nobody earned them. */
+function revealRemaining() {
+  const r = currentRound(); if (!r) return;
+  const hidden = r.answers
+    .map((_, i) => i)
+    .filter(i => !state.revealed[`${state.currentRound}|${i}`]);
+  if (!hidden.length) return;
+
+  document.getElementById("revealRestBtn").classList.add("hidden");
+  hidden.forEach((slot, n) => {
+    setTimeout(() => {
+      state.revealed[`${state.currentRound}|${slot}`] = true;
+      renderBoard();
+      if (n === hidden.length - 1) scheduleSave();
+    }, n * 280);
+  });
+}
+
+/* Offered only once the pot is settled and there is still something to show,
+   so it never tempts the host into giving an answer away mid-round. */
+function updateRevealRestBtn() {
+  const btn = document.getElementById("revealRestBtn");
+  if (!btn) return;
+  const r = currentRound();
+  const hidden = r ? r.answers.some((_, i) => !state.revealed[`${state.currentRound}|${i}`]) : false;
+  btn.classList.toggle("hidden", !(state.roundDone && hidden));
+}
+
 function freshFaceOff(active) {
   return { active: !!active, who: null, tries: [], winner: null };
 }
@@ -2030,12 +2092,14 @@ function resolveSteal(stealWon) {
   const team = stealWon ? state.activeTeam : (state.activeTeam === 0 ? 1 : 0);
   const pot = computeCurrentPot();
   if (pot > 0) state.teams[team].score += pot;
+  state.roundDone = true;
   state.stealMode = false;
   state.strikes = 0;
   state.activeTeam = team;
   renderStrikes();
   updateTeamUI();
   updateStealUI();
+  updateRevealRestBtn();      // the round is over, so offer the rest of the board
   scheduleSave();
   return { team: team, pot: pot };
 }
@@ -2103,8 +2167,9 @@ function awardRoundToTeam(i) {
   const pot = computeCurrentPot();
   if (pot <= 0) return;
   state.teams[i].score += pot;
+  state.roundDone = true;
   state.stealMode = false;
-  sfxFanfare(); updateTeamUI(); updateStealUI();
+  sfxFanfare(); updateTeamUI(); updateStealUI(); updateRevealRestBtn();
 }
 /* sign is +1 or -1; the amount comes from that team's input box. */
 function adjustTeamScore(i, sign) {
@@ -2194,6 +2259,7 @@ function selectRound(i) {
   state.strikes = 0;
   state.stealMode = false;
   hideGuessToast();
+  state.roundDone = false;
   startFaceOff();          // every round opens with the duel
   renderBoard();
 }
@@ -2205,7 +2271,8 @@ function resetCurrentRound() {
   const r = currentRound(); if (!r) return;
   r.answers.forEach((_, i) => { delete state.revealed[`${state.currentRound}|${i}`]; });
   state.strikes = 0; state.stealMode = false;
-  hideGuessToast(); startFaceOff(); renderBoard();
+  hideGuessToast(); state.roundDone = false;
+  startFaceOff(); renderBoard();
 }
 function resetAllScores() {
   state.teams[0].score = 0; state.teams[1].score = 0;
@@ -2388,7 +2455,7 @@ let saveTimer = null;
 
 const SAVED_FIELDS = ["source", "sourceLabel", "bank", "rounds", "currentRound",
   "activeTeam", "stealMode", "strikes", "revealed", "teams",
-  "roster", "showVotes", "soundEnabled", "fm", "usedQuestions", "faceOff"];
+  "roster", "showVotes", "soundEnabled", "fm", "usedQuestions", "faceOff", "roundDone"];
 
 function scheduleSave() {
   clearTimeout(saveTimer);
