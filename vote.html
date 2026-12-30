@@ -183,6 +183,7 @@
 const QUESTIONS = allSurveyQuestions();
 const SLOT_LABELS = ["1st name", "2nd name"];
 const STORAGE_KEY = "nye-feud-ballot-sent";
+const TOKEN_KEY   = "nye-feud-voter-token";
 
 let current = 0;
 const picks = QUESTIONS.map(() => new Array(PICKS_PER_QUESTION).fill(null));
@@ -284,11 +285,30 @@ function backToVoting() {
   render();
 }
 
+/* A random marker for THIS BROWSER. Not a phone ID and not a person: no such
+   thing is available to a web page. It lets the host count submissions and
+   lets this page tell whether its own ballot is still on the log. */
+function voterToken() {
+  try {
+    let t = localStorage.getItem(TOKEN_KEY);
+    if (!t) {
+      t = (crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : Math.random().toString(36).slice(2) + Date.now().toString(36);
+      localStorage.setItem(TOKEN_KEY, t);
+    }
+    return t;
+  } catch (e) {
+    return "nostorage-" + Date.now().toString(36);
+  }
+}
+
 function buildPayload() {
   return {
     prompts: QUESTIONS.map(q => q.text),
     picks: picks.map(row => row.map(n => n || "")),
-    weights: PICK_WEIGHTS
+    weights: PICK_WEIGHTS,
+    token: voterToken()
   };
 }
 
@@ -367,6 +387,7 @@ function alreadyVoted() {
 function allowRevote() {
   return new URLSearchParams(location.search).has("again");
 }
+
 function showLocked() {
   let when = "";
   try {
@@ -380,11 +401,43 @@ function showLocked() {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-if (alreadyVoted() && !allowRevote()) {
-  showLocked();
-} else {
+function showBallot() {
+  ["reviewStage", "doneStage", "failStage", "lockedStage"].forEach(id => el(id).classList.add("hidden"));
+  el("voteStage").classList.remove("hidden");
   render();
 }
+
+function clearLocalVote() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+}
+
+/**
+ * Lock first, then ask the server. Showing the locked screen immediately keeps
+ * the page instant; if the host has since cleared the ballot log this token is
+ * no longer on it, and the ballot reopens a moment later. Any failure leaves
+ * the lock in place rather than handing out a second ballot.
+ */
+async function bootstrap() {
+  if (!alreadyVoted() || allowRevote()) { showBallot(); return; }
+
+  showLocked();
+  if (!SCRIPT_URL) return;
+
+  try {
+    const url = SCRIPT_URL + (SCRIPT_URL.includes("?") ? "&" : "?") +
+      "action=check&token=" + encodeURIComponent(voterToken());
+    const res = await fetch(url);
+    const out = await res.json();
+    if (out && out.ok && out.voted === false) {
+      clearLocalVote();
+      showBallot();
+    }
+  } catch (e) {
+    /* offline or script unreachable: stay locked */
+  }
+}
+
+bootstrap();
 </script>
 </body>
 </html>
