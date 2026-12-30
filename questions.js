@@ -22,8 +22,10 @@ var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwT7y_sjIXOrTPu3rxcOkR
 /* SHA-256 of the password for index.html and results.html, lowercase hex.
    The ballot has no password -- everyone needs to reach it.
 
-   Default password: feud2026   <-- CHANGE THIS before you send the link.
-   To change it, hash your own phrase and paste the result here. PowerShell:
+   The password itself is not written down anywhere in this repo, which is
+   public. Only this hash is, and a hash cannot be read backwards.
+
+   To set a new one, hash your phrase and paste the result here. PowerShell:
 
      $p = "your phrase here"
      [BitConverter]::ToString([System.Security.Cryptography.SHA256]::Create().

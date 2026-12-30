@@ -247,8 +247,9 @@ re-deploy — the script stores names only, and the board applies the weights.
 `index.html` and `results.html` show nothing until a password is entered.
 `vote.html` has **no** password — everyone needs to reach the ballot.
 
-The default is `feud2026`. **Change it before you send the link.** Hash your
-own phrase and paste the result into `BOARD_PASS_SHA256` in `questions.js`:
+The password is **not written in this repo** — only its SHA-256 hash is, in
+`BOARD_PASS_SHA256` in `questions.js`, and a hash cannot be read backwards.
+To set a new one, hash your phrase and paste the result over it:
 
 ```powershell
 $p = "your phrase here"
