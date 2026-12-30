@@ -305,8 +305,17 @@ showing, so a message coming and going never shifts the tiles under the
 host's cursor. Its height is the steal banner's, and while that banner is up
 it has the band to itself; a toast would otherwise stack beneath it.
 
-Steal is entered by striking out and left with Clear X's or by changing
-round. There is no button for it.
+Steal is entered by striking out. There is no button for it.
+
+One answer settles it, and the board awards the pot itself: name someone on
+the board and the stealing team takes the whole pot, miss and it goes to the
+team that built it. Either way the round is over, the banner goes, the
+strikes reset, and the winning team becomes active. A miss is not a third
+strike -- there is nothing left to strike out of.
+
+A name already revealed still counts as a hit; it is on the board, which is
+the only question a steal asks. Clear X's backs the whole thing out if the
+steal was triggered by mistake.
 
 ## Sound
 

@@ -1796,6 +1796,25 @@ function submitGuess() {
   sel.value = "";
 
   const idx = (r.answers || []).findIndex(a => a.name.toLowerCase() === guess.toLowerCase());
+
+  /* A steal is one answer and it ends the round either way: on the board and
+     the stealing team takes the pot, off it and the team that built the pot
+     keeps it. No strike -- there is nothing left to strike out of. */
+  if (state.stealMode) {
+    if (idx >= 0) {
+      const key = `${state.currentRound}|${idx}`;
+      if (!state.revealed[key]) { state.revealed[key] = true; renderBoard(); }
+      sfxDing();
+      const won = resolveSteal(true);
+      showGuessToast(`Steal! ${state.teams[won.team].name} takes the pot (+${won.pot}).`, "correct");
+    } else {
+      sfxBuzzer();
+      const won = resolveSteal(false);
+      showGuessToast(`Steal missed! ${state.teams[won.team].name} takes the pot (+${won.pot}).`, "wrong");
+    }
+    return;
+  }
+
   if (idx >= 0) {
     const key = `${state.currentRound}|${idx}`;
     if (state.revealed[key]) { showGuessToast("Already on the board!", "info"); return; }
@@ -1805,9 +1824,27 @@ function submitGuess() {
     const pts = displayPts(r.answers[idx]);
     showGuessToast(`${r.answers[idx].name} is #${idx + 1}! (+${pts})`, "correct");
   } else {
-    showGuessToast(state.stealMode ? "Steal missed! Not on the board." : "Not on the board!", "wrong");
+    showGuessToast("Not on the board!", "wrong");
     triggerStrike();
   }
+}
+
+/* Hands the pot to one side and ends the steal. Does its own awarding rather
+   than calling awardRoundToTeam, which bails out on an empty pot before it
+   clears the steal -- that would strand the banner on a round where nothing
+   was ever revealed. */
+function resolveSteal(stealWon) {
+  const team = stealWon ? state.activeTeam : (state.activeTeam === 0 ? 1 : 0);
+  const pot = computeCurrentPot();
+  if (pot > 0) state.teams[team].score += pot;
+  state.stealMode = false;
+  state.strikes = 0;
+  state.activeTeam = team;
+  renderStrikes();
+  updateTeamUI();
+  updateStealUI();
+  scheduleSave();
+  return { team: team, pot: pot };
 }
 
 function showGuessToast(msg, tone) {
