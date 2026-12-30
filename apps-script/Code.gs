@@ -5,6 +5,10 @@
  * shaped exactly like a Google Form would write it, so the game board's
  * existing import parses it with no changes.
  *
+ * This script stores names only. The scoring weights (first pick 2, second
+ * pick 1) are applied by the board when it reads the sheet, so changing them
+ * is a questions.js edit and never needs a re-deploy here.
+ *
  * Nothing identifying is read or stored. Deployed with "Who has access:
  * Anyone", Apps Script hands us no user identity to record even by accident.
  *
@@ -51,8 +55,16 @@ function doPost(e) {
       return json({ ok: false, error: 'Ballot has no prompts.' });
     }
 
+    // How many names a voter gives per question. Taken from the ballot itself
+    // rather than hardcoded, so changing PICKS_PER_QUESTION in questions.js
+    // needs no edit here.
+    var picksPer = picks.reduce(function (m, row) {
+      return Math.max(m, Array.isArray(row) ? row.length : 0);
+    }, 0);
+    if (!picksPer) return json({ ok: false, error: 'Ballot has no picks.' });
+
     var sheet = getSheet_();
-    var header = ensureHeader_(sheet, prompts);
+    var header = ensureHeader_(sheet, prompts, picksPer);
 
     // Map this ballot's answers onto the header by column title, so a ballot
     // still lands correctly if prompts were reordered since the header was written.
@@ -60,11 +72,11 @@ function doPost(e) {
     row[0] = new Date();
 
     for (var i = 0; i < prompts.length; i++) {
-      var trio = Array.isArray(picks[i]) ? picks[i] : [];
-      for (var p = 0; p < 3; p++) {
+      var names = Array.isArray(picks[i]) ? picks[i] : [];
+      for (var p = 0; p < picksPer; p++) {
         var title = columnTitle_(i, prompts[i], p + 1);
         var at = header.indexOf(title);
-        if (at >= 0) row[at] = cleanName_(trio[p]);
+        if (at >= 0) row[at] = cleanName_(names[p]);
       }
     }
 
@@ -95,7 +107,7 @@ function getSheet_() {
  * An existing header is left alone so Google Form responses and ballots
  * from this script can share one tab.
  */
-function ensureHeader_(sheet, prompts) {
+function ensureHeader_(sheet, prompts, picksPer) {
   if (sheet.getLastRow() > 0) {
     return sheet.getRange(1, 1, 1, sheet.getLastColumn())
                 .getValues()[0]
@@ -104,7 +116,7 @@ function ensureHeader_(sheet, prompts) {
 
   var header = ['Timestamp'];
   for (var i = 0; i < prompts.length; i++) {
-    for (var p = 1; p <= 3; p++) header.push(columnTitle_(i, prompts[i], p));
+    for (var p = 1; p <= picksPer; p++) header.push(columnTitle_(i, prompts[i], p));
   }
 
   sheet.getRange(1, 1, 1, header.length).setValues([header]);
