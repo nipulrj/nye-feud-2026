@@ -244,7 +244,7 @@ function scrubBallots_(key) {
   if (!want) return json({ ok: false, error: 'No ADMIN_KEY is set on this script.' });
   if (String(key || '') !== want) return json({ ok: false, error: 'Wrong admin key.' });
 
-  var sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(TAB_NAME);
+  var sheet = sheetByName_(TAB_NAME);
   if (!sheet) return json({ ok: false, error: 'No "' + TAB_NAME + '" tab.' });
 
   var last = sheet.getLastRow(), wide = sheet.getLastColumn();
