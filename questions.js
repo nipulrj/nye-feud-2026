@@ -25,11 +25,14 @@ var ROSTER = [
 ];
 
 /* How many different people each voter names per question, and what each name
-   is worth. The first name counts double, so one question tops out at
-   10 voters x 3 points = 30. */
-var PICKS_PER_QUESTION = 2;
-var PICK_WEIGHTS = [2, 1];                                  // [first pick, second pick]
-var POINTS_PER_BALLOT = PICK_WEIGHTS.reduce(function (a, b) { return a + b; }, 0);  // 3
+   is worth. Ranked: first choice 3, second 2, third 1, so a ballot spends 6
+   points a question and 10 voters put at most 60 on one question.
+   Changing these needs no Apps Script re-deploy -- the script stores names
+   and the board applies the weights -- but changing PICKS_PER_QUESTION does
+   change the sheet's column count, so clear the tab first. */
+var PICKS_PER_QUESTION = 3;
+var PICK_WEIGHTS = [3, 2, 1];                                  // 1st, 2nd, 3rd
+var POINTS_PER_BALLOT = PICK_WEIGHTS.reduce(function (a, b) { return a + b; }, 0);  // 6
 
 /* The most answers the board will ever show. It shows fewer whenever fewer
    people were named: if a question only drew two names, only those two tiles
@@ -42,7 +45,7 @@ var BOARD_SIZE = 6;
 var MAX_STRIKES = 2;
 
 /* ---------------------------------------------------------------------------
-   THE MAIN GAME -- 32 questions in 4 tiers.
+   THE MAIN GAME -- 37 questions in 4 tiers.
    "play" is how many of that tier a shuffled game draws.
    Every round scores at face value; tiers set the order, not the points.
    2 + 3 + 3 + 2 = 10 rounds, so most of the bank sits out any given game.
@@ -77,7 +80,9 @@ var TIERS = [
       "Who is most likely to have a midlife crisis?",
       "Who is the most emotionally intelligent?",
       "Who would drop everything to help a friend?",
-      "Who would be the best hostage negotiator?"
+      "Who would be the best hostage negotiator?",
+      "Who would survive the longest in a zombie apocalypse?",
+      "Who would cry first on a reality show?"
     ]
   },
   {
@@ -91,7 +96,10 @@ var TIERS = [
       "Who goes viral for something they'd have to explain to their parents?",
       "Who would be the worst person to share a hotel room with?",
       "Who has the biggest ego?",
-      "Who is most likely to get exposed by their search history?"
+      "Who is most likely to get exposed by their search history?",
+      "Who would blow a lottery win in a week?",
+      "Who would talk their way into a VIP section?",
+      "Who would you trust to hold your phone unlocked?"
     ]
   },
   {
@@ -112,14 +120,14 @@ var TIERS = [
 ];
 
 /* ---------------------------------------------------------------------------
-   FAST MONEY -- played by both teams at the end.
+   FAST MONEY -- five questions drawn from the same tiers at the start of each
+   game, so the ending is different every time. The draw skips anything the
+   main 10 already took, so no question is ever asked twice in one night.
    --------------------------------------------------------------------------- */
-var FAST_MONEY = [
-  "Who would survive the longest in a zombie apocalypse?",
-  "Who would cry first on a reality show?",
-  "Who would blow a lottery win in a week?",
-  "Who would talk their way into a VIP section?",
-  "Who would you trust to hold your phone unlocked?"
+var FAST_MONEY_PLAN = [
+  { tierId: "heating", take: 2 },
+  { tierId: "spicy",   take: 2 },
+  { tierId: "nomercy", take: 1 }
 ];
 
 /* ---------------------------------------------------------------------------
@@ -157,14 +165,35 @@ function allMainQuestions() {
   return out;
 }
 
-/* Everything that needs to appear on the survey: all 24, then Fast Money. */
+/* Everything the survey has to ask. Fast Money now draws from the same tiers,
+   so every question on the ballot is one that could be played. */
 function allSurveyQuestions() {
-  var out = allMainQuestions();
-  FAST_MONEY.forEach(function (text) {
-    out.push({
-      text: text,
-      tierId: "fastmoney",
-      tierLabel: "Fast Money",
+  return allMainQuestions();
+}
+
+/* How many questions Fast Money asks (5). */
+function fastMoneyCount() {
+  return FAST_MONEY_PLAN.reduce(function (n, p) { return n + p.take; }, 0);
+}
+
+/* Draw Fast Money: 2 Heating Up, 2 Spicy, 1 No Mercy.
+   excludeTexts is usually the main game's 10, so the night never repeats a
+   question. isPlayable, when given, keeps unvoted questions out. */
+function drawFastMoney(excludeTexts, isPlayable) {
+  var taken = {};
+  (excludeTexts || []).forEach(function (t) { taken[t] = true; });
+
+  var out = [];
+  FAST_MONEY_PLAN.forEach(function (plan) {
+    var tier = TIERS.filter(function (t) { return t.id === plan.tierId; })[0];
+    if (!tier) return;
+    var pool = tier.questions.filter(function (q) {
+      if (taken[q]) return false;
+      return typeof isPlayable === "function" ? isPlayable(q) : true;
+    });
+    shuffled(pool).slice(0, plan.take).forEach(function (text) {
+      taken[text] = true;
+      out.push({ text: text, tierId: tier.id, tierLabel: tier.label });
     });
   });
   return out;

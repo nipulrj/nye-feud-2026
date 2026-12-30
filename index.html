@@ -1294,7 +1294,7 @@ const state = {
   roster: ROSTER.slice(),
   teams: [{ name: "Team Midnight", score: 0 }, { name: "Team Champagne", score: 0 }],
   picker: { selected: [] },
-  fm: { team: 0, hideP1: false, answers: [[], []] }   // answers[team][q] = {p1,p2}
+  fm: { team: 0, hideP1: false, questions: [], answers: [[], []] }   // answers[team][q] = {p1,p2}
 };
 
 let audioCtx = null, strikeTimer = null, guessToastTimer = null;
@@ -1353,6 +1353,17 @@ function attachBoards(rounds) {
   return rounds.map(r => ({ ...r, answers: boardFor(r.text) }));
 }
 
+/* Fast Money draws from the same tiers, so it has to skip whatever the main
+   rounds took: without this the night can ask the same question twice. */
+function drawFastMoneyForGame() {
+  const playable = q => state.source === "demo" || state.source === "test" ? true : hasVotes(q);
+  const used = (state.rounds || []).map(r => r.text);
+  let fm = drawFastMoney(used, playable);
+  if (fm.length < fastMoneyCount()) fm = drawFastMoney(used, null);
+  state.fm.questions = fm;
+  state.fm.answers = [[], []];
+}
+
 function shuffleGame() {
   const playable = q => state.source === "demo" ? true : hasVotes(q);
   let rounds = drawRandomGame(playable);
@@ -1368,6 +1379,7 @@ function shuffleGame() {
   state.revealed = {};
   state.strikes = 0;
   state.stealMode = false;
+  drawFastMoneyForGame();
   renderAll();
 }
 
@@ -1457,6 +1469,7 @@ function applyPicker() {
   state.currentRound = 0;
   state.revealed = {};
   state.strikes = 0;
+  drawFastMoneyForGame();
   renderAll();
   closePickerModal();
 }
@@ -1810,13 +1823,20 @@ function fmRow(team, i) {
   if (!state.fm.answers[team][i]) state.fm.answers[team][i] = { p1: "", p2: "" };
   return state.fm.answers[team][i];
 }
+/* The questions this game's Fast Money is using. Drawn with the main rounds;
+   drawn on demand if the modal is opened before a game has been set up. */
+function fmQuestions() {
+  if (!state.fm.questions || !state.fm.questions.length) drawFastMoneyForGame();
+  return state.fm.questions.map(q => q.text);
+}
+
 function fmPoints(question, name) {
   if (!name) return 0;
   const hit = entriesFor(question).find(e => e.name.toLowerCase() === name.toLowerCase());
   return hit ? hit.rawPts : 0;
 }
 function fmTeamTotal(team) {
-  return FAST_MONEY.reduce((sum, q, i) => {
+  return fmQuestions().reduce((sum, q, i) => {
     const row = fmRow(team, i);
     const dupe = row.p2 && row.p1 && row.p2.toLowerCase() === row.p1.toLowerCase();
     return sum + fmPoints(q, row.p1) + (dupe ? 0 : fmPoints(q, row.p2));
@@ -1851,7 +1871,7 @@ function renderFastMoney() {
     `<option value="${escapeAttr(n)}"${n === name ? " selected" : ""}>${escapeHtml(n)}</option>`).join("");
 
   let p1Total = 0, p2Total = 0;
-  const body = FAST_MONEY.map((q, i) => {
+  const body = fmQuestions().map((q, i) => {
     const row = fmRow(team, i);
     const dupe = row.p1 && row.p2 && row.p1.toLowerCase() === row.p2.toLowerCase();
     const a = fmPoints(q, row.p1), b = dupe ? 0 : fmPoints(q, row.p2);
@@ -2007,7 +2027,7 @@ function resetGame() {
 
   try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
   state.teams = [{ name: "Team Midnight", score: 0 }, { name: "Team Champagne", score: 0 }];
-  state.fm = { team: 0, hideP1: false, answers: [[], []] };
+  state.fm = { team: 0, hideP1: false, questions: [], answers: [[], []] };
   state.activeTeam = 0;
   state.stealMode = false;
   state.strikes = 0;

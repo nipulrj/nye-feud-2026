@@ -330,10 +330,10 @@ function render(parsed, tab) {
       <button class="btn btn-ghost" onclick="downloadCsv()">Download CSV</button>
     </div>`;
 
-  // Group by the tiers in questions.js, then anything the sheet had that the bank doesn't know about.
+  // Group by tier. Fast Money draws from these same tiers now, so every
+  // surveyed question belongs to one; anything else came from an older sheet.
   const groups = [];
   TIERS.forEach(t => groups.push({ label: t.label, questions: t.questions.slice() }));
-  groups.push({ label: "Fast Money", questions: FAST_MONEY.slice() });
 
   const known = new Set();
   groups.forEach(g => g.questions.forEach(q => known.add(norm(q))));
@@ -391,8 +391,7 @@ function render(parsed, tab) {
 function downloadCsv() {
   if (!lastParsed) return;
   const rows = [["Tier", "Question", "Rank", "Name", "Points", "On board"]];
-  const groups = TIERS.map(t => ({ label: t.label, questions: t.questions }))
-    .concat([{ label: "Fast Money", questions: FAST_MONEY }]);
+  const groups = TIERS.map(t => ({ label: t.label, questions: t.questions }));
 
   groups.forEach(g => g.questions.forEach(text => {
     const hit = lastParsed.bank[norm(text)];

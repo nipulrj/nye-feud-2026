@@ -5,7 +5,7 @@ Three files, no server:
 
 | File | Who opens it | What it does |
 |---|---|---|
-| `vote.html` | everyone, beforehand | Anonymous ballot. Two names per question. |
+| `vote.html` | everyone, beforehand | Anonymous ballot. Three ranked names per question. |
 | `index.html` | the host, on the night | The game board. Shuffles rounds, runs Fast Money. |
 | `results.html` | the host, **afterwards** | Full poll tally — the receipts. Spoilers. |
 | `questions.js` | you, once | Sheet ID, script URL, roster, questions, rules. **Edit this and nothing else.** |
@@ -18,14 +18,14 @@ so GitHub Pages is enough to host the whole thing.
 
 ## The game
 
-**32 questions in four tiers.** A shuffled game draws 10 of them, so most of
+**37 questions in four tiers.** A shuffled game draws 10 of them, so most of
 the bank sits out any given night:
 
 | Tier | Drawn from pool |
 |---|---|
 | Warm-up | 2 of 9 |
-| Heating Up | 3 of 8 |
-| Spicy | 3 of 7 |
+| Heating Up | 3 of 10 |
+| Spicy | 3 of 10 |
 | No Mercy | 2 of 8 |
 
 Every round scores at face value. The tiers set the running order, so the
@@ -33,7 +33,10 @@ game escalates from mild to savage, but a No Mercy answer is worth exactly
 what a Warm-up one is — the board stays readable and a late round can't
 swallow the whole game.
 
-Then **Fast Money**: five more questions, both teams.
+Then **Fast Money**: five questions, both teams, drawn fresh from the same
+tiers — 2 Heating Up, 2 Spicy, 1 No Mercy. The draw skips whatever the main
+ten already took, so no question comes up twice in a night, and the ending
+is different every game.
 
 **Press Shuffle Game** for a fresh draw, or **Choose Questions** to pick them
 by hand. The picker greys out anything nobody has voted on yet, and a shuffle
@@ -41,9 +44,14 @@ never lands on one.
 
 ### Survey and scoring
 
-Everyone names **two different people** per question. Voting for yourself is fine.
-First name is worth **2 points**, second is worth **1**, so with 10 voters a
-single question tops out at 30.
+Everyone ranks **three different people** per question. Voting for yourself is
+fine. First choice is worth **3 points**, second **2**, third **1** — so each
+ballot spends 6 points a question, and with 10 voters a single question tops
+out at 60.
+
+Three ranked picks spread the votes further than two did, which is what makes
+a six-tile board worth having: with only two picks most questions named four
+or five people, so the bottom tiles were often empty.
 
 The board shows **everyone who got at least one vote, up to 6**, so it sizes
 itself to the survey: six tiles when six people were named, two tiles when only
@@ -151,7 +159,7 @@ Both write the same columns to the same tab. Use either, or both at once.
 
 #### Route A — `vote.html` + Apps Script *(recommended)*
 
-A styled, mobile-first ballot: one question a screen, tap two names, review,
+A styled, mobile-first ballot: one question a screen, tap three names, review,
 submit.
 
 1. Sheet → **Extensions → Apps Script**.
