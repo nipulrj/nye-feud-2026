@@ -1551,6 +1551,7 @@ function shuffleGame() {
   state.revealed = {};
   state.strikes = 0;
   state.stealMode = false;
+  state.faceOff = freshFaceOff(true);
   drawFastMoneyForGame();
   renderAll();
 }
@@ -1594,6 +1595,7 @@ function loadSetupTest() {
   state.revealed = {};
   state.strikes = 0;
   state.stealMode = false;
+  state.faceOff = freshFaceOff(true);
   renderAll();
   showToastTop("Setup test loaded. Reveal all four tiles, take a strike, try the steal \u2014 if that all works, the board is fine.");
 }
@@ -1666,6 +1668,7 @@ function applyPicker() {
   state.currentRound = 0;
   state.revealed = {};
   state.strikes = 0;
+  state.faceOff = freshFaceOff(true);
   drawFastMoneyForGame();
   renderAll();
   closePickerModal();
@@ -1914,13 +1917,17 @@ function submitGuess() {
 //   only start once somebody is playing the board. Which side buzzed in
 //   first is the host's call; the buzzer app decides that, not this page.
 // ===========================================================================
+function freshFaceOff(active) {
+  return { active: !!active, who: null, tries: [], winner: null };
+}
+
 function startFaceOff() {
-  state.faceOff = { active: true, who: null, tries: [], winner: null };
+  state.faceOff = freshFaceOff(true);
   renderFaceOff();
 }
 
 function skipFaceOff() {
-  state.faceOff = { active: false, who: null, tries: [], winner: null };
+  state.faceOff = freshFaceOff(false);
   renderFaceOff();
   scheduleSave();
 }
@@ -1977,7 +1984,7 @@ function faceOffChoose(play) {
   if (f.winner === null) return;
   state.activeTeam = play ? f.winner : (f.winner === 0 ? 1 : 0);
   const name = state.teams[state.activeTeam].name;
-  state.faceOff = { active: false, who: null, tries: [], winner: null };
+  state.faceOff = freshFaceOff(false);
   state.strikes = 0;
   renderStrikes();
   updateTeamUI();
