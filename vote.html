@@ -96,7 +96,11 @@
               border-bottom:1px solid rgba(255,255,255,.08);font-size:13.5px;}
   .review-q{color:var(--muted);flex:1;line-height:1.35;}
   .review-a{text-align:right;font-weight:700;color:var(--gold-soft);white-space:nowrap;line-height:1.35;}
-  .review-a .n2{opacity:.7;font-weight:600;}
+  .review-a .rev-n{display:inline-block;}
+  .review-a .rev-n2{opacity:.78;font-weight:600;}
+  .review-a .rev-n3{opacity:.58;font-weight:600;}
+  .review-a .rev-pts{display:inline-block;min-width:16px;margin-left:7px;font-size:10px;
+                     font-weight:800;opacity:.65;}
   .review-a .skip-tag{opacity:.5;font-weight:600;font-style:italic;}
 
   .msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:13.5px;line-height:1.5;}
@@ -445,9 +449,16 @@ function showReview() {
       html += `<p class="rev-tier">${escapeHtml(q.tierLabel)}</p>`;
       lastTier = q.tierLabel;
     }
-    const [a, b] = picks[i];
-    const answer = a
-      ? `${escapeHtml(a)}${b ? `<br><span class="n2">${escapeHtml(b)}</span>` : ""}`
+    // Every pick they gave, not just the first two: this used to destructure
+    // two names and silently hid the third once the ballot went to three.
+    const given = picks[i]
+      .map((name, rank) => ({ name: name, rank: rank }))
+      .filter(x => x.name);
+    const answer = given.length
+      ? given.map(x =>
+          `<span class="rev-n rev-n${x.rank + 1}">${escapeHtml(x.name)}` +
+          `<span class="rev-pts">${PICK_WEIGHTS[x.rank]}</span></span>`
+        ).join("<br>")
       : `<span class="skip-tag">skipped</span>`;
     html += `<div class="review-row"><span class="review-q">${escapeHtml(q.text)}</span><span class="review-a">${answer}</span></div>`;
   });
