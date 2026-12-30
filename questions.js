@@ -45,7 +45,7 @@ var BOARD_SIZE = 6;
 var MAX_STRIKES = 2;
 
 /* ---------------------------------------------------------------------------
-   THE MAIN GAME -- 36 questions in 4 tiers.
+   THE MAIN GAME -- 35 questions in 4 tiers.
    "play" is how many of that tier a shuffled game draws.
    Every round scores at face value; tiers set the order, not the points.
    2 + 3 + 3 + 2 = 10 rounds, so most of the bank sits out any given game.
@@ -59,7 +59,6 @@ var TIERS = [
     questions: [
       "Who takes the longest to get ready?",
       "Who says they're not hungry, then eats everyone's fries?",
-      "Who sends voice memos long enough to be a podcast?",
       "Who is the parent of the group?",
       "Who laughs at their own joke before finishing it?",
       "Who is the smartest person in the group?",
