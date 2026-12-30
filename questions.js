@@ -5,6 +5,19 @@
    the roster or the questions.
    ========================================================================= */
 
+/* ---------------------------------------------------------------------------
+   CONNECTION SETTINGS -- the only two values you must fill in.
+   --------------------------------------------------------------------------- */
+
+/* Your Google Sheet ID: the long string in the sheet URL between /d/ and /edit.
+   Used by index.html (the board) and results.html (the evidence page).
+   The sheet must be shared "Anyone with the link can view". */
+var SHEET_ID = "";
+
+/* The Apps Script Web App URL that receives ballots, ending in /exec.
+   Used by vote.html. Leave blank if you are collecting votes with a Google Form. */
+var SCRIPT_URL = "";
+
 /* Everyone who can be voted for. */
 var ROSTER = [
   "Austin C", "Austin D", "Benson", "Grace", "Hank",
