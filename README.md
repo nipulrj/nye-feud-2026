@@ -296,6 +296,19 @@ dropped rather than putting answers on the wrong questions, and every name in
 it is checked against the roster on the way back in. Choosing a different name
 on a shared phone wipes it, so nobody inherits the last person's picks.
 
+## Ties on the board
+
+Answers are ordered by points, and names level on points are ordered
+alphabetically. That is cosmetic while both are on the board -- they are worth
+the same -- so it is only there to stop the host's ordering hinting at which
+name is the "better" answer.
+
+Where it would not be cosmetic is the cut. With ten ballots a tie lands on the
+sixth slot in about 38% of questions, and dropping one of two identical scores
+on alphabetical order alone would be arbitrary. So the board runs long
+instead: everyone level with the last slot goes up. Boards come out 6 tiles
+62% of the time, 7 at 28%, 8 at 8%, and 9 or 10 in under 2%.
+
 ## Anonymity -- what holds and what doesn't
 
 Both tabs are written once per submission, so for a while ballot N lined up

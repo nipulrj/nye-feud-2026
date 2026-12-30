@@ -10,16 +10,25 @@ const norm = t => String(t || "").trim().toLowerCase();
 
 // ===========================================================================
 // BOARD SELECTION
-//   Everyone who got at least one vote goes up, capped at BOARD_SIZE. The
+//   Everyone who got at least one vote goes up, capped at BOARD_SIZE -- but
+//   a tie on the last slot puts every tied name up rather than cutting one. The
 //   board therefore sizes itself to the survey: six names if six people were
 //   named, two tiles if only two were. Ties at the cut-off break
 //   alphabetically, so the same votes always draw the same board.
 // ===========================================================================
 function selectBoardAnswers(entries) {
-  return (entries || [])
+  const ranked = (entries || [])
     .filter(e => e && e.rawPts > 0)
-    .sort((a, b) => b.rawPts - a.rawPts || a.name.localeCompare(b.name))
-    .slice(0, BOARD_SIZE);
+    .sort((a, b) => b.rawPts - a.rawPts || a.name.localeCompare(b.name));
+  if (ranked.length <= BOARD_SIZE) return ranked;
+
+  /* Alphabetical order is fine for arranging answers that are all on the
+     board, but it should never be what drops someone off it. Where the last
+     slot is a tie, everyone level with it goes up and the board runs long. */
+  const edge = ranked[BOARD_SIZE - 1].rawPts;
+  let end = BOARD_SIZE;
+  while (end < ranked.length && ranked[end].rawPts === edge) end++;
+  return ranked.slice(0, end);
 }
 
 function withScaled(answers) {
