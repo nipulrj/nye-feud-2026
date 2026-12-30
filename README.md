@@ -296,6 +296,18 @@ dropped rather than putting answers on the wrong questions, and every name in
 it is checked against the roster on the way back in. Choosing a different name
 on a shared phone wipes it, so nobody inherits the last person's picks.
 
+## Messages
+
+Everything the board says -- a right or wrong guess, the steal banner, the
+notice when a game is restored -- appears in one band between the scores and
+the question card. The band holds a fixed height whether or not anything is
+showing, so a message coming and going never shifts the tiles under the
+host's cursor. Its height is the steal banner's, and while that banner is up
+it has the band to itself; a toast would otherwise stack beneath it.
+
+Steal is entered by striking out and left with Clear X's or by changing
+round. There is no button for it.
+
 ## Sound
 
 `good-answer.mp3` plays on every right answer -- a correct guess, a tile
