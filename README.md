@@ -311,10 +311,16 @@ Both teams answer the same five questions, so the pair waiting their turn
 must not read them off the laptop, and a score appearing beside a name tells
 the room the answer landed.
 
-**Hide Questions** covers all five; **Hide Scores** covers every point value,
-the team total and the summary cards with it. Click any single question or
-score to uncover just that one, and click it again to put it back. Uncover
-each question as you ask it.
+Both start **covered**, and a fresh draw re-seals them, so a host who never
+touches the buttons is still safe. Click any single question or score to
+uncover just that one, and click it again to put it back -- uncover each
+question as you ask it.
+
+**Show / Hide Questions** covers or shows all five; **Show / Hide Scores**
+covers every point value, the team total and the summary cards with it.
+Alongside them **Hide Player 1** blanks player 1's picks while you type
+player 2's. All three read the same way round: a monkey to cover, an eye to
+show.
 
 The two are independent, so you can show a question while its score stays
 hidden. Both are saved with the rest of the game.

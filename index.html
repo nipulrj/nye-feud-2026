@@ -1051,7 +1051,9 @@
     .picker-text{flex:1;font-size:13.5px;line-height:1.4;}
     .picker-tag{font-size:10.5px;color:#f87171;font-weight:700;text-transform:uppercase;letter-spacing:.07em;}
 
-    .fm-tabs{display:flex;gap:8px;margin-bottom:12px;}
+    /* Six buttons no longer fit one line on a laptop, and a row that scrolls
+       sideways hides the last of them. Wrapping keeps every one reachable. */
+    .fm-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
     .fm-grid{width:100%;border-collapse:collapse;font-size:13.5px;}
     .fm-grid th{font-family:var(--font-display,sans-serif);font-size:11px;letter-spacing:.12em;
       text-transform:uppercase;color:#fbbf24;padding:7px 6px;text-align:left;
@@ -1393,7 +1395,7 @@
         <div class="fm-tabs">
           <button id="fmTab0" class="btn btn-gold" onclick="setFastMoneyTeam(0)">Team 1</button>
           <button id="fmTab1" class="btn btn-blue" onclick="setFastMoneyTeam(1)">Team 2</button>
-          <button id="fmHideBtn" class="btn btn-dark" onclick="toggleFastMoneyHide()">&#128065; Hide Player 1</button>
+          <button id="fmHideBtn" class="btn btn-dark" onclick="toggleFastMoneyHide()">&#128584; Hide Player 1</button>
           <button id="fmHideQsBtn" class="btn btn-dark" onclick="toggleAllFmQuestions()">&#128584; Hide Questions</button>
           <button id="fmHidePtsBtn" class="btn btn-dark" onclick="toggleAllFmPts()">&#128584; Hide Scores</button>
           <button class="btn btn-dark" onclick="resetFastMoneyTeam()">Reset This Team</button>
@@ -1442,7 +1444,7 @@ const state = {
   roster: ROSTER.slice(),
   teams: [{ name: "TEAM MIDNIGHT", score: 0 }, { name: "TEAM CHAMPAGNE", score: 0 }],
   picker: { selected: [] },
-  fm: { team: 0, hideP1: false, questions: [], answers: [[], []], hiddenQs: [], hiddenPts: [] },
+  fm: { team: 0, hideP1: false, questions: [], answers: [[], []], hiddenQs: null, hiddenPts: null },
                              // answers[team][q] = {p1,p2}; hiddenQs holds covered question indexes
   usedQuestions: []        // everything played tonight, so Play Again can skip it
 };
@@ -1542,6 +1544,7 @@ function drawFastMoneyForGame() {
   if (fm.length < fastMoneyCount()) fm = drawFastMoney(thisGame, null, state.usedQuestions);
   state.fm.questions = fm;
   state.fm.answers = [[], []];
+  fmCoverAll();
 }
 
 /* Everything this game put in front of the room, so the next game can avoid
@@ -2397,7 +2400,7 @@ function setFastMoneyTeam(t) { state.fm.team = t; renderFastMoney(); }
    must not read them off the laptop. Cover them all, then uncover one at a
    time as it is asked. */
 function fmQsHidden() {
-  if (!Array.isArray(state.fm.hiddenQs)) state.fm.hiddenQs = [];
+  if (!Array.isArray(state.fm.hiddenQs)) fmCoverAll();
   return state.fm.hiddenQs;
 }
 
@@ -2405,16 +2408,29 @@ function fmQsHidden() {
    appearing next to a name tells the room it landed. Every value can be
    covered, the team total and the summary cards included. */
 function fmPtsHidden() {
-  if (!Array.isArray(state.fm.hiddenPts)) state.fm.hiddenPts = [];
+  if (!Array.isArray(state.fm.hiddenPts)) fmCoverAll();
   return state.fm.hiddenPts;
 }
 function fmPtsIsHidden(key) { return fmPtsHidden().indexOf(key) >= 0; }
 
-function fmAllPtsKeys() {
+function fmPtsKeysFor(n) {
   const keys = [];
-  fmQuestions().forEach((_, i) => { keys.push(i + ":p1"); keys.push(i + ":p2"); });
+  for (let i = 0; i < n; i++) { keys.push(i + ":p1"); keys.push(i + ":p2"); }
   keys.push("total");
   return keys;
+}
+function fmAllPtsKeys() { return fmPtsKeysFor(fmQuestions().length); }
+
+/* Covered is the resting state. The questions and the scores both give the
+   game away to the pair waiting their turn, and a host who forgets to press
+   the button has already lost them -- so the board starts sealed and is
+   opened a question at a time. Reads state.fm.questions rather than
+   fmQuestions() so it cannot recurse back into the draw. */
+function fmCoverAll() {
+  const n = (state.fm.questions || []).length;
+  state.fm.hiddenQs = [];
+  for (let i = 0; i < n; i++) state.fm.hiddenQs.push(i);
+  state.fm.hiddenPts = fmPtsKeysFor(n);
 }
 function fmAllPtsHidden() {
   const all = fmAllPtsKeys();
@@ -2470,7 +2486,7 @@ function renderFastMoney() {
   document.getElementById("fmTab0").textContent = state.teams[0].name;
   document.getElementById("fmTab1").textContent = state.teams[1].name;
   document.getElementById("fmHideBtn").innerHTML = state.fm.hideP1
-    ? "&#128065; Show Player 1" : "&#128065; Hide Player 1";
+    ? "&#128065; Show Player 1" : "&#128584; Hide Player 1";
   const allHidden = fmQuestions().length > 0 && fmQsHidden().length === fmQuestions().length;
   document.getElementById("fmHideQsBtn").innerHTML = allHidden
     ? "&#128065; Show Questions" : "&#128584; Hide Questions";
