@@ -318,6 +318,10 @@ reveals overlap rather than cutting each other off. If either file is
 missing the board falls back to its built-in tone rather than going silent.
 The speaker button mutes everything, clips included.
 
+Filling in Fast Money is silent. Those answers are typed in from the sheet a
+dropdown at a time, so a ding on each one is noise rather than feedback --
+only awarding the points makes a sound.
+
 Winning a round still uses the built-in fanfare; drop in a file and wire it
 to `sfxFanfare` the same way if you want one.
 

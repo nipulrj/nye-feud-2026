@@ -2027,10 +2027,11 @@ function setFastMoneyTeam(t) { state.fm.team = t; renderFastMoney(); }
 function toggleFastMoneyHide() { state.fm.hideP1 = !state.fm.hideP1; renderFastMoney(); }
 function resetFastMoneyTeam() { state.fm.answers[state.fm.team] = []; renderFastMoney(); }
 
+/* No sound here. Fast Money is filled in from the answer sheet a dropdown at
+   a time, so a ding on every selection is a stream of noise, not feedback. */
 function fmSetAnswer(player, i, value) {
   fmRow(state.fm.team, i)[player] = value;
   renderFastMoney();
-  if (value) sfxDing();
 }
 
 function renderFastMoney() {
