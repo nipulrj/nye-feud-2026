@@ -1,5 +1,5 @@
 /**
- * NYE Superlative Feud -- anonymous ballot receiver.
+ * NYE Superlative Feud -- anonymous ballot receiver + audit log.
  *
  * Takes a POST from vote.html and appends one row to "Form Responses 1",
  * shaped exactly like a Google Form would write it, so the game board's
@@ -9,51 +9,87 @@
  * pick 1) are applied by the board when it reads the sheet, so changing them
  * is a questions.js edit and never needs a re-deploy here.
  *
- * Nothing identifying is read or stored. Deployed with "Who has access:
- * Anyone", Apps Script hands us no user identity to record even by accident.
+ * It also writes one row per submission to "Ballot Log": a timestamp and a
+ * random voter token. The token identifies A BROWSER THAT HAS VOTED, not a
+ * person and not a phone -- there is no device ID available to a web page.
+ * Incognito, another browser or cleared site data all produce a new token.
+ * It is a courtesy check and a head count, not identity.
  *
  * SETUP
- *   1. Open your Google Sheet -> Extensions -> Apps Script.
- *   2. Replace Code.gs with this file. Save.
- *   3. Deploy -> New deployment -> type "Web app".
+ *   1. Sheet -> Extensions -> Apps Script. Replace Code.gs with this. Save.
+ *   2. Deploy -> New deployment -> Web app.
  *        Execute as:      Me
  *        Who has access:  Anyone                 <-- must be "Anyone"
- *   4. Copy the /exec URL into SCRIPT_URL at the top of vote.html.
- *   5. Re-deploy (Manage deployments -> edit -> Version: New) after any edit,
- *      otherwise the old code keeps serving.
+ *   3. Put the /exec URL in SCRIPT_URL in questions.js.
+ *   4. To allow clearing the log from results.html, set an admin key:
+ *        Project Settings -> Script properties -> Add
+ *        Property: ADMIN_KEY     Value: <any phrase you choose>
+ *      Leave it unset and the clear action is refused outright. The key lives
+ *      in Apps Script, never in the repo, so publishing the site cannot leak it.
+ *   5. Re-deploy after every edit (Manage deployments -> pencil -> New version).
  */
 
 var TAB_NAME = 'Form Responses 1';
+var LOG_TAB  = 'Ballot Log';
 
-/** Health check: open the /exec URL in a browser to confirm it is live. */
-function doGet() {
-  return json({ ok: true, service: 'nye-feud-ballot', tab: TAB_NAME });
-}
+// ---------------------------------------------------------------------------
+// GET: health check, head count, and the one-token lookup the ballot uses.
+// ---------------------------------------------------------------------------
+function doGet(e) {
+  var action = (e && e.parameter && e.parameter.action) || 'health';
 
-function doPost(e) {
-  var lock = LockService.getScriptLock();
-  try {
-    // Concurrent submissions would otherwise race on the same last row.
-    lock.waitLock(20000);
-  } catch (err) {
-    return json({ ok: false, error: 'Server busy, try again.' });
+  if (action === 'check') {
+    // vote.html asks "is my token still on the log?" so that clearing the log
+    // re-opens the ballot on a phone that already voted.
+    var token = (e.parameter.token || '').trim();
+    if (!token) return json({ ok: false, error: 'No token given.' });
+    return json({ ok: true, voted: logTokens_().indexOf(token) !== -1 });
   }
 
-  try {
-    if (!e || !e.postData || !e.postData.contents) {
-      return json({ ok: false, error: 'Empty request body.' });
-    }
+  if (action === 'log') {
+    var sheet = sheetByName_(LOG_TAB);
+    if (!sheet || sheet.getLastRow() < 2) return json({ ok: true, count: 0, entries: [] });
+    var values = sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getValues();
+    return json({
+      ok: true,
+      count: values.length,
+      entries: values.map(function (r) {
+        return { at: r[0] ? new Date(r[0]).toISOString() : '', token: String(r[1] || '') };
+      })
+    });
+  }
 
-    var body = JSON.parse(e.postData.contents);
+  return json({ ok: true, service: 'nye-feud-ballot', tab: TAB_NAME, log: LOG_TAB });
+}
+
+// ---------------------------------------------------------------------------
+// POST: a ballot, or an admin action.
+// ---------------------------------------------------------------------------
+function doPost(e) {
+  if (!e || !e.postData || !e.postData.contents) {
+    return json({ ok: false, error: 'Empty request body.' });
+  }
+
+  var body;
+  try { body = JSON.parse(e.postData.contents); }
+  catch (err) { return json({ ok: false, error: 'Body was not JSON.' }); }
+
+  if (body.action === 'clearLog') return clearLog_(body.key);
+  return recordBallot_(body);
+}
+
+function recordBallot_(body) {
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); }
+  catch (err) { return json({ ok: false, error: 'Server busy, try again.' }); }
+
+  try {
     var prompts = body.prompts;
     var picks = body.picks;
-
     if (!Array.isArray(prompts) || !Array.isArray(picks) || prompts.length !== picks.length) {
       return json({ ok: false, error: 'Malformed ballot.' });
     }
-    if (!prompts.length) {
-      return json({ ok: false, error: 'Ballot has no prompts.' });
-    }
+    if (!prompts.length) return json({ ok: false, error: 'Ballot has no prompts.' });
 
     // How many names a voter gives per question. Taken from the ballot itself
     // rather than hardcoded, so changing PICKS_PER_QUESTION in questions.js
@@ -81,7 +117,8 @@ function doPost(e) {
     }
 
     sheet.appendRow(row);
-    return json({ ok: true, recorded: prompts.length });
+    appendLog_(body.token);
+    return json({ ok: true, recorded: prompts.length, ballots: logTokens_().length });
 
   } catch (err) {
     return json({ ok: false, error: String(err && err.message ? err.message : err) });
@@ -90,16 +127,71 @@ function doPost(e) {
   }
 }
 
+/**
+ * Wipes the ballot log so locked-out phones can vote again.
+ * Deliberately does NOT touch "Form Responses 1": ballots already cast stay
+ * counted, so anyone who votes again after a clear is counted twice.
+ */
+function clearLog_(key) {
+  var expected = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
+  if (!expected) {
+    return json({ ok: false, error: 'No ADMIN_KEY is set in Script properties, so clearing is disabled.' });
+  }
+  if (String(key || '') !== expected) {
+    return json({ ok: false, error: 'Wrong admin key.' });
+  }
+
+  var sheet = sheetByName_(LOG_TAB);
+  var cleared = 0;
+  if (sheet && sheet.getLastRow() > 1) {
+    cleared = sheet.getLastRow() - 1;
+    sheet.deleteRows(2, cleared);
+  }
+  return json({ ok: true, cleared: cleared });
+}
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
 /** The exact header the board's parser expects: "<n>. <prompt> [Pick <k>]". */
 function columnTitle_(index, prompt, pickNum) {
   return (index + 1) + '. ' + String(prompt).trim() + ' [Pick ' + pickNum + ']';
 }
 
+function sheetByName_(name) {
+  return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
+}
+
 function getSheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName(TAB_NAME);
-  if (!sheet) sheet = ss.insertSheet(TAB_NAME);
+  return ss.getSheetByName(TAB_NAME) || ss.insertSheet(TAB_NAME);
+}
+
+function logSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(LOG_TAB);
+  if (!sheet) {
+    sheet = ss.insertSheet(LOG_TAB);
+    sheet.getRange(1, 1, 1, 2).setValues([['Submitted at', 'Voter token']]);
+    sheet.getRange(1, 1, 1, 2).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+  }
   return sheet;
+}
+
+function appendLog_(token) {
+  var clean = String(token || '').trim().slice(0, 64) || 'no-token';
+  logSheet_().appendRow([new Date(), clean]);
+}
+
+function logTokens_() {
+  var sheet = sheetByName_(LOG_TAB);
+  if (!sheet || sheet.getLastRow() < 2) return [];
+  return sheet.getRange(2, 2, sheet.getLastRow() - 1, 1)
+              .getValues()
+              .map(function (r) { return String(r[0] || '').trim(); })
+              .filter(function (t) { return t; });
 }
 
 /**
