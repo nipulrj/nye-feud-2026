@@ -305,6 +305,20 @@ showing, so a message coming and going never shifts the tiles under the
 host's cursor. Its height is the steal banner's, and while that banner is up
 it has the band to itself; a toast would otherwise stack beneath it.
 
+## Covering Fast Money
+
+Both teams answer the same five questions, so the pair waiting their turn
+must not read them off the laptop, and a score appearing beside a name tells
+the room the answer landed.
+
+**Hide Questions** covers all five; **Hide Scores** covers every point value,
+the team total and the summary cards with it. Click any single question or
+score to uncover just that one, and click it again to put it back. Uncover
+each question as you ask it.
+
+The two are independent, so you can show a question while its score stays
+hidden. Both are saved with the rest of the game.
+
 ## Team names
 
 Names are stored uppercase, not merely styled that way. The team card used

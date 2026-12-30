@@ -1066,6 +1066,13 @@
     .fm-total-row td{border-top:2px solid rgba(251,191,36,.5);border-bottom:none;
       padding-top:10px;font-weight:800;}
     .fm-total{font-family:var(--font-display,sans-serif);font-size:22px;color:#fde047;}
+    .fm-q-click{cursor:pointer;user-select:none;}
+    .fm-q-click:hover{color:#fde047;}
+    .fm-q-covered{font-style:italic;color:#6b7aa8;letter-spacing:.04em;
+                  background:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 6px,
+                             transparent 6px 12px);border-radius:7px;}
+    .fm-pts-click{cursor:pointer;}
+    .fm-pts-covered{color:#5b688f !important;letter-spacing:.14em;background:none !important;}
     .fm-summary{display:flex;gap:10px;margin-top:14px;}
     .fm-sum-card{flex:1;padding:11px;border-radius:12px;text-align:center;
       background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.14);}
@@ -1387,6 +1394,8 @@
           <button id="fmTab0" class="btn btn-gold" onclick="setFastMoneyTeam(0)">Team 1</button>
           <button id="fmTab1" class="btn btn-blue" onclick="setFastMoneyTeam(1)">Team 2</button>
           <button id="fmHideBtn" class="btn btn-dark" onclick="toggleFastMoneyHide()">&#128065; Hide Player 1</button>
+          <button id="fmHideQsBtn" class="btn btn-dark" onclick="toggleAllFmQuestions()">&#128584; Hide Questions</button>
+          <button id="fmHidePtsBtn" class="btn btn-dark" onclick="toggleAllFmPts()">&#128584; Hide Scores</button>
           <button class="btn btn-dark" onclick="resetFastMoneyTeam()">Reset This Team</button>
         </div>
 
@@ -1433,7 +1442,8 @@ const state = {
   roster: ROSTER.slice(),
   teams: [{ name: "TEAM MIDNIGHT", score: 0 }, { name: "TEAM CHAMPAGNE", score: 0 }],
   picker: { selected: [] },
-  fm: { team: 0, hideP1: false, questions: [], answers: [[], []] },  // answers[team][q] = {p1,p2}
+  fm: { team: 0, hideP1: false, questions: [], answers: [[], []], hiddenQs: [], hiddenPts: [] },
+                             // answers[team][q] = {p1,p2}; hiddenQs holds covered question indexes
   usedQuestions: []        // everything played tonight, so Play Again can skip it
 };
 
@@ -2383,6 +2393,66 @@ function openFastMoney() {
 }
 function closeFastMoney() { document.getElementById("fastMoneyModal").classList.add("hidden"); }
 function setFastMoneyTeam(t) { state.fm.team = t; renderFastMoney(); }
+/* Both teams answer the same five questions, so the pair waiting their turn
+   must not read them off the laptop. Cover them all, then uncover one at a
+   time as it is asked. */
+function fmQsHidden() {
+  if (!Array.isArray(state.fm.hiddenQs)) state.fm.hiddenQs = [];
+  return state.fm.hiddenQs;
+}
+
+/* Scores give the answer away as surely as the question does: a number
+   appearing next to a name tells the room it landed. Every value can be
+   covered, the team total and the summary cards included. */
+function fmPtsHidden() {
+  if (!Array.isArray(state.fm.hiddenPts)) state.fm.hiddenPts = [];
+  return state.fm.hiddenPts;
+}
+function fmPtsIsHidden(key) { return fmPtsHidden().indexOf(key) >= 0; }
+
+function fmAllPtsKeys() {
+  const keys = [];
+  fmQuestions().forEach((_, i) => { keys.push(i + ":p1"); keys.push(i + ":p2"); });
+  keys.push("total");
+  return keys;
+}
+function fmAllPtsHidden() {
+  const all = fmAllPtsKeys();
+  return all.length > 0 && all.every(k => fmPtsIsHidden(k));
+}
+
+function fmPtsCell(key, cls, text) {
+  const cov = fmPtsIsHidden(key);
+  return `<span class="fm-pts fm-pts-click${cls}${cov ? " fm-pts-covered" : ""}"
+    onclick="toggleFmPts('${key}')"
+    title="${cov ? "Click to show" : "Click to cover"}">${cov ? "&middot;&middot;" : text}</span>`;
+}
+
+function toggleAllFmPts() {
+  state.fm.hiddenPts = fmAllPtsHidden() ? [] : fmAllPtsKeys();
+  renderFastMoney();
+}
+
+function toggleFmPts(key) {
+  const h = fmPtsHidden();
+  const at = h.indexOf(key);
+  if (at >= 0) h.splice(at, 1); else h.push(key);
+  renderFastMoney();
+}
+
+function toggleAllFmQuestions() {
+  const n = fmQuestions().length;
+  state.fm.hiddenQs = fmQsHidden().length === n ? [] : fmQuestions().map((_, i) => i);
+  renderFastMoney();
+}
+
+function toggleFmQuestion(i) {
+  const h = fmQsHidden();
+  const at = h.indexOf(i);
+  if (at >= 0) h.splice(at, 1); else h.push(i);
+  renderFastMoney();
+}
+
 function toggleFastMoneyHide() { state.fm.hideP1 = !state.fm.hideP1; renderFastMoney(); }
 function resetFastMoneyTeam() { state.fm.answers[state.fm.team] = []; renderFastMoney(); }
 
@@ -2401,6 +2471,11 @@ function renderFastMoney() {
   document.getElementById("fmTab1").textContent = state.teams[1].name;
   document.getElementById("fmHideBtn").innerHTML = state.fm.hideP1
     ? "&#128065; Show Player 1" : "&#128065; Hide Player 1";
+  const allHidden = fmQuestions().length > 0 && fmQsHidden().length === fmQuestions().length;
+  document.getElementById("fmHideQsBtn").innerHTML = allHidden
+    ? "&#128065; Show Questions" : "&#128584; Hide Questions";
+  document.getElementById("fmHidePtsBtn").innerHTML = fmAllPtsHidden()
+    ? "&#128065; Show Scores" : "&#128584; Hide Scores";
 
   const opts = name => `<option value="">&mdash;</option>` + state.roster.map(n =>
     `<option value="${escapeAttr(n)}"${n === name ? " selected" : ""}>${escapeHtml(n)}</option>`).join("");
@@ -2408,34 +2483,39 @@ function renderFastMoney() {
   let p1Total = 0, p2Total = 0;
   const body = fmQuestions().map((q, i) => {
     const row = fmRow(team, i);
+    const hidden = fmQsHidden().indexOf(i) >= 0;
     const dupe = row.p1 && row.p2 && row.p1.toLowerCase() === row.p2.toLowerCase();
     const a = fmPoints(q, row.p1), b = dupe ? 0 : fmPoints(q, row.p2);
     p1Total += a; p2Total += b;
     return `<tr>
-      <td class="fm-q">${escapeHtml(q)}</td>
+      <td class="fm-q fm-q-click${hidden ? " fm-q-covered" : ""}" onclick="toggleFmQuestion(${i})"
+          title="${hidden ? "Click to show this question" : "Click to cover this question"}">${
+        hidden ? `Question ${i + 1} &mdash; hidden` : escapeHtml(q)}</td>
       <td><div class="fm-pick${state.fm.hideP1 ? " fm-hidden-cell" : ""}">
         <select class="field-input" onchange="fmSetAnswer('p1', ${i}, this.value)">${opts(row.p1)}</select>
-        <span class="fm-pts">${a || ""}</span></div></td>
+        ${fmPtsCell(i + ":p1", "", a || "")}</div></td>
       <td><div class="fm-pick">
         <select class="field-input" onchange="fmSetAnswer('p2', ${i}, this.value)">${opts(row.p2)}</select>
-        <span class="fm-pts${dupe ? " fm-dupe" : ""}">${dupe ? "DUP" : (b || "")}</span></div></td>
+        ${fmPtsCell(i + ":p2", dupe ? " fm-dupe" : "", dupe ? "DUP" : (b || ""))}</div></td>
     </tr>`;
   }).join("");
 
   document.getElementById("fmBody").innerHTML = body + `
     <tr class="fm-total-row">
       <td class="fm-q">Team total</td>
-      <td><span class="fm-total">${p1Total}</span></td>
-      <td><span class="fm-total">${p2Total}</span></td>
+      <td>${fmPtsCell("total", " fm-total", p1Total)}</td>
+      <td>${fmPtsCell("total", " fm-total", p2Total)}</td>
     </tr>`;
 
   const t0 = fmTeamTotal(0), t1 = fmTeamTotal(1);
   document.getElementById("fmSummary").innerHTML = [0, 1].map(t => {
     const val = t === 0 ? t0 : t1;
     const win = (t0 !== t1) && val === Math.max(t0, t1);
-    return `<div class="fm-sum-card${win ? " win" : ""}">
+    const cov = fmPtsIsHidden("total");
+    return `<div class="fm-sum-card${win && !cov ? " win" : ""}" onclick="toggleFmPts('total')"
+         style="cursor:pointer" title="${cov ? "Click to show" : "Click to cover"}">
       <div class="fm-sum-name">${escapeHtml(state.teams[t].name)}</div>
-      <div class="fm-sum-val">${val}</div></div>`;
+      <div class="fm-sum-val${cov ? " fm-pts-covered" : ""}">${cov ? "&middot;&middot;" : val}</div></div>`;
   }).join("");
   scheduleSave();
 }
