@@ -749,9 +749,16 @@
     }
 
     /* STRIKE OVERLAY */
+    /* Sits over the band between the rule under the controls and the strike
+       row, not the whole viewport, so the X lands in the question area
+       rather than wherever the window happens to centre. triggerStrike()
+       measures that band and sets top/height. */
     .strike-overlay {
       position: fixed;
-      inset: 0;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 100%;
       z-index: 100;
       display: flex;
       align-items: center;
@@ -777,15 +784,11 @@
     /* The X is an image with its own frame and transparent ground, so it
        needs no box of its own -- just a size, a glow and the pop. */
     .strike-x {
-      width: 150px;
-      height: 150px;
+      width: var(--strike-size, 150px);
+      height: var(--strike-size, 150px);
       object-fit: contain;
-      filter: drop-shadow(0 0 30px rgba(255, 46, 76, 0.8));
+      filter: drop-shadow(0 0 40px rgba(255, 46, 76, 0.85));
       animation: strikePop 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @media (max-width: 720px) {
-      .strike-x { width: 104px; height: 104px; }
     }
 
     /* WINNER BANNER */
@@ -1869,6 +1872,27 @@ function updateStealUI() {
   } else btn.className = "btn btn-blue";
 }
 
+/* Fit the X to the question area: as tall as that band allows, bar a margin,
+   and never so wide that two of them run off the sides. */
+function sizeStrikeOverlay(overlay) {
+  const controls = document.querySelector(".board-controls");
+  const strikes = document.getElementById("strikeIndicators");
+  if (!controls || !strikes) return;
+
+  const top = controls.getBoundingClientRect().bottom;
+  const bottom = strikes.getBoundingClientRect().top;
+  const band = bottom - top;
+  if (band < 80) return;                       // board scrolled out of view
+
+  overlay.style.top = top + "px";
+  overlay.style.height = band + "px";
+
+  const n = Math.max(1, state.strikes);
+  const widthEach = (overlay.clientWidth * 0.92 - 16 * (n - 1)) / n;
+  const size = Math.max(90, Math.min(band * 0.86, widthEach));
+  overlay.style.setProperty("--strike-size", Math.round(size) + "px");
+}
+
 function renderStrikes() {
   const boxes = [];
   for (let n = 1; n <= MAX_STRIKES; n++) boxes.push(`<span class="strike-box${state.strikes >= n ? " on" : ""}">X</span>`);
@@ -1884,7 +1908,10 @@ function triggerStrike() {
   // below never applied and the strike showed as small white glyphs.
   box.innerHTML = Array(state.strikes)
     .fill('<img src="strike-x.png" alt="Strike" class="strike-x">').join("");
+  // Unhide first: a display:none overlay measures 0 wide, which used to
+  // clamp the X down to its minimum size.
   overlay.classList.remove("hidden");
+  sizeStrikeOverlay(overlay);
   clearTimeout(strikeTimer);
   strikeTimer = setTimeout(() => {
     overlay.classList.add("hidden");
