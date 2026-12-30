@@ -491,6 +491,15 @@
     }
 
     /* GUESS BAR */
+    .btn:disabled,
+    .btn[disabled] {
+      opacity: 0.38;
+      cursor: not-allowed;
+      filter: grayscale(0.55);
+    }
+    .btn:disabled:hover,
+    .btn[disabled]:hover { transform: none; }
+
     /* FACE-OFF */
     .faceoff {
       max-width: 620px;
@@ -1215,7 +1224,7 @@
 
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
           <span id="ballotCountBadge" class="pill">&nbsp;</span>
-          <button class="btn btn-blue" onclick="revealAllAnswers()">Reveal All</button>
+          <button id="revealAllBtn" class="btn btn-blue" onclick="revealAllAnswers()" disabled>Reveal All</button>
           <button class="btn btn-dark" onclick="resetCurrentRound()">Reset Round</button>
         </div>
       </div>
@@ -1255,7 +1264,6 @@
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
           <button class="btn btn-red" onclick="triggerStrike()">&#10006; Strike! (X)</button>
           <button class="btn btn-dark" onclick="clearStrikes()">Clear X's</button>
-          <button id="revealRestBtn" class="btn btn-blue hidden" onclick="revealRemaining()">&#128064; Reveal the Rest</button>
           <button class="btn btn-gold" onclick="changeRound(1)">Next Round &#9654;</button>
         </div>
       </div>
@@ -1457,6 +1465,8 @@ function tone(freqs, type, dur, gain) {
    does not wait on a download. Each play uses a clone, so three quick reveals
    overlap instead of cutting each other off, and anything that goes wrong
    falls back to the synth tone rather than leaving the board silent. */
+const REVEAL_GAP_MS = 2000;      // between tiles when the board is shown at the end
+
 const SFX_FILES = { good: "good-answer.mp3", wrong: "wrong-answer.mp3" };
 const sfxClips = {};
 Object.keys(SFX_FILES).forEach(k => {
@@ -1861,7 +1871,7 @@ function renderBoard() {
   });
 
   renderStrikes(); updatePotDisplay(); updateStealUI(); updateTeamUI(); renderFaceOff();
-  updateRevealRestBtn();
+  updateRevealAllBtn();
 }
 
 // ===========================================================================
@@ -1949,34 +1959,19 @@ function renameTeam(i, value) {
   updateStealUI();
 }
 
-/* Turns the unplayed answers over one at a time once the round is settled,
-   the way the host clears the board before the next question. Silent: three
-   clips firing a quarter-second apart is a mess, and nobody earned them. */
-function revealRemaining() {
-  const r = currentRound(); if (!r) return;
-  const hidden = r.answers
-    .map((_, i) => i)
-    .filter(i => !state.revealed[`${state.currentRound}|${i}`]);
-  if (!hidden.length) return;
-
-  document.getElementById("revealRestBtn").classList.add("hidden");
-  hidden.forEach((slot, n) => {
-    setTimeout(() => {
-      state.revealed[`${state.currentRound}|${slot}`] = true;
-      renderBoard();
-      if (n === hidden.length - 1) scheduleSave();
-    }, n * 280);
-  });
-}
-
-/* Offered only once the pot is settled and there is still something to show,
-   so it never tempts the host into giving an answer away mid-round. */
-function updateRevealRestBtn() {
-  const btn = document.getElementById("revealRestBtn");
+/* Reveal All is locked until the pot is settled. It is one click from giving
+   the whole board away, and it sits beside Demo Votes and Reset Round where
+   the host's hand already is. */
+function updateRevealAllBtn() {
+  const btn = document.getElementById("revealAllBtn");
   if (!btn) return;
   const r = currentRound();
   const hidden = r ? r.answers.some((_, i) => !state.revealed[`${state.currentRound}|${i}`]) : false;
-  btn.classList.toggle("hidden", !(state.roundDone && hidden));
+  const allow = state.roundDone && hidden && !revealRunning;
+  btn.disabled = !allow;
+  btn.title = allow
+    ? "Turn the unplayed answers over, lowest first"
+    : (revealRunning ? "Revealing\u2026" : "Unlocks once the pot is awarded");
 }
 
 function freshFaceOff(active) {
@@ -2099,7 +2094,7 @@ function resolveSteal(stealWon) {
   renderStrikes();
   updateTeamUI();
   updateStealUI();
-  updateRevealRestBtn();      // the round is over, so offer the rest of the board
+  updateRevealAllBtn();      // the round is over, so offer the rest of the board
   scheduleSave();
   return { team: team, pot: pot };
 }
@@ -2131,15 +2126,46 @@ function toggleReveal(slot) {
   renderBoard();
 }
 
+/* Turns the unplayed answers over from the bottom up, two seconds apart, so
+   the round finishes on the best answer nobody got rather than dumping the
+   board at once. Each tile dings as it lands, the way the show does -- two
+   seconds is wide enough that they ring one at a time, not over each other. */
+let revealRunning = false;
+let revealTimers = [];
+
 function revealAllAnswers() {
   const r = currentRound(); if (!r) return;
-  let played = false;
-  r.answers.forEach((_, i) => {
-    const key = `${state.currentRound}|${i}`;
-    if (!state.revealed[key]) { state.revealed[key] = true; played = true; }
+  if (revealRunning) return;
+
+  const hidden = r.answers
+    .map((_, i) => i)
+    .filter(i => !state.revealed[`${state.currentRound}|${i}`])
+    .reverse();                       // lowest-scoring first, building upward
+  if (!hidden.length) return;
+
+  revealRunning = true;
+  updateRevealAllBtn();
+  hidden.forEach((slot, n) => {
+    revealTimers.push(setTimeout(() => {
+      state.revealed[`${state.currentRound}|${slot}`] = true;
+      renderBoard();
+      sfxDing();
+      if (n === hidden.length - 1) {
+        revealRunning = false;
+        revealTimers = [];
+        updateRevealAllBtn();
+        scheduleSave();
+      }
+    }, n * REVEAL_GAP_MS));
   });
-  if (played) sfxDing();
-  renderBoard();
+}
+
+/* Leaving the round part-way through a reveal must not keep firing timers at
+   a board that has moved on. */
+function stopReveal() {
+  revealTimers.forEach(clearTimeout);
+  revealTimers = [];
+  revealRunning = false;
 }
 
 function computeCurrentPot() {
@@ -2169,7 +2195,7 @@ function awardRoundToTeam(i) {
   state.teams[i].score += pot;
   state.roundDone = true;
   state.stealMode = false;
-  sfxFanfare(); updateTeamUI(); updateStealUI(); updateRevealRestBtn();
+  sfxFanfare(); updateTeamUI(); updateStealUI(); updateRevealAllBtn();
 }
 /* sign is +1 or -1; the amount comes from that team's input box. */
 function adjustTeamScore(i, sign) {
@@ -2258,6 +2284,7 @@ function selectRound(i) {
   state.currentRound = i;
   state.strikes = 0;
   state.stealMode = false;
+  stopReveal();
   hideGuessToast();
   state.roundDone = false;
   startFaceOff();          // every round opens with the duel
@@ -2271,6 +2298,7 @@ function resetCurrentRound() {
   const r = currentRound(); if (!r) return;
   r.answers.forEach((_, i) => { delete state.revealed[`${state.currentRound}|${i}`]; });
   state.strikes = 0; state.stealMode = false;
+  stopReveal();
   hideGuessToast(); state.roundDone = false;
   startFaceOff(); renderBoard();
 }

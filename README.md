@@ -349,11 +349,16 @@ browser had no change to animate. A tile is now built face-down and turned
 over on the next frame, which is what gives the transition something to work
 from. Tiles already showing stay put, so a re-render never replays them.
 
-**Reveal the Rest** appears beside Next Round once the pot is settled, and
-only while something is still face-down, so it cannot give an answer away
-mid-round. It turns the unplayed answers over one at a time, a beat apart.
-Silent by design: a clip per tile, a quarter-second apart, is a mess, and
-nobody earned them.
+**Reveal All** is greyed out until the pot is awarded. It is one click from
+giving the whole board away and it sits where the host's hand already is, so
+it stays locked through the round and through a steal, and locks again the
+moment the next round starts.
+
+Once it is live, it turns the unplayed answers over from the bottom up, two
+seconds apart, so the round finishes on the best answer nobody got instead
+of dumping the board at once. Each tile dings as it lands. It disables
+itself while it runs, and leaving the round part-way through cancels the
+rest rather than firing tiles at a board that has moved on.
 
 ## Sound
 
