@@ -18,13 +18,13 @@ so GitHub Pages is enough to host the whole thing.
 
 ## The game
 
-**37 questions in four tiers.** A shuffled game draws 10 of them, so most of
+**36 questions in four tiers.** A shuffled game draws 10 of them, so most of
 the bank sits out any given night:
 
 | Tier | Drawn from pool |
 |---|---|
 | Warm-up | 2 of 9 |
-| Heating Up | 3 of 10 |
+| Heating Up | 3 of 9 |
 | Spicy | 3 of 10 |
 | No Mercy | 2 of 8 |
 

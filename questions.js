@@ -45,7 +45,7 @@ var BOARD_SIZE = 6;
 var MAX_STRIKES = 2;
 
 /* ---------------------------------------------------------------------------
-   THE MAIN GAME -- 37 questions in 4 tiers.
+   THE MAIN GAME -- 36 questions in 4 tiers.
    "play" is how many of that tier a shuffled game draws.
    Every round scores at face value; tiers set the order, not the points.
    2 + 3 + 3 + 2 = 10 rounds, so most of the bank sits out any given game.
@@ -81,7 +81,6 @@ var TIERS = [
       "Who is the most emotionally intelligent?",
       "Who would drop everything to help a friend?",
       "Who would be the best hostage negotiator?",
-      "Who would survive the longest in a zombie apocalypse?",
       "Who would cry first on a reality show?"
     ]
   },

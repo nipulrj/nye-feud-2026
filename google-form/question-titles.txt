@@ -27,7 +27,7 @@ the board keys off the trailing [Pick n]. Give every question the same
 
 Then: Responses -> Link to Sheets. The tab must end up named: Form Responses 1
 
------ 111 QUESTION TITLES -----
+----- 108 QUESTION TITLES -----
 
 ### WARM-UP ###
 
@@ -101,89 +101,85 @@ Then: Responses -> Link to Sheets. The tab must end up named: Form Responses 1
 17. Who would be the best hostage negotiator? [Pick 2]
 17. Who would be the best hostage negotiator? [Pick 3]
 
-18. Who would survive the longest in a zombie apocalypse? [Pick 1]
-18. Who would survive the longest in a zombie apocalypse? [Pick 2]
-18. Who would survive the longest in a zombie apocalypse? [Pick 3]
-
-19. Who would cry first on a reality show? [Pick 1]
-19. Who would cry first on a reality show? [Pick 2]
-19. Who would cry first on a reality show? [Pick 3]
+18. Who would cry first on a reality show? [Pick 1]
+18. Who would cry first on a reality show? [Pick 2]
+18. Who would cry first on a reality show? [Pick 3]
 
 ### SPICY ###
 
-20. Who would start a pyramid scheme and call it "a community"? [Pick 1]
-20. Who would start a pyramid scheme and call it "a community"? [Pick 2]
-20. Who would start a pyramid scheme and call it "a community"? [Pick 3]
+19. Who would start a pyramid scheme and call it "a community"? [Pick 1]
+19. Who would start a pyramid scheme and call it "a community"? [Pick 2]
+19. Who would start a pyramid scheme and call it "a community"? [Pick 3]
 
-21. Who do you think would win at Survivor? [Pick 1]
-21. Who do you think would win at Survivor? [Pick 2]
-21. Who do you think would win at Survivor? [Pick 3]
+20. Who do you think would win at Survivor? [Pick 1]
+20. Who do you think would win at Survivor? [Pick 2]
+20. Who do you think would win at Survivor? [Pick 3]
 
-22. Who would win a seat in Congress and have a scandal by lunch? [Pick 1]
-22. Who would win a seat in Congress and have a scandal by lunch? [Pick 2]
-22. Who would win a seat in Congress and have a scandal by lunch? [Pick 3]
+21. Who would win a seat in Congress and have a scandal by lunch? [Pick 1]
+21. Who would win a seat in Congress and have a scandal by lunch? [Pick 2]
+21. Who would win a seat in Congress and have a scandal by lunch? [Pick 3]
 
-23. Who goes viral for something they'd have to explain to their parents? [Pick 1]
-23. Who goes viral for something they'd have to explain to their parents? [Pick 2]
-23. Who goes viral for something they'd have to explain to their parents? [Pick 3]
+22. Who goes viral for something they'd have to explain to their parents? [Pick 1]
+22. Who goes viral for something they'd have to explain to their parents? [Pick 2]
+22. Who goes viral for something they'd have to explain to their parents? [Pick 3]
 
-24. Who would be the worst person to share a hotel room with? [Pick 1]
-24. Who would be the worst person to share a hotel room with? [Pick 2]
-24. Who would be the worst person to share a hotel room with? [Pick 3]
+23. Who would be the worst person to share a hotel room with? [Pick 1]
+23. Who would be the worst person to share a hotel room with? [Pick 2]
+23. Who would be the worst person to share a hotel room with? [Pick 3]
 
-25. Who has the biggest ego? [Pick 1]
-25. Who has the biggest ego? [Pick 2]
-25. Who has the biggest ego? [Pick 3]
+24. Who has the biggest ego? [Pick 1]
+24. Who has the biggest ego? [Pick 2]
+24. Who has the biggest ego? [Pick 3]
 
-26. Who is most likely to get exposed by their search history? [Pick 1]
-26. Who is most likely to get exposed by their search history? [Pick 2]
-26. Who is most likely to get exposed by their search history? [Pick 3]
+25. Who is most likely to get exposed by their search history? [Pick 1]
+25. Who is most likely to get exposed by their search history? [Pick 2]
+25. Who is most likely to get exposed by their search history? [Pick 3]
 
-27. Who would blow a lottery win in a week? [Pick 1]
-27. Who would blow a lottery win in a week? [Pick 2]
-27. Who would blow a lottery win in a week? [Pick 3]
+26. Who would blow a lottery win in a week? [Pick 1]
+26. Who would blow a lottery win in a week? [Pick 2]
+26. Who would blow a lottery win in a week? [Pick 3]
 
-28. Who would talk their way into a VIP section? [Pick 1]
-28. Who would talk their way into a VIP section? [Pick 2]
-28. Who would talk their way into a VIP section? [Pick 3]
+27. Who would talk their way into a VIP section? [Pick 1]
+27. Who would talk their way into a VIP section? [Pick 2]
+27. Who would talk their way into a VIP section? [Pick 3]
 
-29. Who would you trust to hold your phone unlocked? [Pick 1]
-29. Who would you trust to hold your phone unlocked? [Pick 2]
-29. Who would you trust to hold your phone unlocked? [Pick 3]
+28. Who would you trust to hold your phone unlocked? [Pick 1]
+28. Who would you trust to hold your phone unlocked? [Pick 2]
+28. Who would you trust to hold your phone unlocked? [Pick 3]
 
 ### NO MERCY ###
 
-30. Who would accidentally text the screenshot to the person it's about? [Pick 1]
-30. Who would accidentally text the screenshot to the person it's about? [Pick 2]
-30. Who would accidentally text the screenshot to the person it's about? [Pick 3]
+29. Who would accidentally text the screenshot to the person it's about? [Pick 1]
+29. Who would accidentally text the screenshot to the person it's about? [Pick 2]
+29. Who would accidentally text the screenshot to the person it's about? [Pick 3]
 
-31. Who is most likely to get thrown out of somewhere and still say "I'd do it again"? [Pick 1]
-31. Who is most likely to get thrown out of somewhere and still say "I'd do it again"? [Pick 2]
-31. Who is most likely to get thrown out of somewhere and still say "I'd do it again"? [Pick 3]
+30. Who is most likely to get thrown out of somewhere and still say "I'd do it again"? [Pick 1]
+30. Who is most likely to get thrown out of somewhere and still say "I'd do it again"? [Pick 2]
+30. Who is most likely to get thrown out of somewhere and still say "I'd do it again"? [Pick 3]
 
-32. Who would accidentally join a cult because the snacks were good? [Pick 1]
-32. Who would accidentally join a cult because the snacks were good? [Pick 2]
-32. Who would accidentally join a cult because the snacks were good? [Pick 3]
+31. Who would accidentally join a cult because the snacks were good? [Pick 1]
+31. Who would accidentally join a cult because the snacks were good? [Pick 2]
+31. Who would accidentally join a cult because the snacks were good? [Pick 3]
 
-33. Who would fall in love on day one of a dating show? [Pick 1]
-33. Who would fall in love on day one of a dating show? [Pick 2]
-33. Who would fall in love on day one of a dating show? [Pick 3]
+32. Who would fall in love on day one of a dating show? [Pick 1]
+32. Who would fall in love on day one of a dating show? [Pick 2]
+32. Who would fall in love on day one of a dating show? [Pick 3]
 
-34. Who says "one drink" and is later found making best friends in a bathroom line? [Pick 1]
-34. Who says "one drink" and is later found making best friends in a bathroom line? [Pick 2]
-34. Who says "one drink" and is later found making best friends in a bathroom line? [Pick 3]
+33. Who says "one drink" and is later found making best friends in a bathroom line? [Pick 1]
+33. Who says "one drink" and is later found making best friends in a bathroom line? [Pick 2]
+33. Who says "one drink" and is later found making best friends in a bathroom line? [Pick 3]
 
-35. Who would be the first to sell out the group for $1 million? [Pick 1]
-35. Who would be the first to sell out the group for $1 million? [Pick 2]
-35. Who would be the first to sell out the group for $1 million? [Pick 3]
+34. Who would be the first to sell out the group for $1 million? [Pick 1]
+34. Who would be the first to sell out the group for $1 million? [Pick 2]
+34. Who would be the first to sell out the group for $1 million? [Pick 3]
 
-36. Who would you least trust with a secret? [Pick 1]
-36. Who would you least trust with a secret? [Pick 2]
-36. Who would you least trust with a secret? [Pick 3]
+35. Who would you least trust with a secret? [Pick 1]
+35. Who would you least trust with a secret? [Pick 2]
+35. Who would you least trust with a secret? [Pick 3]
 
-37. Who overestimates their looks the most? [Pick 1]
-37. Who overestimates their looks the most? [Pick 2]
-37. Who overestimates their looks the most? [Pick 3]
+36. Who overestimates their looks the most? [Pick 1]
+36. Who overestimates their looks the most? [Pick 2]
+36. Who overestimates their looks the most? [Pick 3]
 
 ----- ANSWER OPTIONS (identical for every question) -----
 
