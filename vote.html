@@ -149,6 +149,17 @@
     </div>
   </div>
 
+  <div id="lockedStage" class="hidden">
+    <div class="card done">
+      <div class="tick">&#127881;</div>
+      <h2>Thanks For Voting</h2>
+      <p class="sub">Your ballot is already in. Get ready for the Feud!</p>
+      <p class="sub" style="margin-top:14px; opacity:.6; font-size:12px;">
+        Voted on <span id="lockedWhen"></span>.
+      </p>
+    </div>
+  </div>
+
   <div id="failStage" class="hidden">
     <div class="card done">
       <div class="tick">&#128533;</div>
@@ -169,13 +180,6 @@
 
 <script src="questions.js"></script>
 <script>
-// ===========================================================================
-// CONFIG -- paste the Apps Script Web App URL here (ends in /exec).
-// Everything else (questions, roster, weights) lives in questions.js.
-// ===========================================================================
-const SCRIPT_URL = "";
-// ===========================================================================
-
 const QUESTIONS = allSurveyQuestions();
 const SLOT_LABELS = ["1st name", "2nd name"];
 const STORAGE_KEY = "nye-feud-ballot-sent";
@@ -297,12 +301,11 @@ function showMsg(text, ok) {
 
 async function submitBallot() {
   if (!SCRIPT_URL) {
-    showMsg("This ballot isn't connected yet \u2014 SCRIPT_URL is blank in vote.html. Tell the host.", false);
+    showMsg("This ballot isn't connected yet \u2014 SCRIPT_URL is blank in questions.js. Tell the host.", false);
     return;
   }
   if (!answeredCount()) { showMsg("You haven't picked anyone yet.", false); return; }
-  if (localStorage.getItem(STORAGE_KEY) &&
-      !confirm("This device already submitted a ballot. Send another one anyway?")) return;
+  if (alreadyVoted() && !allowRevote()) { showLocked(); return; }
 
   const btn = el("submitBtn");
   btn.disabled = true; btn.textContent = "Sending...";
@@ -350,7 +353,38 @@ function escapeHtml(s) {
 }
 function escapeAttr(s) { return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
 
-render();
+// ===========================================================================
+// ONE BALLOT PER DEVICE
+//   Anonymity means there is nothing server-side to check a repeat against,
+//   so this is a browser-local marker, not real enforcement: a different
+//   phone, another browser, incognito or clearing site data all get past it.
+//   It stops the honest double-submit, which is the case that actually
+//   happens. Add ?again=1 to the URL to vote again on a shared device.
+// ===========================================================================
+function alreadyVoted() {
+  try { return !!localStorage.getItem(STORAGE_KEY); } catch (e) { return false; }
+}
+function allowRevote() {
+  return new URLSearchParams(location.search).has("again");
+}
+function showLocked() {
+  let when = "";
+  try {
+    const iso = localStorage.getItem(STORAGE_KEY);
+    if (iso) when = new Date(iso).toLocaleString(undefined,
+      { weekday: "short", hour: "numeric", minute: "2-digit" });
+  } catch (e) {}
+  el("lockedWhen").textContent = when || "this device";
+  ["voteStage", "reviewStage", "doneStage", "failStage"].forEach(id => el(id).classList.add("hidden"));
+  el("lockedStage").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+if (alreadyVoted() && !allowRevote()) {
+  showLocked();
+} else {
+  render();
+}
 </script>
 </body>
 </html>
