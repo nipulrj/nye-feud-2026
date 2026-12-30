@@ -19,6 +19,20 @@ var SHEET_ID = "1-F6ZCE3s1nHt5xIJKI19TmY1rRYvDl-TPh5ZXmMB4GU";
 var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwT7y_sjIXOrTPu3rxcOkRb4wrKc2DEpB4epS560QkI0zwIgzQzc-gOASZCi0mKMQsI/exec";
 
 /* Everyone who can be voted for. */
+/* SHA-256 of the password for index.html and results.html, lowercase hex.
+   The ballot has no password -- everyone needs to reach it.
+
+   Default password: feud2026   <-- CHANGE THIS before you send the link.
+   To change it, hash your own phrase and paste the result here. PowerShell:
+
+     $p = "your phrase here"
+     [BitConverter]::ToString([System.Security.Cryptography.SHA256]::Create().
+       ComputeHash([Text.Encoding]::UTF8.GetBytes($p))).Replace("-","").ToLower()
+
+   This is a deterrent, not a lock: the hash ships to every visitor and the
+   votes also sit in a link-viewable sheet. See the header of gate.js. */
+var BOARD_PASS_SHA256 = "ef68b87f7f920a6901bd002962db86dd46da8d1e5c10f5ff37223a14fd2206b8";
+
 var ROSTER = [
   "Austin C", "Austin D", "Benson", "Grace", "Hank",
   "Jeanette", "Kellie", "Lydia", "Mike", "Nipul"

@@ -242,9 +242,33 @@ re-deploy — the script stores names only, and the board applies the weights.
 
 ---
 
+## Password on the host's pages
+
+`index.html` and `results.html` show nothing until a password is entered.
+`vote.html` has **no** password — everyone needs to reach the ballot.
+
+The default is `feud2026`. **Change it before you send the link.** Hash your
+own phrase and paste the result into `BOARD_PASS_SHA256` in `questions.js`:
+
+```powershell
+$p = "your phrase here"
+[BitConverter]::ToString([System.Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($p))).Replace("-","").ToLower()
+```
+
+One unlock covers both pages and is remembered on that device, so a refresh
+mid-game doesn't ask again. The **Lock** button on either page forgets it —
+worth using if you opened the board on someone else's phone.
+
+> **What this is:** a door that keeps a curious guest off the board.
+> **What it isn't:** real security. The site is static and public, so the hash
+> ships to every visitor and can be attacked offline — a phrase is worth far
+> more than a short word. The votes also sit in a link-viewable sheet whose id
+> is in `questions.js`, so the gate doesn't make them unreachable, it just
+> stops someone wandering onto the answers.
+
 ## What each page keeps on your device
 
-Four `localStorage` keys in all, none of which leaves the phone.
+Five `localStorage` keys in all, none of which leaves the device.
 
 | Key | Page | What it holds |
 |---|---|---|
@@ -252,6 +276,7 @@ Four `localStorage` keys in all, none of which leaves the phone.
 | `nye-feud-ballot-draft` | ballot | picks so far, ~700 bytes, deleted once the ballot sends |
 | `nye-feud-voter-token` | ballot | a random id marking this browser as having voted |
 | `nye-feud-state` | board | the whole game: scores, rounds, tiles, Fast Money, questions used |
+| `nye-feud-unlocked` | board + results | that the password was entered on this device |
 
 The draft is what lets someone close the tab, lock the phone or refresh
 without losing 35 questions of work. It is stamped with the question list it

@@ -85,9 +85,48 @@
     .sub,.q-meta,.stat-lbl,.trank,.tpts{color:#555;}
     .q-block{border-color:#ccc;background:#fff;break-inside:avoid;}
   }
+
+  /* ---- password gate (gate.js). Literal colours, not variables, so the gate
+     looks right on any page that includes it. ---- */
+  body.locked > *:not(#pwgate){display:none !important;}
+  #pwgate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+        padding:22px;background:#070d2b;
+        background-image:radial-gradient(circle at 50% 0%,#132270 0%,#070d2b 70%);}
+  #pwgate .pwgate-card{width:100%;max-width:400px;text-align:center;padding:30px 24px;border-radius:18px;
+        background:rgba(12,22,74,.92);border:2px solid rgba(251,191,36,.5);
+        box-shadow:0 18px 50px rgba(0,0,0,.55);color:#e8ecff;
+        font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;}
+  #pwgate .pwgate-icon{font-size:36px;line-height:1;margin-bottom:10px;}
+  #pwgate h1{margin:0 0 8px;font-size:21px;letter-spacing:.08em;text-transform:uppercase;color:#fbbf24;
+        font-family:'Trebuchet MS','Franklin Gothic Medium',Impact,sans-serif;}
+  #pwgate p{margin:0 0 16px;font-size:13.5px;line-height:1.5;color:#9aa6d8;}
+  #pwgate input{width:100%;padding:13px 12px;border-radius:12px;font-size:16px;font-weight:700;
+        font-family:inherit;color:#e8ecff;background:rgba(0,0,0,.45);
+        border:2px solid rgba(255,255,255,.22);box-sizing:border-box;}
+  #pwgate input:focus{outline:none;border-color:#fbbf24;}
+  #pwgate button{width:100%;margin-top:11px;padding:13px 12px;border-radius:12px;border:none;cursor:pointer;
+        background:#fbbf24;color:#2a1a00;font-weight:800;font-size:14px;letter-spacing:.09em;
+        text-transform:uppercase;font-family:'Trebuchet MS','Franklin Gothic Medium',Impact,sans-serif;}
+  #pwgate button:active{transform:scale(.98);}
+  #pwgate .pwgate-msg{visibility:hidden;margin:12px 0 0;font-size:13px;font-weight:700;color:#fca5a5;min-height:18px;}
+  #pwgate .pwgate-foot{margin:16px 0 0;font-size:12px;color:#9aa6d8;}
+  #pwgate .pwgate-foot a{color:#fde047;}
 </style>
 </head>
-<body>
+<body class="locked">
+<div id="pwgate">
+  <div class="pwgate-card">
+    <div class="pwgate-icon">&#128274;</div>
+    <h1>Host Only</h1>
+    <p>This page gives away the answers. Enter the password to continue.</p>
+    <input id="pwgatePass" type="password" autocomplete="off" inputmode="text" placeholder="Password" />
+    <button type="button" onclick="submitGate()">Unlock</button>
+    <p id="pwgateMsg" class="pwgate-msg"></p>
+    <p class="pwgate-foot">Here to vote? <a href="vote.html">Go to the ballot</a> &mdash; no password needed.</p>
+  </div>
+</div>
+
+
 <div class="wrap">
 
   <header>
@@ -173,6 +212,7 @@
 </div>
 
 <script src="questions.js"></script>
+<script src="gate.js"></script>
 <script src="feud-data.js"></script>
 <script>
 let lastParsed = null;
@@ -336,6 +376,8 @@ function render(parsed, tab) {
     <div class="row noprint" style="margin-top:12px;">
       <button class="btn btn-ghost" onclick="window.print()">Print / Save PDF</button>
       <button class="btn btn-ghost" onclick="downloadCsv()">Download CSV</button>
+      <button class="btn btn-ghost" onclick="lockAgain()"
+        title="Forget the password on this device">&#128274; Lock</button>
     </div>`;
 
   // Group by tier. Fast Money draws from these same tiers now, so every
