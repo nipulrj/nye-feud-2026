@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NYE Cabin Superlative Feud</title>
+  <style>
+    :root {
+      --navy-deep: #030921;
+      --navy-card: #061547;
+      --navy-active: #0a2166;
+      --royal: #0c2c8a;
+      --blue-bright: #1d53d8;
+      --gold: #ffcc00;
+      --gold-soft: #ffe066;
+      --gold-deep: #d99b00;
+      --red: #e11d48;
+      --red-bright: #ff2e4c;
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --text-light: #ffffff;
+      --text-muted: #bfdbfe;
+      --border-blue: rgba(96, 165, 250, 0.35);
+      --font-display: 'Oswald', 'Arial Narrow', 'Impact', system-ui, sans-serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    .hidden { display: none !important; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      color: var(--text-light);
+      background-color: var(--navy-deep);
+      background-image: radial-gradient(ellipse at 50% -10%, #1a47b8 0%, #091d5c 42%, #030921 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.4;
+    }
+
+    button, select, input { font-family: inherit; }
+    button { cursor: pointer; border: none; }
+    button:active { transform: scale(0.97); }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 120;
+    }
+
+    /* HEADER */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(3, 9, 33, 0.94);
+      border-bottom: 1px solid rgba(255, 204, 0, 0.3);
+      backdrop-filter: blur(8px);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #041038;
+      border: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--gold);
+      line-height: 1.05;
+      text-shadow: 0 2px 0 #7c4f00, 0 4px 12px rgba(0, 0, 0, 0.65);
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: rgba(191, 219, 254, 0.85);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #041038;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+    .btn-gold:hover { background: #fde047; }
+
+    .btn-blue {
+      background: rgba(30, 58, 138, 0.8);
+      color: #e0f2fe;
+      border: 1px solid rgba(96, 165, 250, 0.45);
+    }
+    .btn-blue:hover { background: rgba(37, 99, 235, 0.7); }
+
+    .btn-dark {
+      background: #030b2b;
+      color: var(--text-muted);
+      border: 1px solid rgba(96, 165, 250, 0.38);
+    }
+    .btn-dark:hover { background: #0c1f5c; }
+
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.65);
+    }
+    .btn-amber:hover { background: rgba(245, 158, 11, 0.35); }
+
+    .btn-green-outline {
+      background: rgba(16, 185, 129, 0.2);
+      color: #a7f3d0;
+      border: 1px solid rgba(52, 211, 153, 0.65);
+    }
+
+    .btn-green {
+      background: var(--emerald);
+      color: #041038;
+    }
+    .btn-green:hover { background: var(--emerald-bright); }
+
+    .btn-red {
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.4);
+    }
+    .btn-red:hover { background: #f43f5e; }
+
+    .btn-steal-on {
+      background: var(--red);
+      color: #fff;
+      border: 1px solid var(--gold);
+    }
+
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      font-size: 14px;
+    }
+
+    /* MAIN */
+    .main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* SCOREBOARD */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 780px) {
+      .scoreboard { grid-template-columns: 1fr; }
+    }
+
+    .team-card {
+      background: var(--navy-card);
+      border: 2px solid rgba(59, 130, 246, 0.5);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .team-card.active {
+      background: var(--navy-active);
+      border-color: var(--gold);
+      box-shadow: 0 0 22px rgba(255, 204, 0, 0.28);
+    }
+
+    .team-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .team-name-input {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid transparent;
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      width: 100%;
+      padding: 0;
+      outline: none;
+    }
+    .team-name-input:focus { border-bottom-color: var(--gold); }
+
+    .active-badge {
+      background: var(--gold);
+      color: #041038;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .team-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .team-score {
+      font-family: var(--font-display);
+      font-size: 46px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--gold);
+      text-shadow: 0 2px 0 #7c4f00, 0 4px 12px rgba(0, 0, 0, 0.65);
+    }
+
+    .team-btns {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+
+    .pot-card {
+      background: linear-gradient(180deg, #0b2373 0%, #040e34 100%);
+      border: 2px solid rgba(255, 204, 0, 0.8);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .bulb-strip {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background-image: radial-gradient(circle, rgba(255, 224, 102, 0.9) 2.2px, transparent 2.8px);
+      background-size: 18px 8px;
+      opacity: 0.6;
+    }
+    .bulb-top { top: 0; }
+    .bulb-bottom { bottom: 0; }
+
+    .pot-label {
+      margin: 4px 0 0;
+      font-family: var(--font-display);
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .pot-value {
+      font-family: var(--font-display);
+      font-size: 54px;
+      font-weight: 700;
+      line-height: 1.02;
+      color: var(--gold);
+      text-shadow: 0 2px 0 #7c4f00, 0 4px 12px rgba(0, 0, 0, 0.65);
+    }
+
+    .pot-mult {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .select-compact {
+      background: #030b2b;
+      border: 1px solid rgba(96, 165, 250, 0.55);
+      color: #fde047;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    /* STEAL BANNER */
+    .steal-banner {
+      background: linear-gradient(90deg, #9f1239, #e11d48, #9f1239);
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 10px 16px;
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.4);
+    }
+
+    /* BOARD FRAME */
+    .feud-frame {
+      background: linear-gradient(180deg, #0b2470 0%, #05113d 100%);
+      border: 4px solid var(--gold);
+      border-radius: 22px;
+      padding: 20px 22px;
+      box-shadow:
+        0 0 0 3px rgba(255, 204, 0, 0.25),
+        0 18px 50px rgba(0, 0, 0, 0.65),
+        inset 0 2px 18px rgba(56, 189, 248, 0.2);
+    }
+
+    .board-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-blue);
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 240px;
+      max-width: 520px;
+    }
+
+    .prompt-select {
+      flex: 1;
+      min-width: 0;
+      background: #030b2b;
+      border: 1px solid rgba(255, 204, 0, 0.55);
+      color: #fde047;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #030b2b;
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      color: var(--text-muted);
+    }
+
+    .prompt-header {
+      text-align: center;
+      margin-bottom: 16px;
+      padding: 0 8px;
+    }
+
+    .prompt-round {
+      margin: 0 0 4px;
+      font-family: var(--font-display);
+      font-size: 13px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(253, 224, 71, 0.92);
+    }
+
+    .prompt-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(24px, 3.6vw, 40px);
+      font-weight: 700;
+      text-transform: uppercase;
+      line-height: 1.12;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    /* GUESS BAR */
+    .guess-wrap {
+      max-width: 560px;
+      margin: 0 auto 18px;
+    }
+
+    .guess-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 520px) {
+      .guess-row { flex-direction: column; }
+    }
+
+    .guess-select {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #030b2b;
+      border: 2px solid rgba(96, 165, 250, 0.65);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+    }
+    .guess-select:focus { border-color: var(--gold); }
+
+    .btn-submit-guess {
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .guess-toast {
+      margin-top: 10px;
+      border-radius: 10px;
+      padding: 8px 14px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1.5px solid transparent;
+    }
+    .toast-correct {
+      background: rgba(6, 78, 59, 0.9);
+      border-color: var(--emerald-bright);
+      color: #d1fae5;
+    }
+    .toast-wrong {
+      background: rgba(136, 19, 55, 0.9);
+      border-color: #fb7185;
+      color: #ffe4e6;
+    }
+    .toast-info {
+      background: rgba(23, 37, 84, 0.92);
+      border-color: #60a5fa;
+      color: #dbeafe;
+    }
+
+    /* ANSWER GRID */
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .board-grid.single-col {
+      grid-template-columns: 1fr;
+      max-width: 560px;
+    }
+
+    @media (max-width: 720px) {
+      .board-grid { grid-template-columns: 1fr; }
+    }
+
+    .empty-msg {
+      border-radius: 12px;
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      background: rgba(3, 11, 43, 0.72);
+      padding: 28px 16px;
+      text-align: center;
+      font-size: 14px;
+      color: rgba(191, 219, 254, 0.85);
+    }
+
+    /* 3D FLIP TILES */
+    .feud-tile-stage {
+      perspective: 900px;
+      height: 78px;
+    }
+
+    .feud-tile-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .feud-tile-stage.revealed .feud-tile-inner {
+      transform: rotateX(180deg);
+    }
+
+    .feud-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .feud-face-front {
+      justify-content: center;
+      background: linear-gradient(180deg, #1d53d8 0%, #0d2b8a 55%, #071957 100%);
+      border: 2.5px solid #93c5fd;
+      box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.25), 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .feud-face-front:hover {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, #2563eb 0%, #1034a6 55%, #091f69 100%);
+    }
+
+    .feud-num-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffe57a, #eab308 70%, #a16207 100%);
+      color: #041038;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .feud-face-back {
+      transform: rotateX(180deg);
+      background: linear-gradient(180deg, #0b2478 0%, #051348 100%);
+      border: 2.5px solid var(--gold);
+      box-shadow: inset 0 0 18px rgba(255, 204, 0, 0.18), 0 4px 14px rgba(0, 0, 0, 0.55);
+      justify-content: space-between;
+      padding-left: 16px;
+    }
+
+    .answer-name {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding-right: 12px;
+    }
+
+    .feud-pts-box {
+      height: 100%;
+      min-width: 78px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #ffd84d 0%, #f59e0b 100%);
+      color: #041038;
+      border-left: 2.5px solid #fff3b0;
+      padding: 0 10px;
+      flex-shrink: 0;
+    }
+
+    .pts-num {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .pts-unit {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* BOARD FOOTER */
+    .board-footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-blue);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .strikes-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .strikes-label {
+      font-family: var(--font-display);
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .strike-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      border: 2px solid rgba(59, 130, 246, 0.4);
+      background: #030b2b;
+      color: rgba(59, 130, 246, 0.35);
+    }
+
+    .strike-box.on {
+      background: var(--red);
+      border-color: #fecdd3;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.75);
+    }
+
+    /* SHORTCUTS BAR */
+    .shortcuts-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: rgba(191, 219, 254, 0.8);
+      padding: 0 4px;
+    }
+
+    .kbd-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #030b2b;
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      color: #fde047;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      margin-right: 3px;
+    }
+
+    /* STRIKE OVERLAY */
+    .strike-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      padding: 16px;
+    }
+
+    .strike-overlay-box {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes strikePop {
+      0% { transform: scale(0.35) rotate(-8deg); opacity: 0; }
+      22% { transform: scale(1.12) rotate(0deg); opacity: 1; }
+      75% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0.92); opacity: 0; }
+    }
+
+    .strike-x {
+      width: 120px;
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 96px;
+      font-weight: 700;
+      color: var(--red-bright);
+      background: rgba(15, 0, 10, 0.9);
+      border: 6px solid var(--red-bright);
+      border-radius: 20px;
+      line-height: 1;
+      text-shadow: 0 0 24px rgba(255, 46, 76, 0.75);
+      box-shadow: 0 0 50px rgba(255, 46, 76, 0.55);
+      animation: strikePop 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* WINNER BANNER */
+    .winner-banner {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 76px;
+      z-index: 110;
+      display: flex;
+      justify-content: center;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+
+    .winner-card {
+      background: linear-gradient(90deg, #facc15, #fde68a, #facc15);
+      color: #041038;
+      padding: 18px 34px;
+      border-radius: 18px;
+      border: 4px solid #fff;
+      text-align: center;
+      pointer-events: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .winner-kicker {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .winner-name {
+      margin: 4px 0 8px;
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #06123d;
+      border: 2px solid rgba(255, 204, 0, 0.75);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 24px;
+      text-transform: uppercase;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+
+    .modal-panel {
+      background: #030924;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: #07164d;
+      border: 1px solid rgba(96, 165, 250, 0.6);
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+    .field-input:focus { border-color: var(--gold); }
+
+    .import-row {
+      display: flex;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    @media (max-width: 540px) {
+      .import-row { flex-direction: column; }
+    }
+
+    .import-status {
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+    .status-ok {
+      background: rgba(6, 78, 59, 0.75);
+      border-color: var(--emerald-bright);
+      color: #d1fae5;
+    }
+    .status-err {
+      background: rgba(136, 19, 55, 0.75);
+      border-color: #fb7185;
+      color: #ffe4e6;
+    }
+
+    .modal-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(59, 130, 246, 0.35);
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">&#127942;</div>
+        <div>
+          <h1 class="brand-title">NYE Cabin Superlative Feud</h1>
+          <p id="statusSubtitle" class="brand-sub">Demo Survey Loaded · 12 Prompts</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="demoToggleBtn" class="btn btn-amber" onclick="toggleDemoMode()">
+          <span id="demoToggleLabel">Demo: ON</span>
+        </button>
+        <button id="scoreModeBtn" class="btn btn-blue" onclick="togglePointDisplay()">
+          <span id="scoreModeLabel">Scale: 100</span>
+        </button>
+        <button id="stealBtn" class="btn btn-blue" onclick="toggleStealMode()">
+          &#9889; Steal Mode
+        </button>
+        <button id="soundBtn" class="btn btn-blue btn-icon" onclick="toggleSound()" title="Toggle Sound">
+          <span id="soundIcon">&#128266;</span>
+        </button>
+        <button class="btn btn-gold" onclick="openImportModal()">
+          Import Form Votes
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN ARENA -->
+  <main class="main">
+    <!-- SCOREBOARD -->
+    <section class="scoreboard">
+      <div id="teamCard0" class="team-card active" onclick="setActiveTeam(0)">
+        <div class="team-header">
+          <input id="teamName0" class="team-name-input" type="text" value="Team Midnight"
+            onclick="event.stopPropagation()"
+            onchange="state.teams[0].name = this.value.trim() || 'Team 1'" />
+          <span id="teamTurnBadge0" class="active-badge">Active</span>
+        </div>
+        <div class="team-bottom">
+          <div id="teamScore0" class="team-score">0</div>
+          <div class="team-btns" onclick="event.stopPropagation()">
+            <button class="btn btn-green" onclick="awardRoundToTeam(0)">+ Award Pot</button>
+            <button class="btn btn-blue" onclick="adjustTeamScore(0, 10)">+10</button>
+            <button class="btn btn-dark" onclick="adjustTeamScore(0, -10)">-10</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pot-card">
+        <div class="bulb-strip bulb-top"></div>
+        <div class="bulb-strip bulb-bottom"></div>
+        <p id="potModeLabel" class="pot-label">Round Pot</p>
+        <div id="roundPotDisplay" class="pot-value">0</div>
+        <div class="pot-mult">
+          <label for="multiplierSelect">Multiplier:</label>
+          <select id="multiplierSelect" class="select-compact"
+            onchange="state.multiplier = Number(this.value) || 1; updatePotDisplay();">
+            <option value="1">1&times; Single</option>
+            <option value="2">2&times; Double</option>
+            <option value="3">3&times; Triple</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="teamCard1" class="team-card" onclick="setActiveTeam(1)">
+        <div class="team-header">
+          <input id="teamName1" class="team-name-input" type="text" value="Team Champagne"
+            onclick="event.stopPropagation()"
+            onchange="state.teams[1].name = this.value.trim() || 'Team 2'" />
+          <span id="teamTurnBadge1" class="active-badge hidden">Active</span>
+        </div>
+        <div class="team-bottom">
+          <div id="teamScore1" class="team-score">0</div>
+          <div class="team-btns" onclick="event.stopPropagation()">
+            <button class="btn btn-green" onclick="awardRoundToTeam(1)">+ Award Pot</button>
+            <button class="btn btn-blue" onclick="adjustTeamScore(1, 10)">+10</button>
+            <button class="btn btn-dark" onclick="adjustTeamScore(1, -10)">-10</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEAL BANNER -->
+    <div id="stealBanner" class="steal-banner hidden">
+      &#9889; Steal Opportunity! Correct guess steals the entire pot for
+      <span id="stealTeamName" style="color:#fde047; text-decoration:underline;"></span>!
+    </div>
+
+    <!-- GAME BOARD -->
+    <section class="feud-frame">
+      <div class="board-controls">
+        <div class="nav-group">
+          <button class="btn btn-blue btn-icon" onclick="changePrompt(-1)" title="Previous Prompt">&#9664;</button>
+          <select id="promptSelect" class="prompt-select" onchange="selectPrompt(Number(this.value))"></select>
+          <button class="btn btn-blue btn-icon" onclick="changePrompt(1)" title="Next Prompt">&#9654;</button>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <span id="ballotCountBadge" class="pill">Demo Survey</span>
+          <button class="btn btn-blue" onclick="revealAllAnswers()">Reveal All</button>
+          <button class="btn btn-dark" onclick="resetCurrentRound()">Reset Round</button>
+        </div>
+      </div>
+
+      <div class="prompt-header">
+        <p id="promptLabel" class="prompt-round">Round 1 of 12</p>
+        <h2 id="promptText" class="prompt-title">Most likely to sleep through midnight</h2>
+      </div>
+
+      <!-- MODULAR PLAYER GUESS INPUT -->
+      <div class="guess-wrap">
+        <div class="guess-row">
+          <select id="guessSelect" class="guess-select"
+            onkeydown="if (event.key === 'Enter') { event.preventDefault(); submitGuess(); }">
+            <option value="">&mdash; Select a guess &mdash;</option>
+          </select>
+          <button class="btn btn-gold btn-submit-guess" onclick="submitGuess()">
+            Submit Guess
+          </button>
+        </div>
+        <div id="guessToast" class="guess-toast hidden"></div>
+      </div>
+
+      <!-- DYNAMIC 1–5 ANSWER GRID -->
+      <div id="feudBoardGrid" class="board-grid"></div>
+
+      <!-- STRIKES FOOTER -->
+      <div class="board-footer">
+        <div class="strikes-row">
+          <span class="strikes-label">Strikes:</span>
+          <div id="strikeIndicators" style="display:flex; gap:6px;"></div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn btn-red" onclick="triggerStrike()">&#10006; Strike! (X)</button>
+          <button class="btn btn-dark" onclick="clearStrikes()">Clear X's</button>
+          <button class="btn btn-gold" onclick="nextRoundClean()">Next Prompt &#9654;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHORTCUTS & HOST ACTIONS -->
+    <section class="shortcuts-bar">
+      <div class="kbd-group">
+        <span><kbd>1–5</kbd> Reveal Answer</span>
+        <span><kbd>X</kbd> Strike</span>
+        <span><kbd>S</kbd> Steal Mode</span>
+        <span><kbd>&larr;/&rarr;</kbd> Change Prompt</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-amber" onclick="crownWinner()">&#128081; Crown Winner</button>
+        <button class="btn btn-dark" onclick="resetAllScores()">Reset Scores</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- STRIKE OVERLAY -->
+  <div id="strikeOverlay" class="strike-overlay hidden">
+    <div id="strikeOverlayBox" class="strike-overlay-box"></div>
+  </div>
+
+  <!-- WINNER BANNER -->
+  <div id="winnerBanner" class="winner-banner hidden">
+    <div class="winner-card">
+      <p class="winner-kicker">NYE Cabin Feud Champion</p>
+      <p id="winnerText" class="winner-name"></p>
+      <button class="btn btn-dark" onclick="document.getElementById('winnerBanner').classList.add('hidden')">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- IMPORT MODAL -->
+  <div id="importModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title">Import Google Form Votes</h2>
+          <p class="brand-sub">Works with <strong>any</strong> Google Sheet URL or ID in Zero-Spoiler Mode.</p>
+        </div>
+        <button class="close-btn" onclick="closeImportModal()">&times;</button>
+      </div>
+
+      <div class="modal-panel">
+        <div style="font-family:var(--font-display); font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold); margin-bottom:6px;">
+          Connected Google Sheet
+        </div>
+        <p class="brand-sub" style="margin-bottom:8px;">
+          Pre-filled with your NYE Cabin sheet ID for convenience. Set sharing to <em>Anyone with the link can view</em>.
+        </p>
+        <div class="import-row">
+          <input id="sheetUrlInput" class="field-input" type="text"
+            value="1jH7IVDCMZGPttkNe8u69uvHl6HGXgxW3qmimfF0CAiM"
+            placeholder="Paste Google Sheet URL or Sheet ID..." />
+          <select id="sourceTabSelect" class="field-input" style="max-width:190px; color:#fde047; font-weight:700;">
+            <option value="Form Responses 1">Form Responses 1</option>
+            <option value="BOARD TALLY">BOARD TALLY</option>
+          </select>
+        </div>
+        <button class="btn btn-gold" onclick="importFromGoogleSheet()">
+          Fetch Votes (Zero-Spoiler)
+        </button>
+        <p class="brand-sub" style="margin-top:8px;">
+          Supports anonymous <code>Form Responses 1</code> (Pick 1/2/3 &rarr; 3/2/1 pts) or pre-tallied <code>BOARD TALLY</code> with any prompts and any player names.
+        </p>
+      </div>
+
+      <div id="importStatus" class="import-status hidden"></div>
+
+      <div class="modal-foot">
+        <button class="btn btn-dark" onclick="useDemoSurvey()">Load Demo Votes</button>
+        <button class="btn btn-gold" onclick="closeImportModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DEMO PREVIEW DATA (strictly fallback before importing a Google Sheet)
+    // =========================================================================
+    const DEMO_PROMPTS = [
+      "Most likely to sleep through midnight",
+      "Most likely to turn a chill dinner into a debate",
+      "Best dressed at the cabin",
+      "Most likely to survive a zombie apocalypse",
+      "Most likely to go for a 6am workout or run on New Year's Day",
+      "Most likely to leave someone on read for 3 days",
+      "Most likely to impulse-buy something absurd at 2am",
+      "Most likely to bring the best food or snacks",
+      "Biggest main-character energy",
+      "Most likely to get lost even with Google Maps",
+      "Most likely to accidentally go viral",
+      "Most likely to make a spreadsheet itinerary down to the minute"
+    ];
+
+    const DEMO_SURVEY_RAW = [
+      [["Mike", 11], ["Benson", 8], ["Nipul", 6], ["Hank", 4], ["Kellie", 3]],
+      [["Austin C", 12], ["Hank", 9], ["Mike", 5], ["Austin D", 4], ["Grace", 2]],
+      [["Grace", 14], ["Lydia", 9], ["Jeanette", 6], ["Kellie", 4], ["Austin D", 3]],
+      [["Austin C", 11], ["Lydia", 9], ["Benson", 7], ["Nipul", 4], ["Hank", 3]],
+      [["Austin C", 15], ["Lydia", 8], ["Grace", 6], ["Austin D", 3], ["Benson", 2]],
+      [["Mike", 13], ["Kellie", 8], ["Benson", 6], ["Nipul", 4], ["Hank", 2]],
+      [["Hank", 12], ["Mike", 9], ["Benson", 7], ["Kellie", 5], ["Jeanette", 2]],
+      [["Jeanette", 13], ["Grace", 9], ["Austin D", 7], ["Lydia", 5], ["Nipul", 2]],
+      [["Grace", 11], ["Hank", 9], ["Jeanette", 7], ["Kellie", 5], ["Austin C", 3]],
+      [["Benson", 12], ["Mike", 8], ["Kellie", 7], ["Jeanette", 4], ["Nipul", 2]],
+      [["Jeanette", 11], ["Grace", 9], ["Hank", 7], ["Benson", 5], ["Kellie", 3]],
+      [["Austin C", 14], ["Austin D", 9], ["Lydia", 7], ["Nipul", 5], ["Grace", 2]]
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const state = {
+      isDemoMode: true,
+      scaleTo100: true,
+      soundEnabled: true,
+      currentPromptIndex: 0,
+      multiplier: 1,
+      activeTeam: 0,
+      stealMode: false,
+      strikes: 0,
+      revealed: {},
+      teams: [
+        { name: "Team Midnight", score: 0 },
+        { name: "Team Champagne", score: 0 }
+      ],
+      prompts: [],
+      roster: [],
+      livePrompts: null,
+      liveRoster: [],
+      liveSourceLabel: ""
+    };
+
+    let audioCtx = null;
+    let strikeTimer = null;
+    let guessToastTimer = null;
+
+    // =========================================================================
+    // SCALING & DYNAMIC NAME NORMALIZATION
+    // =========================================================================
+    function scaleAnswers(entries) {
+      const totalRaw = entries.reduce((sum, e) => sum + e.rawPts, 0);
+      if (totalRaw <= 0) return entries.map(e => ({ ...e, scaledPts: 0 }));
+      const exact = entries.map(e => ({
+        ...e,
+        rawScaled: (e.rawPts / totalRaw) * 100,
+        floorVal: Math.floor((e.rawPts / totalRaw) * 100)
+      }));
+      const remainder = 100 - exact.reduce((s, e) => s + e.floorVal, 0);
+      const order = exact
+        .map((e, i) => ({ i, frac: e.rawScaled - e.floorVal }))
+        .sort((a, b) => b.frac - a.frac);
+      for (let k = 0; k < remainder; k++) {
+        exact[order[k].i].floorVal += 1;
+      }
+      return exact.map(e => ({ name: e.name, rawPts: e.rawPts, scaledPts: e.floorVal }));
+    }
+
+    function buildDemoPrompts() {
+      return DEMO_PROMPTS.map((text, idx) => {
+        const entries = DEMO_SURVEY_RAW[idx].map(([name, rawPts]) => ({ name, rawPts }));
+        return { number: idx + 1, text, answers: scaleAnswers(entries) };
+      });
+    }
+
+    function buildDemoRoster() {
+      const names = new Set();
+      DEMO_SURVEY_RAW.forEach(row => row.forEach(([name]) => names.add(name)));
+      return Array.from(names).sort((a, b) => a.localeCompare(b));
+    }
+
+    function normalizeDynamicName(raw, canonicalMap) {
+      const cleaned = String(raw || '').trim().replace(/\s+/g, ' ');
+      if (!cleaned) return '';
+      const key = cleaned.toLowerCase();
+      if (!canonicalMap.has(key)) canonicalMap.set(key, cleaned);
+      return canonicalMap.get(key);
+    }
+
+    // =========================================================================
+    // WEB AUDIO SFX (wrapped safely for sandboxed iframes)
+    // =========================================================================
+    function getAudioCtx() {
+      if (!state.soundEnabled) return null;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function sfxDing() {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [880, 1174.66].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.06);
+          gain.gain.setValueAtTime(0.18, now + i * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.06);
+          osc.stop(now + i * 0.06 + 0.48);
+        });
+      } catch (e) {}
+    }
+
+    function sfxBuzzer() {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [130, 138].forEach(freq => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.58);
+        });
+      } catch (e) {}
+    }
+
+    function sfxFanfare() {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.09);
+          gain.gain.setValueAtTime(0.16, now + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.09);
+          osc.stop(now + i * 0.09 + 0.5);
+        });
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('soundIcon').textContent = state.soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07';
+    }
+
+    // =========================================================================
+    // MODULAR GOOGLE SHEETS CSV IMPORT
+    // =========================================================================
+    function extractSheetId(input) {
+      const cleaned = String(input || '').trim();
+      if (!cleaned) return '';
+      if (/\/spreadsheets\/d\/e\//i.test(cleaned)) return '';
+      const m = cleaned.match(/\/d\/([a-zA-Z0-9-_]{20,})/);
+      if (m) return m[1];
+      return /^[a-zA-Z0-9-_]{20,}$/.test(cleaned) ? cleaned : '';
+    }
+
+    function parseCsvRows(text) {
+      const cleanText = String(text || '').replace(/^\uFEFF/, '');
+      const rows = [];
+      let row = [], cell = '', inQuotes = false;
+      for (let i = 0; i < cleanText.length; i++) {
+        const ch = cleanText[i];
+        if (ch === '"' && inQuotes && cleanText[i + 1] === '"') { cell += '"'; i++; }
+        else if (ch === '"') { inQuotes = !inQuotes; }
+        else if (ch === ',' && !inQuotes) { row.push(cell.trim()); cell = ''; }
+        else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+          if (ch === '\r' && cleanText[i + 1] === '\n') i++;
+          row.push(cell.trim());
+          if (row.some(c => c !== '')) rows.push(row);
+          row = []; cell = '';
+        } else { cell += ch; }
+      }
+      if (cell.length || row.length) {
+        row.push(cell.trim());
+        if (row.some(c => c !== '')) rows.push(row);
+      }
+      return rows;
+    }
+
+    function parseFormResponsesCsv(rows) {
+      const rawHeaders = rows[0] || [];
+      const promptMap = new Map();
+      const pickColumns = [];
+      const canonicalNames = new Map();
+
+      rawHeaders.forEach((h, colIdx) => {
+        const trimmed = String(h || '').trim();
+        const low = trimmed.toLowerCase();
+        if (!trimmed || low.includes('timestamp') || low.includes('email') || low === 'your name' || low === 'name') return;
+        const m = trimmed.match(/(?:\[|\(|\s[-\u2013\u2014]\s)\s*pick\s*([123])\s*(?:\]|\))?\s*$/i);
+        if (!m) return;
+        const pickNum = Number(m[1]);
+        const weight = pickNum === 1 ? 3 : pickNum === 2 ? 2 : 1;
+        const numMatch = trimmed.match(/^(\d+)[\.\)]\s*/);
+        const cleanedTitle = trimmed
+          .replace(/^\d+[\.\)]\s*/, '')
+          .replace(/\s*(?:\[|\(|[-\u2013\u2014])\s*pick\s*[123]\s*(?:\]|\))?\s*$/i, '')
+          .trim();
+        const key = cleanedTitle.toLowerCase() || (numMatch ? `prompt-${numMatch[1]}` : `col-${colIdx}`);
+        if (!promptMap.has(key)) {
+          promptMap.set(key, {
+            number: promptMap.size + 1,
+            text: cleanedTitle || `Superlative #${promptMap.size + 1}`,
+            counts: {}
+          });
+        }
+        pickColumns.push({ colIdx, key, weight });
+      });
+
+      const dataRows = rows.slice(1).filter(r => r.some(c => String(c || '').trim() !== ''));
+      let prompts;
+
+      if (pickColumns.length > 0) {
+        dataRows.forEach(r => {
+          pickColumns.forEach(({ colIdx, key, weight }) => {
+            const name = normalizeDynamicName(r[colIdx], canonicalNames);
+            if (!name) return;
+            const entry = promptMap.get(key);
+            entry.counts[name] = (entry.counts[name] || 0) + weight;
+          });
+        });
+        prompts = Array.from(promptMap.values());
+      } else {
+        const voteCols = [];
+        rawHeaders.forEach((h, idx) => {
+          const low = String(h || '').toLowerCase().trim();
+          if (low.includes('timestamp') || low.includes('email') || low === 'your name' || low === 'name') return;
+          voteCols.push(idx);
+        });
+        const promptCount = Math.floor(voteCols.length / 3);
+        prompts = [];
+        for (let p = 0; p < promptCount; p++) {
+          const title = String(rawHeaders[voteCols[p * 3]] || '')
+            .replace(/^\d+[\.\)]\s*/, '')
+            .trim() || `Superlative #${p + 1}`;
+          prompts.push({ number: p + 1, text: title, counts: {} });
+        }
+        dataRows.forEach(r => {
+          for (let p = 0; p < promptCount; p++) {
+            [[voteCols[p * 3], 3], [voteCols[p * 3 + 1], 2], [voteCols[p * 3 + 2], 1]].forEach(([colIdx, weight]) => {
+              const name = normalizeDynamicName(r[colIdx], canonicalNames);
+              if (!name) return;
+              prompts[p].counts[name] = (prompts[p].counts[name] || 0) + weight;
+            });
+          }
+        });
+      }
+
+      const formatted = prompts.map((p, idx) => {
+        const ranked = Object.entries(p.counts)
+          .map(([name, rawPts]) => ({ name, rawPts }))
+          .filter(e => e.rawPts > 0)
+          .sort((a, b) => b.rawPts - a.rawPts || a.name.localeCompare(b.name))
+          .slice(0, 5);
+        return { number: idx + 1, text: p.text, answers: scaleAnswers(ranked) };
+      });
+
+      return {
+        prompts: formatted,
+        roster: Array.from(canonicalNames.values()).sort((a, b) => a.localeCompare(b)),
+        responseCount: dataRows.length,
+        playerCount: canonicalNames.size,
+        hasVotes: formatted.some(p => p.answers.length > 0)
+      };
+    }
+
+    function parseBoardTallyCsv(rows) {
+      const header = (rows[0] || []).map(h => String(h || '').trim());
+      const numColIdx = header.findIndex(h => /^prompt\s*#?$|^#$|^round\s*#?$/i.test(h));
+      const textColIdx = header.findIndex(h => /superlative|question|prompt/i.test(h) && !/^prompt\s*#?$|^#$/i.test(h));
+      const resolvedNumIdx = numColIdx >= 0 ? numColIdx : 0;
+      const resolvedTextIdx = textColIdx >= 0 ? textColIdx : (resolvedNumIdx === 0 ? 1 : 0);
+
+      const canonicalNames = new Map();
+      const playerCols = [];
+      header.forEach((h, idx) => {
+        if (idx === resolvedNumIdx || idx === resolvedTextIdx) return;
+        const low = h.toLowerCase();
+        if (!h || low.includes('total') || low === 'sum') return;
+        const norm = normalizeDynamicName(h, canonicalNames);
+        if (norm) playerCols.push({ idx, name: norm });
+      });
+
+      const formatted = [];
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const firstLow = String(r[resolvedNumIdx] || '').toLowerCase().trim();
+        const secondLow = String(r[resolvedTextIdx] || '').toLowerCase().trim();
+        if (firstLow.includes('total') || secondLow.includes('total across') || secondLow === 'total') continue;
+        const promptText = String(r[resolvedTextIdx] || '').trim();
+        if (!promptText && !firstLow) continue;
+
+        const ranked = playerCols
+          .map(pc => ({ name: pc.name, rawPts: Number(String(r[pc.idx] || '').replace(/,/g, '')) || 0 }))
+          .filter(e => e.rawPts > 0)
+          .sort((a, b) => b.rawPts - a.rawPts || a.name.localeCompare(b.name))
+          .slice(0, 5);
+
+        formatted.push({
+          number: formatted.length + 1,
+          text: promptText || `Superlative #${formatted.length + 1}`,
+          answers: scaleAnswers(ranked)
+        });
+      }
+
+      const maxRowTotal = formatted.reduce(
+        (m, p) => Math.max(m, p.answers.reduce((s, a) => s + a.rawPts, 0)),
+        0
+      );
+      return {
+        prompts: formatted,
+        roster: Array.from(canonicalNames.values()).sort((a, b) => a.localeCompare(b)),
+        responseCount: Math.round(maxRowTotal / 6),
+        playerCount: playerCols.length,
+        hasVotes: formatted.some(p => p.answers.length > 0)
+      };
+    }
+
+    async function importFromGoogleSheet() {
+      const raw = document.getElementById('sheetUrlInput').value;
+      const sheetId = extractSheetId(raw);
+      const tabName = document.getElementById('sourceTabSelect').value;
+
+      if (!sheetId) {
+        showImportStatus('Please paste a valid Google Sheet URL (not a /d/e/ publish link) or Sheet ID.', true);
+        return;
+      }
+
+      showImportStatus(`Fetching "${tabName}" in Zero-Spoiler Mode...`);
+
+      try {
+        const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}`;
+        const res = await fetch(url);
+        if (!res.ok) {
+          showImportStatus(`Fetch failed (HTTP ${res.status}). Confirm the sheet is shared as "Anyone with the link can view."`, true);
+          return;
+        }
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        const text = await res.text();
+        if (ct.includes('text/html') || text.trimStart().startsWith('<')) {
+          showImportStatus('Google returned an auth/HTML page instead of CSV. Share the sheet as "Anyone with the link can view."', true);
+          return;
+        }
+
+        const rows = parseCsvRows(text);
+        if (rows.length === 0) {
+          showImportStatus(`"${tabName}" returned an empty CSV.`, true);
+          return;
+        }
+        if ((rows[0][0] || '').toLowerCase().includes('nye cabin superlative feud')) {
+          showImportStatus(`Tab "${tabName}" fell back to START HERE. Double-check the exact tab name.`, true);
+          return;
+        }
+
+        const hasPickSuffix = rows[0].some(c => /pick\s*[123]/i.test(c));
+        const isBoardTally = tabName.toLowerCase().includes('tally') ||
+          (!hasPickSuffix && rows[0].some(c => /superlative/i.test(c)));
+
+        const parsed = isBoardTally ? parseBoardTallyCsv(rows) : parseFormResponsesCsv(rows);
+        state.livePrompts = parsed.prompts;
+        state.liveRoster = parsed.roster || [];
+
+        if (!parsed.hasVotes) {
+          showImportStatus(`Connected to "${tabName}" cleanly, but 0 votes have been submitted yet! Staying in Demo Mode until friends submit the Google Form.`, false);
+          state.isDemoMode = true;
+          updateDemoToggleUI();
+          updateSubtitle();
+          return;
+        }
+
+        state.isDemoMode = false;
+        state.prompts = parsed.prompts;
+        state.roster = state.liveRoster;
+        state.currentPromptIndex = 0;
+        state.liveSourceLabel = isBoardTally
+          ? `BOARD TALLY (~${parsed.responseCount} ballots)`
+          : `${parsed.responseCount} Form Response${parsed.responseCount === 1 ? '' : 's'}`;
+        state.revealed = {};
+        state.strikes = 0;
+        updateDemoToggleUI();
+        populatePromptDropdown();
+        populateGuessDropdown();
+        renderBoard();
+        updateSubtitle();
+        showImportStatus(`Zero-Spoiler Import Complete: loaded ${state.liveSourceLabel} across ${parsed.prompts.length} prompts and ${parsed.playerCount} players.`);
+      } catch (err) {
+        showImportStatus(`Could not fetch "${tabName}" (${err && err.message ? err.message : 'network/CORS error'}). Confirm the sheet is shared publicly.`, true);
+      }
+    }
+
+    function showImportStatus(msg, isError) {
+      const box = document.getElementById('importStatus');
+      box.className = 'import-status ' + (isError ? 'status-err' : 'status-ok');
+      box.textContent = msg;
+    }
+
+    function openImportModal() { document.getElementById('importModal').classList.remove('hidden'); }
+    function closeImportModal() { document.getElementById('importModal').classList.add('hidden'); }
+
+    function useDemoSurvey() {
+      state.isDemoMode = true;
+      state.prompts = buildDemoPrompts();
+      state.roster = buildDemoRoster();
+      state.currentPromptIndex = 0;
+      state.revealed = {};
+      state.strikes = 0;
+      state.stealMode = false;
+      updateDemoToggleUI();
+      populatePromptDropdown();
+      populateGuessDropdown();
+      renderBoard();
+      updateSubtitle();
+      showImportStatus('Loaded Demo Survey votes across all 12 superlatives.', false);
+    }
+
+    function toggleDemoMode() {
+      if (state.isDemoMode) {
+        if (!state.livePrompts || !state.livePrompts.some(p => p.answers.length > 0)) {
+          openImportModal();
+          showImportStatus('Import submitted votes from Form Responses 1 or BOARD TALLY first to exit Demo Mode.', false);
+          return;
+        }
+        state.isDemoMode = false;
+        state.prompts = state.livePrompts;
+        state.roster = state.liveRoster;
+      } else {
+        state.isDemoMode = true;
+        state.prompts = buildDemoPrompts();
+        state.roster = buildDemoRoster();
+      }
+      state.currentPromptIndex = 0;
+      state.revealed = {};
+      state.strikes = 0;
+      state.stealMode = false;
+      updateDemoToggleUI();
+      populatePromptDropdown();
+      populateGuessDropdown();
+      renderBoard();
+      updateSubtitle();
+    }
+
+    function updateDemoToggleUI() {
+      const btn = document.getElementById('demoToggleBtn');
+      const lbl = document.getElementById('demoToggleLabel');
+      if (state.isDemoMode) {
+        lbl.textContent = 'Demo: ON';
+        btn.className = 'btn btn-amber';
+      } else {
+        lbl.textContent = 'Live Votes';
+        btn.className = 'btn btn-green-outline';
+      }
+    }
+
+    function updateSubtitle() {
+      const sub = document.getElementById('statusSubtitle');
+      const badge = document.getElementById('ballotCountBadge');
+      if (state.isDemoMode) {
+        sub.textContent = `Demo Survey Loaded · ${state.prompts.length} Prompts`;
+        badge.textContent = 'Demo Survey';
+      } else {
+        sub.textContent = `Live Votes (${state.liveSourceLabel}) · ${state.prompts.length} Prompts`;
+        badge.textContent = state.liveSourceLabel;
+      }
+    }
+
+    // =========================================================================
+    // BOARD RENDERING, GUESSING & GAMEPLAY
+    // =========================================================================
+    function populatePromptDropdown() {
+      const sel = document.getElementById('promptSelect');
+      sel.innerHTML = state.prompts.map((p, idx) =>
+        `<option value="${idx}">#${p.number}: ${escapeHtml(p.text)}</option>`
+      ).join('');
+      sel.value = String(state.currentPromptIndex);
+    }
+
+    function populateGuessDropdown() {
+      const sel = document.getElementById('guessSelect');
+      if (!sel) return;
+      const names = (state.roster || []).slice().sort((a, b) => a.localeCompare(b));
+      sel.innerHTML = '<option value="">\u2014 Select a guess \u2014</option>' +
+        names.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+      sel.value = '';
+    }
+
+    function showGuessToast(msg, tone) {
+      const box = document.getElementById('guessToast');
+      if (!box) return;
+      clearTimeout(guessToastTimer);
+      const cls = tone === 'correct' ? 'toast-correct' : (tone === 'wrong' ? 'toast-wrong' : 'toast-info');
+      box.className = 'guess-toast ' + cls;
+      box.textContent = msg;
+      guessToastTimer = setTimeout(() => { box.classList.add('hidden'); }, 2400);
+    }
+
+    function hideGuessToast() {
+      clearTimeout(guessToastTimer);
+      const box = document.getElementById('guessToast');
+      if (box) box.classList.add('hidden');
+    }
+
+    function submitGuess() {
+      const sel = document.getElementById('guessSelect');
+      const rawGuess = sel ? String(sel.value || '').trim() : '';
+      if (!rawGuess) return;
+      const prompt = state.prompts[state.currentPromptIndex];
+      if (!prompt) { if (sel) sel.value = ''; return; }
+
+      const validAnswers = (prompt.answers || []).filter(a => a && a.rawPts > 0).slice(0, 5);
+      const matchIdx = validAnswers.findIndex(a => a.name.toLowerCase() === rawGuess.toLowerCase());
+      if (sel) sel.value = '';
+
+      if (matchIdx >= 0) {
+        const key = `${state.currentPromptIndex}|${matchIdx}`;
+        const ans = validAnswers[matchIdx];
+        if (state.revealed[key]) {
+          showGuessToast('Already on the board!', 'info');
+          return;
+        }
+        state.revealed[key] = true;
+        sfxDing();
+        renderBoard();
+        const pts = getDisplayPoints(ans) * state.multiplier;
+        const unit = state.scaleTo100 ? 'PTS' : 'WT';
+        showGuessToast(`${ans.name} is #${matchIdx + 1}! (+${pts} ${unit})`, 'correct');
+      } else {
+        showGuessToast(state.stealMode ? 'Steal missed! Not in the top 5.' : 'Not in the top 5!', 'wrong');
+        triggerStrike();
+      }
+    }
+
+    function getDisplayPoints(ans) {
+      return state.scaleTo100 ? ans.scaledPts : ans.rawPts;
+    }
+
+    function renderBoard() {
+      const prompt = state.prompts[state.currentPromptIndex];
+      if (!prompt) return;
+
+      document.getElementById('promptSelect').value = String(state.currentPromptIndex);
+      document.getElementById('promptLabel').textContent = `Round ${state.currentPromptIndex + 1} of ${state.prompts.length}`;
+      document.getElementById('promptText').textContent = prompt.text;
+
+      const grid = document.getElementById('feudBoardGrid');
+      grid.innerHTML = '';
+
+      const validAnswers = (prompt.answers || []).filter(a => a && a.rawPts > 0).slice(0, 5);
+      const slotCount = validAnswers.length;
+
+      if (slotCount === 0) {
+        grid.className = 'board-grid single-col';
+        const empty = document.createElement('div');
+        empty.className = 'empty-msg';
+        empty.textContent = 'No votes recorded for this prompt yet.';
+        grid.appendChild(empty);
+        renderStrikes();
+        updatePotDisplay();
+        updateStealUI();
+        updateTeamUI();
+        return;
+      }
+
+      grid.className = slotCount === 1 ? 'board-grid single-col' : 'board-grid';
+      const half = Math.ceil(slotCount / 2);
+      const visualOrder = [];
+      for (let r = 0; r < half; r++) {
+        visualOrder.push(r);
+        if (r + half < slotCount) visualOrder.push(r + half);
+      }
+
+      visualOrder.forEach(slotIdx => {
+        const ans = validAnswers[slotIdx];
+        const key = `${state.currentPromptIndex}|${slotIdx}`;
+        const isRev = !!state.revealed[key];
+        const stage = document.createElement('div');
+        stage.className = 'feud-tile-stage' + (isRev ? ' revealed' : '');
+        const pts = getDisplayPoints(ans);
+        const ptsLabel = state.scaleTo100 ? 'PTS' : 'WT';
+        stage.onclick = () => toggleReveal(slotIdx);
+        stage.innerHTML = `
+          <div class="feud-tile-inner">
+            <div class="feud-face feud-face-front">
+              <span class="feud-num-badge">${slotIdx + 1}</span>
+            </div>
+            <div class="feud-face feud-face-back">
+              <span class="answer-name">${escapeHtml(ans.name)}</span>
+              <div class="feud-pts-box">
+                <span class="pts-num">${pts}</span>
+                <span class="pts-unit">${ptsLabel}</span>
+              </div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(stage);
+      });
+
+      renderStrikes();
+      updatePotDisplay();
+      updateStealUI();
+      updateTeamUI();
+    }
+
+    function toggleReveal(slotIdx) {
+      const prompt = state.prompts[state.currentPromptIndex];
+      if (!prompt || !prompt.answers[slotIdx]) return;
+      const key = `${state.currentPromptIndex}|${slotIdx}`;
+      const willReveal = !state.revealed[key];
+      state.revealed[key] = willReveal;
+      if (willReveal) sfxDing();
+      renderBoard();
+    }
+
+    function revealAllAnswers() {
+      const prompt = state.prompts[state.currentPromptIndex];
+      if (!prompt) return;
+      let playedSound = false;
+      prompt.answers.forEach((_, idx) => {
+        const key = `${state.currentPromptIndex}|${idx}`;
+        if (!state.revealed[key]) { state.revealed[key] = true; playedSound = true; }
+      });
+      if (playedSound) sfxDing();
+      renderBoard();
+    }
+
+    function computeCurrentPot() {
+      const prompt = state.prompts[state.currentPromptIndex];
+      if (!prompt) return 0;
+      let sum = 0;
+      prompt.answers.forEach((ans, idx) => {
+        if (state.revealed[`${state.currentPromptIndex}|${idx}`]) sum += getDisplayPoints(ans);
+      });
+      return sum * state.multiplier;
+    }
+
+    function updatePotDisplay() {
+      document.getElementById('roundPotDisplay').textContent = computeCurrentPot();
+      document.getElementById('potModeLabel').textContent =
+        state.multiplier > 1 ? `Round Pot (${state.multiplier}x)` : 'Round Pot';
+    }
+
+    function togglePointDisplay() {
+      state.scaleTo100 = !state.scaleTo100;
+      document.getElementById('scoreModeLabel').textContent = state.scaleTo100 ? 'Scale: 100' : 'Raw: 3/2/1';
+      renderBoard();
+    }
+
+    function setActiveTeam(idx) {
+      state.activeTeam = idx;
+      updateTeamUI();
+      updateStealUI();
+    }
+
+    function updateTeamUI() {
+      [0, 1].forEach(idx => {
+        const card = document.getElementById(`teamCard${idx}`);
+        const badge = document.getElementById(`teamTurnBadge${idx}`);
+        document.getElementById(`teamScore${idx}`).textContent = state.teams[idx].score;
+        const isActive = state.activeTeam === idx;
+        card.className = 'team-card' + (isActive ? ' active' : '');
+        badge.classList.toggle('hidden', !isActive);
+      });
+    }
+
+    function awardRoundToTeam(teamIdx) {
+      const pot = computeCurrentPot();
+      if (pot <= 0) return;
+      state.teams[teamIdx].score += pot;
+      state.stealMode = false;
+      sfxFanfare();
+      updateTeamUI();
+      updateStealUI();
+    }
+
+    function adjustTeamScore(teamIdx, delta) {
+      state.teams[teamIdx].score = Math.max(0, state.teams[teamIdx].score + delta);
+      updateTeamUI();
+    }
+
+    function toggleStealMode() {
+      state.stealMode = !state.stealMode;
+      if (state.stealMode) state.activeTeam = state.activeTeam === 0 ? 1 : 0;
+      updateTeamUI();
+      updateStealUI();
+    }
+
+    function updateStealUI() {
+      const banner = document.getElementById('stealBanner');
+      const btn = document.getElementById('stealBtn');
+      banner.classList.toggle('hidden', !state.stealMode);
+      if (state.stealMode) {
+        document.getElementById('stealTeamName').textContent = state.teams[state.activeTeam].name;
+        btn.className = 'btn btn-steal-on';
+      } else {
+        btn.className = 'btn btn-blue';
+      }
+    }
+
+    function renderStrikes() {
+      document.getElementById('strikeIndicators').innerHTML = [1, 2, 3].map(n =>
+        `<span class="strike-box${state.strikes >= n ? ' on' : ''}">X</span>`
+      ).join('');
+    }
+
+    function triggerStrike() {
+      sfxBuzzer();
+      if (!state.stealMode) state.strikes = Math.min(3, state.strikes + 1);
+      renderStrikes();
+      const countToShow = state.stealMode ? 1 : state.strikes;
+      const overlay = document.getElementById('strikeOverlay');
+      document.getElementById('strikeOverlayBox').innerHTML = Array.from({ length: countToShow }, () =>
+        `<div class="strike-x">X</div>`
+      ).join('');
+      overlay.classList.remove('hidden');
+      clearTimeout(strikeTimer);
+      strikeTimer = setTimeout(() => {
+        overlay.classList.add('hidden');
+        if (!state.stealMode && state.strikes === 3) {
+          state.stealMode = true;
+          state.activeTeam = state.activeTeam === 0 ? 1 : 0;
+          updateTeamUI();
+          updateStealUI();
+        }
+      }, 1150);
+    }
+
+    function clearStrikes() { state.strikes = 0; renderStrikes(); }
+
+    function selectPrompt(idx) {
+      state.currentPromptIndex = Math.max(0, Math.min(state.prompts.length - 1, idx));
+      state.strikes = 0;
+      state.stealMode = false;
+      const sel = document.getElementById('guessSelect');
+      if (sel) sel.value = '';
+      hideGuessToast();
+      renderBoard();
+    }
+
+    function changePrompt(delta) {
+      selectPrompt((state.currentPromptIndex + delta + state.prompts.length) % state.prompts.length);
+    }
+
+    function nextRoundClean() { changePrompt(1); }
+
+    function resetCurrentRound() {
+      const prompt = state.prompts[state.currentPromptIndex];
+      if (!prompt) return;
+      prompt.answers.forEach((_, idx) => { delete state.revealed[`${state.currentPromptIndex}|${idx}`]; });
+      state.strikes = 0;
+      state.stealMode = false;
+      hideGuessToast();
+      renderBoard();
+    }
+
+    function resetAllScores() {
+      state.teams[0].score = 0;
+      state.teams[1].score = 0;
+      updateTeamUI();
+    }
+
+    function crownWinner() {
+      const [t0, t1] = state.teams;
+      const msg = t0.score === t1.score
+        ? `It's a Tie! (${t0.score} pts)`
+        : (t0.score > t1.score ? `${t0.name} (${t0.score} pts)` : `${t1.name} (${t1.score} pts)`);
+      document.getElementById('winnerText').textContent = msg;
+      document.getElementById('winnerBanner').classList.remove('hidden');
+      sfxFanfare();
+      launchConfetti();
+    }
+
+    function launchConfetti() {
+      try {
+        const canvas = document.getElementById('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#ffcc00', '#1d53d8', '#38bdf8', '#34d399', '#ff2e4c', '#ffffff'];
+        const pieces = Array.from({ length: 140 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * canvas.height * 0.4,
+          w: 6 + Math.random() * 6,
+          h: 10 + Math.random() * 8,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vy: 3 + Math.random() * 4.5,
+          vx: (Math.random() - 0.5) * 2.8,
+          rot: Math.random() * Math.PI
+        }));
+        let frames = 0;
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += 0.08;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          frames++;
+          if (frames < 180) requestAnimationFrame(draw);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        draw();
+      } catch (e) {}
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key >= '1' && e.key <= '5') toggleReveal(Number(e.key) - 1);
+      else if (e.key.toLowerCase() === 'x') triggerStrike();
+      else if (e.key.toLowerCase() === 's') toggleStealMode();
+      else if (e.key === 'ArrowRight') changePrompt(1);
+      else if (e.key === 'ArrowLeft') changePrompt(-1);
+    });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function init() {
+      state.prompts = buildDemoPrompts();
+      state.roster = buildDemoRoster();
+      populatePromptDropdown();
+      populateGuessDropdown();
+      updateDemoToggleUI();
+      updateSubtitle();
+      renderBoard();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>
