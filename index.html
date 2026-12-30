@@ -1062,7 +1062,15 @@
     .fm-q{width:40%;line-height:1.35;color:#cbd5ff;}
     .fm-pick{display:flex;gap:6px;align-items:center;}
     .fm-pick select{flex:1;min-width:0;}
-    .fm-pts{min-width:38px;text-align:right;font-weight:800;color:#fde047;font-variant-numeric:tabular-nums;}
+    .fm-pts{min-width:38px;text-align:center;font-weight:800;color:#fde047;font-variant-numeric:tabular-nums;}
+    /* A pick worth nothing reads 0, but a dim one: a bright yellow 0 sitting
+       among bright yellow scores looks like a score at a glance. */
+    .fm-zero{color:#6b7aa8 !important;}
+    /* The total sits centred over the dropdown, with the score gutter kept
+       empty beside it so the columns still line up down the table. */
+    .fm-total-slot{flex:1;min-width:0;display:flex;justify-content:center;}
+    .fm-pts-gap{min-width:38px;}
+    .fm-pts.fm-total{min-width:52px;}
     .fm-dupe{color:#f87171 !important;}
     .fm-hidden-cell{filter:blur(7px);opacity:.75;pointer-events:none;user-select:none;}
     .fm-total-row td{border-top:2px solid rgba(251,191,36,.5);border-bottom:none;
@@ -2509,18 +2517,21 @@ function renderFastMoney() {
         hidden ? `Question ${i + 1} &mdash; hidden` : escapeHtml(q)}</td>
       <td><div class="fm-pick${state.fm.hideP1 ? " fm-hidden-cell" : ""}">
         <select class="field-input" onchange="fmSetAnswer('p1', ${i}, this.value)">${opts(row.p1)}</select>
-        ${fmPtsCell(i + ":p1", "", a || "")}</div></td>
+        ${fmPtsCell(i + ":p1", row.p1 && !a ? " fm-zero" : "", row.p1 ? a : "")}</div></td>
       <td><div class="fm-pick">
         <select class="field-input" onchange="fmSetAnswer('p2', ${i}, this.value)">${opts(row.p2)}</select>
-        ${fmPtsCell(i + ":p2", dupe ? " fm-dupe" : "", dupe ? "DUP" : (b || ""))}</div></td>
+        ${fmPtsCell(i + ":p2", dupe ? " fm-dupe" : (row.p2 && !b ? " fm-zero" : ""),
+          dupe ? "DUP" : (row.p2 ? b : ""))}</div></td>
     </tr>`;
   }).join("");
 
   document.getElementById("fmBody").innerHTML = body + `
     <tr class="fm-total-row">
       <td class="fm-q">Team total</td>
-      <td>${fmPtsCell("total", " fm-total", p1Total)}</td>
-      <td>${fmPtsCell("total", " fm-total", p2Total)}</td>
+      <td><div class="fm-pick"><span class="fm-total-slot">${
+        fmPtsCell("total", " fm-total", p1Total)}</span><span class="fm-pts-gap"></span></div></td>
+      <td><div class="fm-pick"><span class="fm-total-slot">${
+        fmPtsCell("total", " fm-total", p2Total)}</span><span class="fm-pts-gap"></span></div></td>
     </tr>`;
 
   const t0 = fmTeamTotal(0), t1 = fmTeamTotal(1);
