@@ -7,9 +7,11 @@ Three files, no server:
 |---|---|---|
 | `vote.html` | everyone, beforehand | Anonymous ballot. Two names per question. |
 | `index.html` | the host, on the night | The game board. Shuffles rounds, runs Fast Money. |
-| `questions.js` | you, once | Roster, questions, weights, board rules. **Edit this and nothing else.** |
+| `results.html` | the host, **afterwards** | Full poll tally — the receipts. Spoilers. |
+| `questions.js` | you, once | Sheet ID, script URL, roster, questions, rules. **Edit this and nothing else.** |
+| `feud-data.js` | nobody | Shared sheet-reading and tallying, used by the board and the results page. |
 
-Votes live in a Google Sheet that the board reads straight from the browser,
+Votes live in a Google Sheet that the pages read straight from the browser,
 so GitHub Pages is enough to host the whole thing.
 
 ---
@@ -72,6 +74,21 @@ tab or a sleeping laptop costs nothing — reopen the page and you're back on th
 same round with the same scores, tiles and strikes. **Reset Game** clears all of
 it and starts over on demo votes; it asks first.
 
+### The receipts — `results.html`
+
+Opens the same sheet with the same tallying code as the board and shows the
+**complete** poll: every person named on every question, their point total, and
+a dashed line marking where the board cut off. Gold rows made the board, grey
+rows got votes and missed. Settle any "no way that was the answer" argument by
+pointing at it.
+
+It covers both routes at once, since `vote.html` and the Google Form write to
+the same tab. **Print / Save PDF** and **Download CSV** give you a copy that
+outlives the sheet.
+
+> It sits behind a spoiler gate for a reason: it gives away every answer. Don't
+> open it until the game is over, especially if you're hosting.
+
 ---
 
 ## Setup
@@ -91,10 +108,10 @@ Share it so the board can read it:
 Not optional. Without it the board's fetch returns `401` and the import fails
 with "Failed to fetch" — easily the most common thing to get wrong.
 
-Put the ID in `index.html`:
+Put the ID at the top of `questions.js`:
 
 ```js
-const SHEET_ID = "your_sheet_id_here";
+var SHEET_ID = "your_sheet_id_here";
 ```
 
 ### Step 2 — pick a voting route
@@ -111,10 +128,10 @@ submit.
 3. **Deploy → New deployment → Web app**:
    - **Execute as:** Me
    - **Who has access:** **Anyone** ← must be *Anyone*, not *Anyone with a Google account*
-4. Authorise, then copy the `/exec` URL into `vote.html`:
+4. Authorise, then copy the `/exec` URL into `questions.js`:
 
 ```js
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfy.../exec";
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfy.../exec";
 ```
 
 5. Send everyone `https://<you>.github.io/<repo>/vote.html`.
@@ -169,12 +186,23 @@ email collection off behaves the same.
 **Doesn't.**
 
 - A link-viewable sheet means the **raw ballot rows are publicly readable** by
-  anyone with the ID, which is in `index.html`. The rows are anonymous, so this
+  anyone with the ID, which is in `questions.js`. The rows are anonymous, so this
   is a spoiler risk rather than a privacy one.
-- **Nothing stops ballot stuffing,** and nothing can enforce "don't vote for
-  yourself" — both need to know who people are, which is what we gave up.
-  `vote.html` sets a `localStorage` flag that stops honest double-submits on
-  one device and no more. Fine among friends; don't elect anyone with it.
+- **One ballot per device is a courtesy, not a control.** After submitting,
+  `vote.html` replaces itself with a "Thanks for voting" screen and won't hand
+  the ballot back. That stops the honest double-submit and the accidental
+  resubmit, which is the case that actually happens — but it's a
+  `localStorage` marker, so a different phone, another browser, incognito or
+  clearing site data all get straight past it. Because the ballot is anonymous
+  there is nothing server-side to check a repeat against; that's the trade, not
+  an oversight. Add `?again=1` to the URL to deliberately vote again on a
+  shared device.
+
+  If you ever need this enforced, hand each person a one-time code and have
+  `Code.gs` reject a code it has already seen — still anonymous (the code says
+  *a valid voter*, not *who*), but it means distributing codes.
+
+- Voting for yourself is allowed, and couldn't be prevented anyway.
 - Timestamps are stored. If you know who picked up their phone when, that is a
   weak de-anonymising signal. Delete the Timestamp column after voting closes
   if it matters.
@@ -190,7 +218,9 @@ email collection off behaves the same.
 | `nobody has voted yet` | Tab parsed fine but is empty, or titles lack `[Pick n]`. |
 | Questions greyed out in the picker | No votes for them yet. |
 | Fewer than 10 rounds shuffled | A tier doesn't have enough voted-on questions. |
-| Ballot says "isn't connected yet" | `SCRIPT_URL` still blank in `vote.html`. |
+| Ballot says "isn't connected yet" | `SCRIPT_URL` still blank in `questions.js`. |
+| Ballot shows "Thanks for voting" | That device already voted. Add `?again=1` to the URL. |
+| Results page says nothing loaded | Same sheet-sharing problem as the board. |
 | Ballot won't send | Deployment isn't **Anyone**, or you edited `Code.gs` without re-deploying. |
 | Board is blank after an edit | A saved game from the old `questions.js`. Press **Reset Game**. |
 
@@ -205,5 +235,5 @@ The board in `index.html` began as
 [AustinEel/nye-ffeud-2026](https://github.com/AustinEel/nye-ffeud-2026) and has
 been substantially reworked since: tiered question bank, shuffle and manual
 picker, two-pick weighted survey, top-4 board with tie handling, two strikes,
-Fast Money, setup test and save/restore. The ballot page, Apps Script backend
-and Form generator are new.
+Fast Money, setup test and save/restore. The ballot page, results page, Apps
+Script backend, shared data layer and Form generator are new.
