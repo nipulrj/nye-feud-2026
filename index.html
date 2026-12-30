@@ -774,23 +774,18 @@
       100% { transform: scale(0.92); opacity: 0; }
     }
 
+    /* The X is an image with its own frame and transparent ground, so it
+       needs no box of its own -- just a size, a glow and the pop. */
     .strike-x {
-      width: 120px;
-      height: 140px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-display);
-      font-size: 96px;
-      font-weight: 700;
-      color: var(--red-bright);
-      background: rgba(15, 0, 10, 0.9);
-      border: 6px solid var(--red-bright);
-      border-radius: 20px;
-      line-height: 1;
-      text-shadow: 0 0 24px rgba(255, 46, 76, 0.75);
-      box-shadow: 0 0 50px rgba(255, 46, 76, 0.55);
+      width: 150px;
+      height: 150px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 30px rgba(255, 46, 76, 0.8));
       animation: strikePop 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @media (max-width: 720px) {
+      .strike-x { width: 104px; height: 104px; }
     }
 
     /* WINNER BANNER */
@@ -1024,6 +1019,7 @@
   #pwgate .pwgate-foot{margin:16px 0 0;font-size:12px;color:#9aa6d8;}
   #pwgate .pwgate-foot a{color:#fde047;}
 </style>
+<link rel="preload" as="image" href="strike-x.png">
 </head>
 <body class="locked">
 <div id="pwgate">
@@ -1856,7 +1852,10 @@ function triggerStrike() {
   sfxBuzzer();
   const overlay = document.getElementById("strikeOverlay");
   const box = document.getElementById("strikeOverlayBox");
-  box.innerHTML = Array(state.strikes).fill("&#10006;").join(" ");
+  // Was bare "&#10006;" text, which matched no selector, so the styling
+  // below never applied and the strike showed as small white glyphs.
+  box.innerHTML = Array(state.strikes)
+    .fill('<img src="strike-x.png" alt="Strike" class="strike-x">').join("");
   overlay.classList.remove("hidden");
   clearTimeout(strikeTimer);
   strikeTimer = setTimeout(() => {
