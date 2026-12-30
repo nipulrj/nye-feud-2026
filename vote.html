@@ -42,11 +42,15 @@
   .q{font-family:var(--font-display);font-size:clamp(17px,4.6vw,22px);line-height:1.32;text-align:center;
      margin:0 0 16px;text-transform:uppercase;letter-spacing:.015em;}
 
-  .slots{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:15px;}
-  .slot{background:rgba(0,0,0,.3);border:2px dashed rgba(251,191,36,.45);border-radius:12px;
+  /* Four columns, each slot spanning two, so a slot left alone on the last
+     row can start at column 2 and sit centred under the pair above it.
+     Works for any odd pick count, not just three. */
+  .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:15px;}
+  .slot{grid-column:span 2;background:rgba(0,0,0,.3);border:2px dashed rgba(251,191,36,.45);border-radius:12px;
         padding:10px 6px;text-align:center;min-height:68px;display:flex;flex-direction:column;
         justify-content:center;gap:3px;transition:all .18s ease;}
   .slot.filled{border-style:solid;border-color:var(--gold);background:rgba(251,191,36,.13);}
+  .slot:last-child:nth-child(odd){grid-column:2 / span 2;}
   .slot .rank{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800;}
   .slot.filled .rank{color:var(--gold);}
   .slot .who{font-size:14px;font-weight:700;line-height:1.2;word-break:break-word;}
