@@ -296,6 +296,19 @@ dropped rather than putting answers on the wrong questions, and every name in
 it is checked against the roster on the way back in. Choosing a different name
 on a shared phone wipes it, so nobody inherits the last person's picks.
 
+## Sound
+
+`good-answer.mp3` plays on every right answer -- a correct guess, a tile
+revealed by hand, Reveal All, a Fast Money answer -- and `wrong-answer.mp3`
+on a strike, whether from a wrong guess or the Strike button. Both are
+fetched when the page loads, and each play uses a clone so three quick
+reveals overlap rather than cutting each other off. If either file is
+missing the board falls back to its built-in tone rather than going silent.
+The speaker button mutes everything, clips included.
+
+Winning a round still uses the built-in fanfare; drop in a file and wire it
+to `sfxFanfare` the same way if you want one.
+
 ## Ties on the board
 
 Answers are ordered by points, and names level on points are ordered

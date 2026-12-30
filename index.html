@@ -1365,8 +1365,36 @@ function tone(freqs, type, dur, gain) {
     });
   } catch (e) {}
 }
-const sfxDing    = () => tone([880, 1174.66], "sine", 0.28, 0.22);
-const sfxBuzzer  = () => tone([130, 138], "sawtooth", 0.55, 0.2);
+/* The supplied clips, fetched up front so the first right answer of the night
+   does not wait on a download. Each play uses a clone, so three quick reveals
+   overlap instead of cutting each other off, and anything that goes wrong
+   falls back to the synth tone rather than leaving the board silent. */
+const SFX_FILES = { good: "good-answer.mp3", wrong: "wrong-answer.mp3" };
+const sfxClips = {};
+Object.keys(SFX_FILES).forEach(k => {
+  try {
+    const a = new Audio(SFX_FILES[k]);
+    a.preload = "auto";
+    sfxClips[k] = a;
+  } catch (e) { sfxClips[k] = null; }
+});
+
+function playClip(key, fallback) {
+  if (!state.soundEnabled) return;
+  const base = sfxClips[key];
+  if (!base) { fallback(); return; }
+  try {
+    const node = base.cloneNode();
+    const p = node.play();
+    if (p && p.catch) p.catch(() => fallback());
+  } catch (e) { fallback(); }
+}
+
+const toneDing   = () => tone([880, 1174.66], "sine", 0.28, 0.22);
+const toneBuzzer = () => tone([130, 138], "sawtooth", 0.55, 0.2);
+
+const sfxDing    = () => playClip("good", toneDing);
+const sfxBuzzer  = () => playClip("wrong", toneBuzzer);
 const sfxFanfare = () => tone([523.25, 659.25, 783.99, 1046.5], "triangle", 0.35, 0.2);
 function toggleSound() {
   state.soundEnabled = !state.soundEnabled;
