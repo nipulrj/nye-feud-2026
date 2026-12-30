@@ -324,9 +324,16 @@ or the host's ear. Tap the team that got there and the panel takes it from
 there:
 
 - The **top answer** ends it at once. Nothing beats #1.
-- **Any other answer**, or a miss, hands one guess to the other side. The
-  better-ranked answer takes the board; a hit always beats a miss.
-- **Both miss** and it goes back to the buzzers for the next pair.
+- **Any other answer** earns the other side a rebuttal: one guess, and the
+  better-ranked of the two takes the board.
+- **A miss** simply passes the turn over. A hit of any rank then wins it.
+- **Both miss** and it becomes sudden death: the turn keeps passing back and
+  forth, and the first answer that lands, wherever it ranks, ends the
+  face-off for that team.
+
+The rebuttal belongs to the opening hit alone. Once both sides have missed,
+nobody has earned the right to be answered, so the next answer on the board
+settles it outright. Play or pass comes up the same way however it ended.
 
 Face-off answers reveal normally and count toward the pot. A wrong one costs
 nothing but the turn -- **no strikes during the face-off**, because nobody

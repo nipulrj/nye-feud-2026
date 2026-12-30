@@ -2005,35 +2005,57 @@ function faceOffBuzz(team) {
 }
 
 /* Whose turn it is to answer: the buzzer first, then the other side. */
+/* Whose turn it is: the team that buzzed, then simply the other side each
+   time. The duel used to stop dead after two guesses; it now keeps passing
+   back and forth, and faceOffGuess decides when it is over. */
 function faceOffTurn() {
   const f = state.faceOff;
-  if (f.who === null || f.tries.length >= 2) return null;
-  return f.tries.length === 0 ? f.who : (f.who === 0 ? 1 : 0);
+  if (f.who === null || f.winner !== null) return null;
+  if (!f.tries.length) return f.who;
+  return f.tries[f.tries.length - 1].team === 0 ? 1 : 0;
 }
 
 /* One guess from the team on turn. idx is the answer's rank, or -1 for a miss. */
+/* The duel, in three shapes:
+
+     1st guess   the team that buzzed. #1 wins outright. Any lower answer
+                 earns the other side a rebuttal. A miss just passes over.
+     2nd guess   the reply. Where either side is on the board the better
+                 rank takes it; a hit always beats a miss. Both missing
+                 settles nothing and drops into the third shape.
+     3rd on      sudden death. No more rebuttals: the first answer that
+                 lands, wherever it ranks, ends the face-off for that team.
+
+   Only the opening hit is worth a rebuttal. Once both have missed, nobody
+   has earned the right to be answered. */
 function faceOffGuess(idx) {
   const f = state.faceOff;
   const team = faceOffTurn();
   if (team === null) return;
   f.tries.push({ team: team, idx: idx });
 
-  // The top answer ends it there and then -- nothing can beat it.
-  if (idx === 0) { faceOffDecide(team); return; }
+  if (idx === 0) { faceOffDecide(team); return; }   // nothing beats the top answer
 
-  if (f.tries.length < 2) { renderFaceOff(); scheduleSave(); return; }
+  const n = f.tries.length;
 
-  const [a, b] = f.tries;
-  if (a.idx < 0 && b.idx < 0) {       // both missed: next pair buzzes in
-    f.who = null;
-    f.tries = [];
-    showGuessToast("Both missed \u2014 next two players buzz in.", "wrong");
-    renderFaceOff();
-    scheduleSave();
+  if (n === 1) { renderFaceOff(); scheduleSave(); return; }
+
+  if (n === 2) {
+    const [a, b] = f.tries;
+    if (a.idx < 0 && b.idx < 0) {
+      showGuessToast("Both missed \u2014 first answer now takes it.", "wrong");
+      renderFaceOff();
+      scheduleSave();
+      return;
+    }
+    const rank = t => (t.idx < 0 ? 99 : t.idx);
+    faceOffDecide(rank(a) <= rank(b) ? a.team : b.team);
     return;
   }
-  const rank = t => (t.idx < 0 ? 99 : t.idx);
-  faceOffDecide(rank(a) <= rank(b) ? a.team : b.team);
+
+  if (idx >= 0) { faceOffDecide(team); return; }    // sudden death: a hit ends it
+  renderFaceOff();
+  scheduleSave();
 }
 
 function faceOffDecide(team) {
@@ -2067,7 +2089,8 @@ function renderFaceOff() {
   const msg = document.getElementById("faceOffMsg");
   const btns = document.getElementById("faceOffBtns");
   const team = i => escapeHtml(state.teams[i].name);
-  const trail = f.tries.map(t =>
+  const shown = f.tries.slice(-4);
+  const trail = (f.tries.length > 4 ? "&hellip; " : "") + shown.map(t =>
     `${team(t.team)}: ${t.idx < 0 ? "missed" : "#" + (t.idx + 1)}`).join(" &middot; ");
 
   if (f.winner !== null) {
@@ -2081,7 +2104,9 @@ function renderFaceOff() {
       `<button class="btn btn-blue" onclick="faceOffBuzz(${i})">${escapeHtml(t.name)}</button>`).join("");
   } else {
     const turn = faceOffTurn();
-    msg.innerHTML = `<strong>${team(turn)}</strong> to answer \u2014 one guess.`;
+    const sudden = f.tries.length >= 2;
+    msg.innerHTML = `<strong>${team(turn)}</strong> to answer \u2014 ` +
+      (sudden ? "first answer takes it." : "one guess.");
     btns.innerHTML = "";
   }
   if (trail) btns.innerHTML += `<div class="faceoff-trail">${trail}</div>`;
