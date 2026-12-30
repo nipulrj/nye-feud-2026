@@ -1,0 +1,76 @@
+GOOGLE FORM SETUP -- exact question titles
+=========================================
+
+Form settings that MUST be off, or the ballot stops being anonymous:
+  Settings -> Responses -> Collect email addresses .... OFF
+  Settings -> Responses -> Limit to 1 response ........ OFF  (it forces sign-in)
+  Settings -> Responses -> Allow response editing ..... OFF
+
+Add each line below as a DROPDOWN (or multiple choice) question.
+Copy the title EXACTLY -- the board parser keys off the trailing [Pick n].
+Give every question the same 10 options (the roster, at the end of this file).
+
+Then: Responses -> Link to Sheets. The tab must end up named: Form Responses 1
+
+----- 36 QUESTION TITLES -----
+
+1. Most likely to sleep through midnight [Pick 1]
+1. Most likely to sleep through midnight [Pick 2]
+1. Most likely to sleep through midnight [Pick 3]
+
+2. Most likely to turn a chill dinner into a debate [Pick 1]
+2. Most likely to turn a chill dinner into a debate [Pick 2]
+2. Most likely to turn a chill dinner into a debate [Pick 3]
+
+3. Best dressed at the cabin [Pick 1]
+3. Best dressed at the cabin [Pick 2]
+3. Best dressed at the cabin [Pick 3]
+
+4. Most likely to survive a zombie apocalypse [Pick 1]
+4. Most likely to survive a zombie apocalypse [Pick 2]
+4. Most likely to survive a zombie apocalypse [Pick 3]
+
+5. Most likely to go for a 6am workout or run on New Year's Day [Pick 1]
+5. Most likely to go for a 6am workout or run on New Year's Day [Pick 2]
+5. Most likely to go for a 6am workout or run on New Year's Day [Pick 3]
+
+6. Most likely to leave someone on read for 3 days [Pick 1]
+6. Most likely to leave someone on read for 3 days [Pick 2]
+6. Most likely to leave someone on read for 3 days [Pick 3]
+
+7. Most likely to impulse-buy something absurd at 2am [Pick 1]
+7. Most likely to impulse-buy something absurd at 2am [Pick 2]
+7. Most likely to impulse-buy something absurd at 2am [Pick 3]
+
+8. Most likely to bring the best food or snacks [Pick 1]
+8. Most likely to bring the best food or snacks [Pick 2]
+8. Most likely to bring the best food or snacks [Pick 3]
+
+9. Biggest main-character energy [Pick 1]
+9. Biggest main-character energy [Pick 2]
+9. Biggest main-character energy [Pick 3]
+
+10. Most likely to get lost even with Google Maps [Pick 1]
+10. Most likely to get lost even with Google Maps [Pick 2]
+10. Most likely to get lost even with Google Maps [Pick 3]
+
+11. Most likely to accidentally go viral [Pick 1]
+11. Most likely to accidentally go viral [Pick 2]
+11. Most likely to accidentally go viral [Pick 3]
+
+12. Most likely to make a spreadsheet itinerary down to the minute [Pick 1]
+12. Most likely to make a spreadsheet itinerary down to the minute [Pick 2]
+12. Most likely to make a spreadsheet itinerary down to the minute [Pick 3]
+
+----- ANSWER OPTIONS (identical for every question) -----
+
+Austin C
+Austin D
+Benson
+Grace
+Hank
+Jeanette
+Kellie
+Lydia
+Mike
+Nipul
