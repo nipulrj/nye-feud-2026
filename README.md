@@ -89,6 +89,27 @@ outlives the sheet.
 > It sits behind a spoiler gate for a reason: it gives away every answer. Don't
 > open it until the game is over, especially if you're hosting.
 
+### Voting audit
+
+Same page, above the tally, and safe to look at before the game — it shows who
+*voted*, never what they voted for. Each submission writes a row to a
+`Ballot Log` tab: a timestamp and a random token for the browser that sent it.
+You get a live head count, so you know who's still to vote without asking.
+
+A token means **a browser that has voted**. It isn't a phone ID, a person or an
+IP — a web page can't see any of those. Incognito, a different browser or
+cleared site data all produce a new one, and the tokens themselves are random,
+so the log tells you *how many* ballots are in, never *whose*.
+
+**Clear log & unlock phones** wipes the log, which reopens the ballot on every
+phone that already voted, the next time they load the page. It needs the
+`ADMIN_KEY` you set in Apps Script. It does **not** delete the ballots — someone
+who votes again after a clear is counted twice, so use it to hand a shared
+phone to the next person, not to let someone redo their answers.
+
+> Route B (Google Form) has no audit log; Forms doesn't call the script. Use
+> the Form's own response count instead.
+
 ---
 
 ## Setup
@@ -134,7 +155,11 @@ submit.
 var SCRIPT_URL = "https://script.google.com/macros/s/AKfy.../exec";
 ```
 
-5. Send everyone `https://<you>.github.io/<repo>/vote.html`.
+5. *Optional, but needed for the "clear log" button:* **Project Settings →
+   Script properties → Add**, property `ADMIN_KEY`, value any phrase you like.
+   It lives in Apps Script, never in the repo, so publishing the site can't
+   leak it. Leave it unset and clearing is refused outright.
+6. Send everyone `https://<you>.github.io/<repo>/vote.html`.
 
 The script writes the header row itself on the first ballot.
 
@@ -195,12 +220,17 @@ email collection off behaves the same.
   `localStorage` marker, so a different phone, another browser, incognito or
   clearing site data all get straight past it. Because the ballot is anonymous
   there is nothing server-side to check a repeat against; that's the trade, not
-  an oversight. Add `?again=1` to the URL to deliberately vote again on a
-  shared device.
+  an oversight. Two ways past it on purpose: add `?again=1` to the URL, or
+  clear the ballot log from the results page, which reopens the ballot on
+  every phone at once.
 
   If you ever need this enforced, hand each person a one-time code and have
   `Code.gs` reject a code it has already seen — still anonymous (the code says
   *a valid voter*, not *who*), but it means distributing codes.
+
+- **The audit log records browsers, not people.** Its tokens are random and
+  carry no link to a name or a ballot row. It does record *when* each ballot
+  arrived, which is the same weak timing signal as the Timestamp column below.
 
 - Voting for yourself is allowed, and couldn't be prevented anyway.
 - Timestamps are stored. If you know who picked up their phone when, that is a
