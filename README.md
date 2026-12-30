@@ -305,6 +305,29 @@ showing, so a message coming and going never shifts the tiles under the
 host's cursor. Its height is the steal banner's, and while that banner is up
 it has the band to itself; a toast would otherwise stack beneath it.
 
+## The face-off (pass or play)
+
+Every round opens with a duel, the way the televised game does. One player
+from each team steps up, the host reads the question, and the first to buzz
+in answers.
+
+The board does not decide who buzzed first -- that is the buzzer app's job,
+or the host's ear. Tap the team that got there and the panel takes it from
+there:
+
+- The **top answer** ends it at once. Nothing beats #1.
+- **Any other answer**, or a miss, hands one guess to the other side. The
+  better-ranked answer takes the board; a hit always beats a miss.
+- **Both miss** and it goes back to the buzzers for the next pair.
+
+Face-off answers reveal normally and count toward the pot. A wrong one costs
+nothing but the turn -- **no strikes during the face-off**, because nobody
+owns the board yet. Strikes begin once play or pass is chosen.
+
+The winner then picks **Play** to keep the board or **Pass** to hand it over,
+and the round becomes ordinary play. *Skip the face-off* jumps straight to
+that for a round you would rather just play.
+
 Steal is entered by striking out. There is no button for it.
 
 One answer settles it, and the board awards the pot itself: name someone on

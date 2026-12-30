@@ -491,6 +491,52 @@
     }
 
     /* GUESS BAR */
+    /* FACE-OFF */
+    .faceoff {
+      max-width: 620px;
+      margin: 0 auto 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(8, 17, 60, 0.85);
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      text-align: center;
+    }
+    .faceoff-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      font-weight: 700;
+      color: #dbeafe;
+      margin-bottom: 11px;
+    }
+    .faceoff-badge {
+      background: var(--gold);
+      color: #2a1a00;
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-family: var(--font-display);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .faceoff-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .faceoff-btns .btn { min-width: 150px; }
+    .faceoff-skip {
+      margin: 11px 0 0;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      color: #9aa6d8;
+      text-decoration: underline;
+    }
+    .faceoff-trail { margin-top: 10px; font-size: 12.5px; color: #9aa6d8; line-height: 1.6; }
+
     .guess-wrap {
       max-width: 560px;
       margin: 0 auto 18px;
@@ -1179,6 +1225,15 @@
         <h2 id="promptText" class="prompt-title">&nbsp;</h2>
       </div>
 
+      <div id="faceOff" class="faceoff hidden">
+        <div class="faceoff-head">
+          <span class="faceoff-badge">Face-off</span>
+          <span id="faceOffMsg"></span>
+        </div>
+        <div id="faceOffBtns" class="faceoff-btns"></div>
+        <button type="button" class="faceoff-skip" onclick="skipFaceOff()">Skip the face-off</button>
+      </div>
+
       <div class="guess-wrap">
         <div class="guess-row">
           <select id="guessSelect" class="guess-select"
@@ -1356,6 +1411,10 @@ const state = {
   currentRound: 0,
   activeTeam: 0,
   stealMode: false,
+  /* The opening duel. `who` is the team that buzzed in first, `tries` the one
+     guess each side gets, `winner` the team that earned the board and is
+     choosing play or pass. */
+  faceOff: { active: false, who: null, tries: [], winner: null },
   strikes: 0,
   revealed: {},
   roster: ROSTER.slice(),
@@ -1781,7 +1840,7 @@ function renderBoard() {
     grid.appendChild(stage);
   });
 
-  renderStrikes(); updatePotDisplay(); updateStealUI(); updateTeamUI();
+  renderStrikes(); updatePotDisplay(); updateStealUI(); updateTeamUI(); renderFaceOff();
 }
 
 // ===========================================================================
@@ -1796,6 +1855,25 @@ function submitGuess() {
   sel.value = "";
 
   const idx = (r.answers || []).findIndex(a => a.name.toLowerCase() === guess.toLowerCase());
+
+  /* During the face-off a guess belongs to the duel, not the board: it costs
+     no strike, and a miss simply hands the turn to the other side. */
+  const f = state.faceOff;
+  if (f && f.active) {
+    if (f.winner !== null) { showGuessToast("Choose play or pass first.", "info"); return; }
+    if (f.who === null) { showGuessToast("Say who buzzed in first.", "info"); return; }
+    if (idx >= 0) {
+      const key = `${state.currentRound}|${idx}`;
+      if (!state.revealed[key]) { state.revealed[key] = true; renderBoard(); }
+      sfxDing();
+      showGuessToast(`${r.answers[idx].name} is #${idx + 1}!`, "correct");
+    } else {
+      sfxBuzzer();
+      showGuessToast("Not on the board.", "wrong");
+    }
+    faceOffGuess(idx);
+    return;
+  }
 
   /* A steal is one answer and it ends the round either way: on the board and
      the stealing team takes the pot, off it and the team that built the pot
@@ -1827,6 +1905,114 @@ function submitGuess() {
     showGuessToast("Not on the board!", "wrong");
     triggerStrike();
   }
+}
+
+// ===========================================================================
+// FACE-OFF  (pass or play)
+//   The first answer of a round is a duel. One guess each, highest-ranked
+//   answer takes the board, and a miss costs nothing but the turn -- strikes
+//   only start once somebody is playing the board. Which side buzzed in
+//   first is the host's call; the buzzer app decides that, not this page.
+// ===========================================================================
+function startFaceOff() {
+  state.faceOff = { active: true, who: null, tries: [], winner: null };
+  renderFaceOff();
+}
+
+function skipFaceOff() {
+  state.faceOff = { active: false, who: null, tries: [], winner: null };
+  renderFaceOff();
+  scheduleSave();
+}
+
+/* Which team buzzed in first. */
+function faceOffBuzz(team) {
+  state.faceOff.who = team;
+  renderFaceOff();
+  scheduleSave();
+}
+
+/* Whose turn it is to answer: the buzzer first, then the other side. */
+function faceOffTurn() {
+  const f = state.faceOff;
+  if (f.who === null || f.tries.length >= 2) return null;
+  return f.tries.length === 0 ? f.who : (f.who === 0 ? 1 : 0);
+}
+
+/* One guess from the team on turn. idx is the answer's rank, or -1 for a miss. */
+function faceOffGuess(idx) {
+  const f = state.faceOff;
+  const team = faceOffTurn();
+  if (team === null) return;
+  f.tries.push({ team: team, idx: idx });
+
+  // The top answer ends it there and then -- nothing can beat it.
+  if (idx === 0) { faceOffDecide(team); return; }
+
+  if (f.tries.length < 2) { renderFaceOff(); scheduleSave(); return; }
+
+  const [a, b] = f.tries;
+  if (a.idx < 0 && b.idx < 0) {       // both missed: next pair buzzes in
+    f.who = null;
+    f.tries = [];
+    showGuessToast("Both missed \u2014 next two players buzz in.", "wrong");
+    renderFaceOff();
+    scheduleSave();
+    return;
+  }
+  const rank = t => (t.idx < 0 ? 99 : t.idx);
+  faceOffDecide(rank(a) <= rank(b) ? a.team : b.team);
+}
+
+function faceOffDecide(team) {
+  state.faceOff.winner = team;
+  renderFaceOff();
+  scheduleSave();
+}
+
+/* Play keeps the board; pass hands it over. Either way the face-off is done
+   and the round becomes ordinary play, strikes and all. */
+function faceOffChoose(play) {
+  const f = state.faceOff;
+  if (f.winner === null) return;
+  state.activeTeam = play ? f.winner : (f.winner === 0 ? 1 : 0);
+  const name = state.teams[state.activeTeam].name;
+  state.faceOff = { active: false, who: null, tries: [], winner: null };
+  state.strikes = 0;
+  renderStrikes();
+  updateTeamUI();
+  renderFaceOff();
+  showGuessToast(`${name} ${play ? "plays" : "takes the pass and plays"} the board.`, "info");
+  scheduleSave();
+}
+
+function renderFaceOff() {
+  const box = document.getElementById("faceOff");
+  const f = state.faceOff || { active: false };
+  box.classList.toggle("hidden", !f.active);
+  if (!f.active) return;
+
+  const msg = document.getElementById("faceOffMsg");
+  const btns = document.getElementById("faceOffBtns");
+  const team = i => escapeHtml(state.teams[i].name);
+  const trail = f.tries.map(t =>
+    `${team(t.team)}: ${t.idx < 0 ? "missed" : "#" + (t.idx + 1)}`).join(" &middot; ");
+
+  if (f.winner !== null) {
+    msg.innerHTML = `<strong>${team(f.winner)}</strong> wins it. Play the board, or pass?`;
+    btns.innerHTML =
+      `<button class="btn btn-gold" onclick="faceOffChoose(true)">Play</button>` +
+      `<button class="btn btn-blue" onclick="faceOffChoose(false)">Pass</button>`;
+  } else if (f.who === null) {
+    msg.textContent = "Who buzzed in first?";
+    btns.innerHTML = state.teams.map((t, i) =>
+      `<button class="btn btn-blue" onclick="faceOffBuzz(${i})">${escapeHtml(t.name)}</button>`).join("");
+  } else {
+    const turn = faceOffTurn();
+    msg.innerHTML = `<strong>${team(turn)}</strong> to answer \u2014 one guess.`;
+    btns.innerHTML = "";
+  }
+  if (trail) btns.innerHTML += `<div class="faceoff-trail">${trail}</div>`;
 }
 
 /* Hands the pot to one side and ends the steal. Does its own awarding rather
@@ -2001,6 +2187,7 @@ function selectRound(i) {
   state.strikes = 0;
   state.stealMode = false;
   hideGuessToast();
+  startFaceOff();          // every round opens with the duel
   renderBoard();
 }
 function changeRound(d) {
@@ -2011,7 +2198,7 @@ function resetCurrentRound() {
   const r = currentRound(); if (!r) return;
   r.answers.forEach((_, i) => { delete state.revealed[`${state.currentRound}|${i}`]; });
   state.strikes = 0; state.stealMode = false;
-  hideGuessToast(); renderBoard();
+  hideGuessToast(); startFaceOff(); renderBoard();
 }
 function resetAllScores() {
   state.teams[0].score = 0; state.teams[1].score = 0;
@@ -2194,7 +2381,7 @@ let saveTimer = null;
 
 const SAVED_FIELDS = ["source", "sourceLabel", "bank", "rounds", "currentRound",
   "activeTeam", "stealMode", "strikes", "revealed", "teams",
-  "roster", "showVotes", "soundEnabled", "fm", "usedQuestions"];
+  "roster", "showVotes", "soundEnabled", "fm", "usedQuestions", "faceOff"];
 
 function scheduleSave() {
   clearTimeout(saveTimer);
