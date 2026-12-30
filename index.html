@@ -1153,6 +1153,8 @@
         <button class="btn btn-dark" onclick="loadSetupTest()">&#128295; Setup Test</button>
         <button class="btn btn-amber" onclick="crownWinner()">&#128081; Crown Winner</button>
         <button class="btn btn-dark" onclick="resetAllScores()">Reset Scores</button>
+        <button class="btn btn-gold" onclick="playAgain()"
+          title="Second game on the same votes: fresh questions, scores kept">&#127919; Play Again</button>
         <button class="btn btn-red" onclick="resetGame()">&#8634; Reset Game</button>
       </div>
     </section>
@@ -1294,7 +1296,8 @@ const state = {
   roster: ROSTER.slice(),
   teams: [{ name: "Team Midnight", score: 0 }, { name: "Team Champagne", score: 0 }],
   picker: { selected: [] },
-  fm: { team: 0, hideP1: false, questions: [], answers: [[], []] }   // answers[team][q] = {p1,p2}
+  fm: { team: 0, hideP1: false, questions: [], answers: [[], []] },  // answers[team][q] = {p1,p2}
+  usedQuestions: []        // everything played tonight, so Play Again can skip it
 };
 
 let audioCtx = null, strikeTimer = null, guessToastTimer = null;
@@ -1357,22 +1360,39 @@ function attachBoards(rounds) {
    rounds took: without this the night can ask the same question twice. */
 function drawFastMoneyForGame() {
   const playable = q => state.source === "demo" || state.source === "test" ? true : hasVotes(q);
-  const used = (state.rounds || []).map(r => r.text);
-  let fm = drawFastMoney(used, playable);
-  if (fm.length < fastMoneyCount()) fm = drawFastMoney(used, null);
+  const thisGame = (state.rounds || []).map(r => r.text);
+  let fm = drawFastMoney(thisGame, playable, state.usedQuestions);
+  if (fm.length < fastMoneyCount()) fm = drawFastMoney(thisGame, null, state.usedQuestions);
   state.fm.questions = fm;
   state.fm.answers = [[], []];
 }
 
+/* Everything this game put in front of the room, so the next game can avoid
+   it. Called once a game is fully drawn. */
+function markGameUsed() {
+  const seen = new Set(state.usedQuestions || []);
+  (state.rounds || []).forEach(r => seen.add(r.text));
+  (state.fm.questions || []).forEach(q => seen.add(q.text));
+  state.usedQuestions = [...seen];
+}
+
+/* How many of this game's 15 the room has already seen tonight. */
+function repeatCount() {
+  const before = new Set(state.usedQuestions || []);
+  return (state.rounds || []).map(r => r.text)
+    .concat((state.fm.questions || []).map(q => q.text))
+    .filter(t => before.has(t)).length;
+}
+
 function shuffleGame() {
   const playable = q => state.source === "demo" ? true : hasVotes(q);
-  let rounds = drawRandomGame(playable);
+  let rounds = drawRandomGame(playable, state.usedQuestions);
 
   if (rounds.length < plannedRoundCount()) {
     const short = plannedRoundCount() - rounds.length;
     showToastTop(`Only ${rounds.length} of ${plannedRoundCount()} rounds have votes (${short} tier slot${short === 1 ? "" : "s"} short).`);
   }
-  if (!rounds.length) { rounds = drawRandomGame(null); }
+  if (!rounds.length) { rounds = drawRandomGame(null, state.usedQuestions); }
 
   state.rounds = attachBoards(rounds);
   state.currentRound = 0;
@@ -1381,6 +1401,31 @@ function shuffleGame() {
   state.stealMode = false;
   drawFastMoneyForGame();
   renderAll();
+}
+
+/* ---------------------------------------------------------------------------
+   PLAY AGAIN
+   A second game on the same votes, keeping the scores on the board but drawing
+   15 questions the room has not seen tonight. The bank covers two full games
+   exactly; a third has to repeat, and says so rather than quietly reusing.
+   --------------------------------------------------------------------------- */
+function playAgain() {
+  if (!state.rounds || !state.rounds.length) { shuffleGame(); return; }
+
+  markGameUsed();                                  // retire the game just played
+  const before = state.usedQuestions.length;
+
+  shuffleGame();
+  const repeats = repeatCount();   // measured before the new game is retired
+  markGameUsed();                  // ...and now it is, so a third game skips it too
+  state.fm.team = 0;
+  state.fm.hideP1 = false;
+
+  const left = allSurveyQuestions().length - before;
+  showToastTop(repeats
+    ? `New game \u2014 ${repeats} question${repeats === 1 ? "" : "s"} had to repeat (only ${left} unseen left).`
+    : `New game \u2014 15 questions nobody has seen tonight. Scores kept.`);
+  scheduleSave();
 }
 
 function loadSetupTest() {
@@ -1981,7 +2026,7 @@ let saveTimer = null;
 
 const SAVED_FIELDS = ["source", "sourceLabel", "bank", "rounds", "currentRound",
   "activeTeam", "stealMode", "strikes", "revealed", "teams",
-  "roster", "showVotes", "soundEnabled", "fm"];
+  "roster", "showVotes", "soundEnabled", "fm", "usedQuestions"];
 
 function scheduleSave() {
   clearTimeout(saveTimer);
@@ -2021,13 +2066,15 @@ function syncChromeToState() {
 
 function resetGame() {
   const msg = "Reset the whole game?\n\n" +
-    "Scores, the drawn rounds, revealed tiles, strikes, Fast Money and any imported " +
-    "votes all go back to the start. This can't be undone.";
+    "Scores, the drawn rounds, revealed tiles, strikes, Fast Money, the record of " +
+    "which questions tonight has used, and any imported votes all go back to the " +
+    "start. This can't be undone.";
   if (!confirm(msg)) return;
 
   try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
   state.teams = [{ name: "Team Midnight", score: 0 }, { name: "Team Champagne", score: 0 }];
   state.fm = { team: 0, hideP1: false, questions: [], answers: [[], []] };
+  state.usedQuestions = [];
   state.activeTeam = 0;
   state.stealMode = false;
   state.strikes = 0;

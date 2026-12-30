@@ -62,7 +62,6 @@ var TIERS = [
       "Who sends voice memos long enough to be a podcast?",
       "Who is the parent of the group?",
       "Who laughs at their own joke before finishing it?",
-      "Who is the most dramatic?",
       "Who is the smartest person in the group?",
       "Who has the most patience?",
       "Who is most likely to live the longest?"
@@ -75,6 +74,7 @@ var TIERS = [
     questions: [
       "Who dies first in a horror movie because they went to \"check out that noise\"?",
       "Who is the worst cook?",
+      "Who is the most dramatic?",
       "Who do you want around in an emergency?",
       "Who gives the worst advice?",
       "Who is most likely to have a midlife crisis?",
@@ -178,24 +178,40 @@ function fastMoneyCount() {
 /* Draw Fast Money: 2 Heating Up, 2 Spicy, 1 No Mercy.
    excludeTexts is usually the main game's 10, so the night never repeats a
    question. isPlayable, when given, keeps unvoted questions out. */
-function drawFastMoney(excludeTexts, isPlayable) {
+function drawFastMoney(excludeTexts, isPlayable, usedTexts) {
   var taken = {};
   (excludeTexts || []).forEach(function (t) { taken[t] = true; });
+  var used = asSet(usedTexts);
 
   var out = [];
   FAST_MONEY_PLAN.forEach(function (plan) {
     var tier = TIERS.filter(function (t) { return t.id === plan.tierId; })[0];
     if (!tier) return;
-    var pool = tier.questions.filter(function (q) {
-      if (taken[q]) return false;
-      return typeof isPlayable === "function" ? isPlayable(q) : true;
-    });
-    shuffled(pool).slice(0, plan.take).forEach(function (text) {
+    pickFresh(tier.questions, plan.take, taken, used, isPlayable).forEach(function (text) {
       taken[text] = true;
       out.push({ text: text, tierId: tier.id, tierLabel: tier.label });
     });
   });
   return out;
+}
+
+function asSet(list) {
+  var set = {};
+  (list || []).forEach(function (t) { set[t] = true; });
+  return set;
+}
+
+/* Takes n from a tier, never one in `taken`, and preferring ones this night
+   has not already played. If the tier runs out of fresh questions it repeats
+   rather than handing back a short game -- the board says when that happens. */
+function pickFresh(pool, n, taken, used, isPlayable) {
+  var open = pool.filter(function (q) {
+    if (taken[q]) return false;
+    return typeof isPlayable === "function" ? isPlayable(q) : true;
+  });
+  var fresh = open.filter(function (q) { return !used[q]; });
+  var repeats = open.filter(function (q) { return used[q]; });
+  return shuffled(fresh).concat(shuffled(repeats)).slice(0, n);
 }
 
 /* Fisher-Yates, returning a new array. */
@@ -211,18 +227,14 @@ function shuffled(list) {
 /* Draw one random game: tier.play questions from each tier, in tier order.
    `isPlayable` is optional; when given, only questions it approves are drawn,
    so a shuffle never lands on a question nobody voted on. */
-function drawRandomGame(isPlayable) {
+function drawRandomGame(isPlayable, usedTexts) {
   var rounds = [];
+  var taken = {};
+  var used = asSet(usedTexts);
   TIERS.forEach(function (tier) {
-    var pool = tier.questions.filter(function (q) {
-      return typeof isPlayable === "function" ? isPlayable(q) : true;
-    });
-    shuffled(pool).slice(0, tier.play).forEach(function (text) {
-      rounds.push({
-        text: text,
-        tierId: tier.id,
-        tierLabel: tier.label,
-      });
+    pickFresh(tier.questions, tier.play, taken, used, isPlayable).forEach(function (text) {
+      taken[text] = true;
+      rounds.push({ text: text, tierId: tier.id, tierLabel: tier.label });
     });
   });
   return rounds;

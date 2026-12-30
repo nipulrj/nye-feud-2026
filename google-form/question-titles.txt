@@ -51,31 +51,31 @@ Then: Responses -> Link to Sheets. The tab must end up named: Form Responses 1
 5. Who laughs at their own joke before finishing it? [Pick 2]
 5. Who laughs at their own joke before finishing it? [Pick 3]
 
-6. Who is the most dramatic? [Pick 1]
-6. Who is the most dramatic? [Pick 2]
-6. Who is the most dramatic? [Pick 3]
+6. Who is the smartest person in the group? [Pick 1]
+6. Who is the smartest person in the group? [Pick 2]
+6. Who is the smartest person in the group? [Pick 3]
 
-7. Who is the smartest person in the group? [Pick 1]
-7. Who is the smartest person in the group? [Pick 2]
-7. Who is the smartest person in the group? [Pick 3]
+7. Who has the most patience? [Pick 1]
+7. Who has the most patience? [Pick 2]
+7. Who has the most patience? [Pick 3]
 
-8. Who has the most patience? [Pick 1]
-8. Who has the most patience? [Pick 2]
-8. Who has the most patience? [Pick 3]
-
-9. Who is most likely to live the longest? [Pick 1]
-9. Who is most likely to live the longest? [Pick 2]
-9. Who is most likely to live the longest? [Pick 3]
+8. Who is most likely to live the longest? [Pick 1]
+8. Who is most likely to live the longest? [Pick 2]
+8. Who is most likely to live the longest? [Pick 3]
 
 ### HEATING UP ###
 
-10. Who dies first in a horror movie because they went to "check out that noise"? [Pick 1]
-10. Who dies first in a horror movie because they went to "check out that noise"? [Pick 2]
-10. Who dies first in a horror movie because they went to "check out that noise"? [Pick 3]
+9. Who dies first in a horror movie because they went to "check out that noise"? [Pick 1]
+9. Who dies first in a horror movie because they went to "check out that noise"? [Pick 2]
+9. Who dies first in a horror movie because they went to "check out that noise"? [Pick 3]
 
-11. Who is the worst cook? [Pick 1]
-11. Who is the worst cook? [Pick 2]
-11. Who is the worst cook? [Pick 3]
+10. Who is the worst cook? [Pick 1]
+10. Who is the worst cook? [Pick 2]
+10. Who is the worst cook? [Pick 3]
+
+11. Who is the most dramatic? [Pick 1]
+11. Who is the most dramatic? [Pick 2]
+11. Who is the most dramatic? [Pick 3]
 
 12. Who do you want around in an emergency? [Pick 1]
 12. Who do you want around in an emergency? [Pick 2]

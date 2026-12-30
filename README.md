@@ -18,15 +18,28 @@ so GitHub Pages is enough to host the whole thing.
 
 ## The game
 
-**36 questions in four tiers.** A shuffled game draws 10 of them, so most of
-the bank sits out any given night:
+**36 questions in four tiers.** A shuffled game draws 10 of them, plus 5 for
+Fast Money, so most of the bank sits out any given game:
 
 | Tier | Drawn from pool |
 |---|---|
-| Warm-up | 2 of 9 |
-| Heating Up | 3 of 9 |
+| Warm-up | 2 of 8 |
+| Heating Up | 3 of 10 |
 | Spicy | 3 of 10 |
 | No Mercy | 2 of 8 |
+
+### Playing twice
+
+**Play Again** starts a second game on the same votes: scores stay on the
+board, everything else resets, and the 15 questions are ones the room has not
+seen tonight. The bank is sized for exactly this — two games is 30 questions
+of 36, and the tiers are balanced so neither Heating Up nor Spicy runs dry on
+the second draw.
+
+A third game has to repeat; the board says how many and carries on rather than
+dealing a short game. The night's history is saved with the rest of the state,
+so a refresh mid-second-game doesn't lose track of what's been asked.
+**Reset Game** clears it along with everything else.
 
 Every round scores at face value. The tiers set the running order, so the
 game escalates from mild to savage, but a No Mercy answer is worth exactly
