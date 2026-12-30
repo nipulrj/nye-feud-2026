@@ -102,6 +102,25 @@ function recordBallot_(body) {
     var sheet = getSheet_();
     var header = ensureHeader_(sheet, prompts, picksPer);
 
+    // A header written for an older, shorter question list has no column for
+    // the new questions, and appendRow would drop them without a word. Refuse
+    // the whole ballot instead: a visible error on one phone is recoverable,
+    // silently losing a third of everyone's answers is not.
+    var missing = 0;
+    for (var qi = 0; qi < prompts.length; qi++) {
+      for (var pi = 1; pi <= picksPer; pi++) {
+        if (header.indexOf(columnTitle_(qi, prompts[qi], pi)) < 0) missing++;
+      }
+    }
+    if (missing) {
+      return json({
+        ok: false,
+        error: 'This sheet was set up for a different question list, so ' + missing +
+               ' answer column(s) are missing. Tell the host to clear the "' + TAB_NAME +
+               '" tab (header row included) and try again.'
+      });
+    }
+
     // Map this ballot's answers onto the header by column title, so a ballot
     // still lands correctly if prompts were reordered since the header was written.
     var row = new Array(header.length).fill('');
