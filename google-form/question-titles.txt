@@ -26,7 +26,7 @@ the board keys off the trailing [Pick n]. Give every question the same
 
 Then: Responses -> Link to Sheets. The tab must end up named: Form Responses 1
 
------ 58 QUESTION TITLES -----
+----- 88 QUESTION TITLES -----
 
 ### WARM-UP ###
 
@@ -48,82 +48,127 @@ Then: Responses -> Link to Sheets. The tab must end up named: Form Responses 1
 6. Who laughs at their own joke before finishing it? [Pick 1]
 6. Who laughs at their own joke before finishing it? [Pick 2]
 
+7. Who is the most dramatic? [Pick 1]
+7. Who is the most dramatic? [Pick 2]
+
+8. Who is the smartest person in the group? [Pick 1]
+8. Who is the smartest person in the group? [Pick 2]
+
+9. Who has the most patience? [Pick 1]
+9. Who has the most patience? [Pick 2]
+
+10. Who is most likely to live the longest? [Pick 1]
+10. Who is most likely to live the longest? [Pick 2]
+
 ### HEATING UP ###
 
-7. Who says "I'm on my way" while still in the shower? [Pick 1]
-7. Who says "I'm on my way" while still in the shower? [Pick 2]
+11. Who says "I'm on my way" while still in the shower? [Pick 1]
+11. Who says "I'm on my way" while still in the shower? [Pick 2]
 
-8. Who dies first in a horror movie because they went to "check out that noise"? [Pick 1]
-8. Who dies first in a horror movie because they went to "check out that noise"? [Pick 2]
+12. Who dies first in a horror movie because they went to "check out that noise"? [Pick 1]
+12. Who dies first in a horror movie because they went to "check out that noise"? [Pick 2]
 
-9. Who has committed a kitchen crime so bad that Gordon Ramsay would just leave quietly? [Pick 1]
-9. Who has committed a kitchen crime so bad that Gordon Ramsay would just leave quietly? [Pick 2]
+13. Who has committed a kitchen crime so bad that Gordon Ramsay would just leave quietly? [Pick 1]
+13. Who has committed a kitchen crime so bad that Gordon Ramsay would just leave quietly? [Pick 2]
 
-10. Who do you want around in an emergency? [Pick 1]
-10. Who do you want around in an emergency? [Pick 2]
+14. Who do you want around in an emergency? [Pick 1]
+14. Who do you want around in an emergency? [Pick 2]
 
-11. Who would you want to be stranded on a deserted island with? [Pick 1]
-11. Who would you want to be stranded on a deserted island with? [Pick 2]
+15. Who would you want to be stranded on a deserted island with? [Pick 1]
+15. Who would you want to be stranded on a deserted island with? [Pick 2]
 
-12. Who would write a tell-all book, and we'd all need lawyers? [Pick 1]
-12. Who would write a tell-all book, and we'd all need lawyers? [Pick 2]
+16. Who would write a tell-all book, and we'd all need lawyers? [Pick 1]
+16. Who would write a tell-all book, and we'd all need lawyers? [Pick 2]
+
+17. Who gives the worst advice? [Pick 1]
+17. Who gives the worst advice? [Pick 2]
+
+18. Who is most likely to have a midlife crisis? [Pick 1]
+18. Who is most likely to have a midlife crisis? [Pick 2]
+
+19. Who is the most emotionally intelligent? [Pick 1]
+19. Who is the most emotionally intelligent? [Pick 2]
+
+20. Who would drop everything to help a friend? [Pick 1]
+20. Who would drop everything to help a friend? [Pick 2]
+
+21. Who would be the best person to negotiate a hostage situation? [Pick 1]
+21. Who would be the best person to negotiate a hostage situation? [Pick 2]
 
 ### SPICY ###
 
-13. Who would start a pyramid scheme and call it "a community"? [Pick 1]
-13. Who would start a pyramid scheme and call it "a community"? [Pick 2]
+22. Who would start a pyramid scheme and call it "a community"? [Pick 1]
+22. Who would start a pyramid scheme and call it "a community"? [Pick 2]
 
-14. Who would join the pyramid scheme, then try to recruit the rest of us by dinner? [Pick 1]
-14. Who would join the pyramid scheme, then try to recruit the rest of us by dinner? [Pick 2]
+23. Who would join the pyramid scheme, then try to recruit the rest of us by dinner? [Pick 1]
+23. Who would join the pyramid scheme, then try to recruit the rest of us by dinner? [Pick 2]
 
-15. Who wins Survivor by betraying everyone here and still gets invited to brunch? [Pick 1]
-15. Who wins Survivor by betraying everyone here and still gets invited to brunch? [Pick 2]
+24. Who wins Survivor by betraying everyone here and still gets invited to brunch? [Pick 1]
+24. Who wins Survivor by betraying everyone here and still gets invited to brunch? [Pick 2]
 
-16. Who would win a seat in Congress and have a scandal by lunch? [Pick 1]
-16. Who would win a seat in Congress and have a scandal by lunch? [Pick 2]
+25. Who would win a seat in Congress and have a scandal by lunch? [Pick 1]
+25. Who would win a seat in Congress and have a scandal by lunch? [Pick 2]
 
-17. Who goes viral for something they'd have to explain to their parents? [Pick 1]
-17. Who goes viral for something they'd have to explain to their parents? [Pick 2]
+26. Who goes viral for something they'd have to explain to their parents? [Pick 1]
+26. Who goes viral for something they'd have to explain to their parents? [Pick 2]
 
-18. Whose life is a Reddit post where the comments all say "there's no way this is real"? [Pick 1]
-18. Whose life is a Reddit post where the comments all say "there's no way this is real"? [Pick 2]
+27. Whose life is a Reddit post where the comments all say "there's no way this is real"? [Pick 1]
+27. Whose life is a Reddit post where the comments all say "there's no way this is real"? [Pick 2]
+
+28. Who would be the worst person to share a hotel room with? [Pick 1]
+28. Who would be the worst person to share a hotel room with? [Pick 2]
+
+29. Who has the biggest ego? [Pick 1]
+29. Who has the biggest ego? [Pick 2]
+
+30. Who is most likely to get exposed by their search history? [Pick 1]
+30. Who is most likely to get exposed by their search history? [Pick 2]
 
 ### NO MERCY ###
 
-19. Who would accidentally text the screenshot to the person it's about? [Pick 1]
-19. Who would accidentally text the screenshot to the person it's about? [Pick 2]
+31. Who would accidentally text the screenshot to the person it's about? [Pick 1]
+31. Who would accidentally text the screenshot to the person it's about? [Pick 2]
 
-20. Who is most likely to get suspended from XYZ and still say "I'd do it again"? [Pick 1]
-20. Who is most likely to get suspended from XYZ and still say "I'd do it again"? [Pick 2]
+32. Who is most likely to get thrown out of somewhere and still say "I'd do it again"? [Pick 1]
+32. Who is most likely to get thrown out of somewhere and still say "I'd do it again"? [Pick 2]
 
-21. Who would accidentally join a cult because the snacks were good? [Pick 1]
-21. Who would accidentally join a cult because the snacks were good? [Pick 2]
+33. Who would accidentally join a cult because the snacks were good? [Pick 1]
+33. Who would accidentally join a cult because the snacks were good? [Pick 2]
 
-22. Who would fall in love on day one of a dating show? [Pick 1]
-22. Who would fall in love on day one of a dating show? [Pick 2]
+34. Who would fall in love on day one of a dating show? [Pick 1]
+34. Who would fall in love on day one of a dating show? [Pick 2]
 
-23. Who says "one drink" and is later found making best friends in a bathroom line? [Pick 1]
-23. Who says "one drink" and is later found making best friends in a bathroom line? [Pick 2]
+35. Who says "one drink" and is later found making best friends in a bathroom line? [Pick 1]
+35. Who says "one drink" and is later found making best friends in a bathroom line? [Pick 2]
 
-24. Who would you call first with good news? [Pick 1]
-24. Who would you call first with good news? [Pick 2]
+36. Who would you call first with good news? [Pick 1]
+36. Who would you call first with good news? [Pick 2]
+
+37. Who would be the first to sell out the group for $1 million? [Pick 1]
+37. Who would be the first to sell out the group for $1 million? [Pick 2]
+
+38. Who would you least trust with a secret? [Pick 1]
+38. Who would you least trust with a secret? [Pick 2]
+
+39. Who has the biggest gap between how attractive they think they are and how attractive they actually are? [Pick 1]
+39. Who has the biggest gap between how attractive they think they are and how attractive they actually are? [Pick 2]
 
 ### FAST MONEY ###
 
-25. Who would survive the longest in a zombie apocalypse? [Pick 1]
-25. Who would survive the longest in a zombie apocalypse? [Pick 2]
+40. Who would survive the longest in a zombie apocalypse? [Pick 1]
+40. Who would survive the longest in a zombie apocalypse? [Pick 2]
 
-26. Who would cry first on a reality show? [Pick 1]
-26. Who would cry first on a reality show? [Pick 2]
+41. Who would cry first on a reality show? [Pick 1]
+41. Who would cry first on a reality show? [Pick 2]
 
-27. Who would blow a lottery win in a week? [Pick 1]
-27. Who would blow a lottery win in a week? [Pick 2]
+42. Who would blow a lottery win in a week? [Pick 1]
+42. Who would blow a lottery win in a week? [Pick 2]
 
-28. Who would talk their way into a VIP section? [Pick 1]
-28. Who would talk their way into a VIP section? [Pick 2]
+43. Who would talk their way into a VIP section? [Pick 1]
+43. Who would talk their way into a VIP section? [Pick 2]
 
-29. Who would you trust to hold your phone unlocked? [Pick 1]
-29. Who would you trust to hold your phone unlocked? [Pick 2]
+44. Who would you trust to hold your phone unlocked? [Pick 1]
+44. Who would you trust to hold your phone unlocked? [Pick 2]
 
 ----- ANSWER OPTIONS (identical for every question) -----
 
