@@ -39,24 +39,23 @@ function doGet(e) {
   var action = (e && e.parameter && e.parameter.action) || 'health';
 
   if (action === 'check') {
-    // vote.html asks "is my token still on the log?" so that clearing the log
-    // re-opens the ballot on a phone that already voted.
+    // Two questions, same endpoint: "has this person voted?" (survives a new
+    // phone or a cleared browser) and "is my token still logged?" (so clearing
+    // the log re-opens the ballot). Either one being true means voted.
     var token = (e.parameter.token || '').trim();
-    if (!token) return json({ ok: false, error: 'No token given.' });
-    return json({ ok: true, voted: logTokens_().indexOf(token) !== -1 });
+    var voter = (e.parameter.voter || '').trim();
+    if (!token && !voter) return json({ ok: false, error: 'Nothing to check.' });
+
+    var log = logRows_();
+    var byToken = token && log.some(function (r) { return r.token === token; });
+    var byName = voter && log.some(function (r) { return sameName_(r.voter, voter); });
+    return json({ ok: true, voted: !!(byToken || byName), byName: !!byName });
   }
 
   if (action === 'log') {
-    var sheet = sheetByName_(LOG_TAB);
-    if (!sheet || sheet.getLastRow() < 2) return json({ ok: true, count: 0, entries: [] });
-    var values = sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getValues();
-    return json({
-      ok: true,
-      count: values.length,
-      entries: values.map(function (r) {
-        return { at: r[0] ? new Date(r[0]).toISOString() : '', token: String(r[1] || '') };
-      })
-    });
+    var rows = logRows_();
+    // The results page knows the roster and works out who is still missing.
+    return json({ ok: true, count: rows.length, entries: rows });
   }
 
   return json({ ok: true, service: 'nye-feud-ballot', tab: TAB_NAME, log: LOG_TAB });
@@ -90,6 +89,21 @@ function recordBallot_(body) {
       return json({ ok: false, error: 'Malformed ballot.' });
     }
     if (!prompts.length) return json({ ok: false, error: 'Ballot has no prompts.' });
+
+    // Checked inside the lock, so two phones submitting the same name at the
+    // same moment cannot both get through. The browser checks this too, but
+    // that check is advisory: this one is the real gate.
+    var voter = String(body.voter || '').trim();
+    if (voter) {
+      var already = logRows_().some(function (r) { return sameName_(r.voter, voter); });
+      if (already) {
+        return json({
+          ok: false,
+          duplicate: true,
+          error: voter + ' has already voted. If that was not you, pick your own name.'
+        });
+      }
+    }
 
     // How many names a voter gives per question. Taken from the ballot itself
     // rather than hardcoded, so changing PICKS_PER_QUESTION in questions.js
@@ -136,8 +150,8 @@ function recordBallot_(body) {
     }
 
     sheet.appendRow(row);
-    appendLog_(body.token);
-    return json({ ok: true, recorded: prompts.length, ballots: logTokens_().length });
+    appendLog_(body.token, voter);
+    return json({ ok: true, recorded: prompts.length, ballots: logRows_().length });
 
   } catch (err) {
     return json({ ok: false, error: String(err && err.message ? err.message : err) });
@@ -187,30 +201,49 @@ function getSheet_() {
   return ss.getSheetByName(TAB_NAME) || ss.insertSheet(TAB_NAME);
 }
 
+var LOG_HEADER = ['Submitted at', 'Voter', 'Browser token'];
+
 function logSheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName(LOG_TAB);
   if (!sheet) {
     sheet = ss.insertSheet(LOG_TAB);
-    sheet.getRange(1, 1, 1, 2).setValues([['Submitted at', 'Voter token']]);
-    sheet.getRange(1, 1, 1, 2).setFontWeight('bold');
-    sheet.setFrozenRows(1);
+  } else if (sheet.getLastColumn() >= LOG_HEADER.length) {
+    return sheet;
   }
+  // Written on creation, and widened in place for a log from an older version
+  // that only had two columns.
+  sheet.getRange(1, 1, 1, LOG_HEADER.length).setValues([LOG_HEADER]).setFontWeight('bold');
+  sheet.setFrozenRows(1);
   return sheet;
 }
 
-function appendLog_(token) {
-  var clean = String(token || '').trim().slice(0, 64) || 'no-token';
-  logSheet_().appendRow([new Date(), clean]);
+function appendLog_(token, voter) {
+  logSheet_().appendRow([
+    new Date(),
+    String(voter || '').trim().slice(0, 64) || '(not given)',
+    String(token || '').trim().slice(0, 64) || 'no-token'
+  ]);
 }
 
-function logTokens_() {
+/* Every logged submission, oldest first. */
+function logRows_() {
   var sheet = sheetByName_(LOG_TAB);
   if (!sheet || sheet.getLastRow() < 2) return [];
-  return sheet.getRange(2, 2, sheet.getLastRow() - 1, 1)
-              .getValues()
-              .map(function (r) { return String(r[0] || '').trim(); })
-              .filter(function (t) { return t; });
+  var width = Math.max(sheet.getLastColumn(), 2);
+  return sheet.getRange(2, 1, sheet.getLastRow() - 1, width).getValues().map(function (r) {
+    // Two-column logs from the older version had the token in column 2.
+    var hasVoter = width >= 3;
+    return {
+      at: r[0] ? new Date(r[0]).toISOString() : '',
+      voter: hasVoter ? String(r[1] || '').trim() : '',
+      token: String((hasVoter ? r[2] : r[1]) || '').trim()
+    };
+  });
+}
+
+function sameName_(a, b) {
+  return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 }
 
 /**
