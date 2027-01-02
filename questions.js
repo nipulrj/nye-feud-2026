@@ -56,6 +56,18 @@ var POINTS_PER_BALLOT = PICK_WEIGHTS.reduce(function (a, b) { return a + b; }, 0
    the same every time it is drawn. */
 var BOARD_SIZE = 6;
 
+/* The fewest points a name needs before it earns a tile at all.
+
+   A ballot gives 3 points to a 1st pick, 2 to a 2nd and 1 to a 3rd, so at 3
+   a name needs someone to have put them first, or two people to have named
+   them at all. At 1 -- the old behaviour -- a single person's 3rd pick was
+   enough, which filled boards with names nobody else had thought of.
+
+   Higher means thinner boards: at 3, roughly two thirds of questions still
+   fill all six tiles and the rest run shorter. It also means the tiles no
+   longer add up to 100%, since the votes below the floor are not shown. */
+var MIN_TILE_POINTS = 3;
+
 /* Strikes before control passes. Two, not three: with 10 names and a
    4-answer board, three strikes makes clearing it far too easy. */
 var MAX_STRIKES = 2;

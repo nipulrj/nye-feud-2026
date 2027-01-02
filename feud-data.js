@@ -10,7 +10,7 @@ const norm = t => String(t || "").trim().toLowerCase();
 
 // ===========================================================================
 // BOARD SELECTION
-//   Everyone who got at least one vote goes up, capped at BOARD_SIZE -- but
+//   Everyone who cleared MIN_TILE_POINTS goes up, capped at BOARD_SIZE -- but
 //   a tie on the last slot puts every tied name up rather than cutting one. The
 //   board therefore sizes itself to the survey: six names if six people were
 //   named, two tiles if only two were. Ties at the cut-off break
@@ -18,7 +18,7 @@ const norm = t => String(t || "").trim().toLowerCase();
 // ===========================================================================
 function selectBoardAnswers(entries) {
   const ranked = (entries || [])
-    .filter(e => e && e.rawPts > 0)
+    .filter(e => e && e.rawPts >= MIN_TILE_POINTS)
     .sort((a, b) => b.rawPts - a.rawPts || a.name.localeCompare(b.name));
   if (ranked.length <= BOARD_SIZE) return ranked;
 
